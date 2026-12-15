@@ -1,0 +1,35 @@
+{
+  "source_revision": "d0c9b2c2967732dcb417fd4c9803a7f923952739",
+  "command": ".venv/bin/python scripts/verify-tenant-identity.py --email-lifecycle",
+  "exit_code": 0,
+  "duration_seconds": 979.2,
+  "summary": {
+    "passed": true,
+    "email_verified": true,
+    "signup_password_login": true,
+    "new_password_login": true,
+    "old_password_rejected": true,
+    "reset_replay_denied": true,
+    "immutable_identity_preserved": true,
+    "automatic_memberships": 0,
+    "contact_change": "verified-contact-subset",
+    "all_old_sessions": "verified-password-and-contact-subsets",
+    "external_delivery_verified": false,
+    "secret_log_leak_detected": false
+  },
+  "pending_code_outcome": "invalid_grant",
+  "refresh_outcome": "invalid_grant",
+  "offline_denial": "invalid_scope_callback",
+  "password_rollback": true,
+  "old_contact_notice": "not_observed",
+  "contact_pending": [
+    "CR-03-complete",
+    "CR-04-complete",
+    "CR-05",
+    "CR-06",
+    "CR-07",
+    "CR-08",
+    "CR-10",
+    "CR-12-complete"
+  ]
+}

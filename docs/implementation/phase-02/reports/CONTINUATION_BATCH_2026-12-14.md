@@ -284,3 +284,52 @@ The database job reported 881 passed and 81 broker-only skips, then later
 ended cancelled before complete worker verification. Security failed on
 the API image at 0 Critical and 64 High. Aggregate failed. No deployment,
 load testing or phase acceptance occurred.
+
+## Parallel follow-up at 0724329
+
+Local branch codex/p2-25-plaid-integration, base 3f29de5. Isolated fixture
+and test changes only. No migration or shared configuration change.
+Rollback consists of reverting the fixture changes after owned cleanup.
+Both tasks retain in_progress. No Phase 3 or 4 scope change.
+
+Windows, repository virtual environment, API and financial-domain src
+on PYTHONPATH. The following commands exited 0, with 507 Python tests
+and 68 Node contract tests. The Node contracts do not run a real issuer.
+
+```text
+python -X utf8 -m pytest tests/repository/test_quiltt_hosted_import.py tests/repository/test_quiltt_hosted_import_carrier.py tests/backend/unit/test_identity_capture_lifecycle.py tests/backend/unit/test_identity_capture_harness.py tests/backend/unit/test_identity_capture_protocol.py tests/backend/unit/test_identity_capture.py tests/backend/unit/test_identity_revocation_lease_harness.py tests/backend/unit/test_identity_revocation_leases.py -q --tb=short
+node --test --test-reporter=dot tests/browser-contracts/contact-revocation.test.mjs tests/browser-contracts/credential-revocation.test.mjs tests/browser-contracts/revocation-leases.test.mjs
+```
+
+Ruff check and format --check passed for the seven changed Python files
+from 8cc890e through 0724329. Prettier checked the browser lease module and
+its contract test. ESLint passed on the module. The local helper preflight
+covers six owner/group/other permission cases. The hosted checks used earlier
+sources specified in each report. No load test, push, merge or deployment.
+
+## Wider regression on e8a20be
+
+`python -X utf8 -m pytest tests/backend/unit -q --tb=short` on Windows with
+workers/src also on PYTHONPATH exited 1 with 2853 passed, 41 skipped and two
+failures. The blob test requires O_NOFOLLOW and the progress sync uses fcntl.
+On the isolated Linux checkout at the same source,
+`.venv/bin/python -m pytest -q --tb=short tests/backend/unit/test_portal_content.py tests/backend/unit/test_progress_snapshot.py tests/repository/test_quiltt_hosted_import_carrier.py`
+passed 66 tests, exit 0. The full Windows unit command is not green.
+`node --test --test-reporter=tap tests/browser-contracts/*.test.mjs`
+reported 176 passed and four Linux-only skips on Windows. Linux reported
+179 passed, one non-Linux skip. Neither run reported a failure. Counts
+overlap with the focused tests above. The full identity check is separate.
+
+## Final focused checks
+
+At d0c9b2c the focused pytest command above with
+`tests/repository/test_customer_enrollment_mode.py` added passed 513 tests
+and 129 subtests, exit 0. The Windows browser contract command on the same
+JavaScript at 7b17f17 reported 179 passed, four Linux-only skips, zero failures.
+Ruff and formatting passed on the two budget changes. The full identity
+suite and partial hosted integration have separate results in the task reports.
+
+The full isolated run 14 at d0c9b2c passed on 2026-12-15. See
+[P2-42 run 14](P2-42_LIFECYCLE_R14_EVIDENCE.json) for the unobserved notice
+and open coverage. P2-25 still requires a completed hosted initial read and
+repeat, plus separate resolution of the deferred direct path.

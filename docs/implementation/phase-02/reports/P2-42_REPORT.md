@@ -493,3 +493,112 @@ from 045d387 and retains the stage and elapsed-window diagnostics. It has
 local contract coverage only. Next isolate held-code timing versus issuer
 outcome without extending the deadline. Full P2-42, including recovery replay,
 contact change, concurrency, restart, outage and notices, remains open.
+
+## Owned password recovery and offline grant probe, run 8
+
+On 8cc890e7b8a8bcb24919652dce8cab701b897cdb the isolated VM ran
+`.venv/bin/python scripts/verify-tenant-identity.py --email-lifecycle`
+with Keycloak 26.8.2. Exit 1 after 456.71 seconds. The enrollment milestone,
+capture cleanup and log checks passed. Overall identity did not pass.
+
+At e117cec the held authorization code is checked immediately after the
+fresh new-password login proves the same identity. The previous bearer,
+refresh and cookie checks are retained with their original deadlines. Run 8
+advanced beyond the held-code and refresh denials, saved session and bearer
+401 checks, old SSO login prompts and unrelated account positive control.
+This establishes sequential denial for this run only. It does not identify
+which allowed denial outcome occurred or prove a concurrent reset.
+The first failing stage was offline authorization scope denial. A last HTTP
+200 is insufficient to classify the issuer response. Replay and contact
+checks follow that stage and cannot be inferred from this run.
+
+The 8cc890e notice projection allows only not_observed or captured_unclassified
+after checking actor and recipient alias inside the private harness. Raw
+old-contact notice content cannot be read by the browser. This is not notice
+delivery proof. At 0724329, a private bounded attempt and stage distinguish
+expired codes before or after exchange from transport and validation failures.
+At e8a20be the offline probe uses a single authenticated context request with
+redirects and retries disabled. It validates one state-bound invalid_scope
+redirect or the existing strict HTTP 400 JSON response and disposes the reply.
+A code, ambiguous Location or login page still fails. No issuer policy changed.
+
+## Owned recovery, run 9
+
+Same native command at e8a20beb0e37f8c668b192ac617614950953f626 returned
+1 after 540.38 seconds. Attempt 2 recorded invalid_grant inside the strict
+window. The browser advanced through the offline grant denial, unchanged
+identity, absence of enrollment and recovery replay assertions into the
+rollback scenario. The aggregate receipt does not distinguish the two
+permitted invalid_scope representations. The short-password policy stage
+failed with last HTTP 200. That stage spanned form preparation, submission,
+rendering, counters and fresh login checks, so it cannot establish whether
+the short password was rejected. Capture cleanup, enrollment milestone
+and log checks passed. All six review services were healthy after teardown.
+
+At 8580c00 rollback logins reuse the real issuer login checks, including a
+matched credential POST, visible rejection and denied BFF session. The
+short-password form must be visible with an issuer error on HTTP 200.
+Focused rollback and credential contracts passed 42 tests on Windows.
+The updated stages separate submission, rendering, counters and login.
+
+## Native policy and rollback, runs 10 and 11
+
+The same isolated email lifecycle command at 8580c00 exited 1 after 492.06
+seconds. The short password POST returned 200 but the rendered policy
+assertion failed. Inspection of the pinned 26.8.2 image's theme archive
+showed the generic danger alert in keycloak.v2/login/template.ftl and the
+English minimum length message in base/login/messages/messages_en.properties.
+The check at 0f9df91 requires exactly one visible error with that message for
+length 12, a visible update form and the expected issuer. A different length,
+generic error, duplicate marker or different origin cannot pass.
+
+Run 11 at 0f9df91d1705db31ac0996aa70f88128044ac157 exited 1 after 617.66
+seconds. It reached contact change **after** native short-password rejection,
+both injected before/after removal rollback cases, fresh old-password success,
+attempted-password rejection, unchanged identity and unrelated subject checks.
+The private diagnostic ended at intentional_after_remove. These results are
+specific to the password path. The subsequent contact step-up / update email
+stage failed. No new email confirmation or notice claim. Both runs recorded
+held code invalid_grant, verified capture teardown and no log findings.
+During run 11 the shared web, API and issuer uptimes changed independently.
+All six services subsequently reported healthy. This work did not request
+a shared rollout. Run 12 uses separate fixed contact stages at 8897340.
+
+## Native contact reauthentication, runs 12 and 13
+
+The same isolated command at 8897340 exited 1 after 612.29 seconds at
+contact password step-up field entry, following genuine issuer login form
+action validation. The pinned v2 login form conditionally omits the editable
+username and can instead show a readonly attempted identity. The adapter
+at 7b17f17 accepts either the unique editable username or the visible exact
+owned readonly email/username. Mixed, absent, foreign or duplicated actors
+fail. The POST must match the expected mode and contain the exact password
+once. The mode in run 12 is unknown.
+
+At 7b17f17 the parent hit its 600-second overall browser budget and exited 1
+after 810.74 seconds including startup and cleanup. There is no terminal
+browser stage for that timeout. Both runs observed held-code invalid_grant,
+intentional_after_remove diagnostics, capture cleanup and clean log checks.
+At d0c9b2c only the full lifecycle child gets a 900-second overall budget.
+Standard, capture-only and enrollment-only limits stay 360, 600, 600 seconds
+respectively. No per-request, SQL, credential, token or capture TTL changes.
+
+## 2026-12-15 · successful isolated lifecycle run 14
+
+[Reduced observed receipt](P2-42_LIFECYCLE_R14_EVIDENCE.json) for d0c9b2c.
+The native command exited 0 in 979.2 seconds including setup and teardown.
+Keycloak, browser, BFF, PostgreSQL and private capture verified signup,
+verification, login, explicit enrollment, password reset and replay denial,
+confirmed contact replacement with immutable principal, unchanged tenancy,
+and sequential old authority denial. Both the held code and refresh returned
+invalid_grant. The offline request produced invalid_scope_callback. Password
+rollback passed. No automatic memberships or external SMTP delivery.
+The capture lifecycle reported cleanup and logs verified with no findings.
+Six shared services were healthy after disposal.
+
+The old address notice returned not_observed. No protection notice is
+certified. P2-42 stays in_progress for the remaining contact, abandoned
+action and rollback cases, simultaneous change/refresh, restart and existing
+offline authority, outage, missing extension and notice coverage under ADR-031.
+A successful sequential run is insufficient to assert those properties.
+Do not install the isolated issuer module on the shared portal.
