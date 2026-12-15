@@ -35,7 +35,16 @@ def deny():
 def verify_old_contact_notice(content, alias):
     """Check the single-part notice privately. No arbitrary mail reaches the browser."""
     mail = BytesParser(policy=policy.strict).parsebytes(content.encode("utf-8"))
-    allowed = {"from", "to", "date", "subject", "message-id", "mime-version", "content-type"}
+    allowed = {
+        "from",
+        "reply-to",
+        "to",
+        "date",
+        "subject",
+        "message-id",
+        "mime-version",
+        "content-type",
+    }
     if (
         mail.get_content_type() != "multipart/alternative"
         or not mail.is_multipart()
@@ -45,6 +54,8 @@ def verify_old_contact_notice(content, alias):
         or mail.get("Subject") != "FinCopilot security notice"
         or mail.get("To") != alias
         or mail.get("From") != "noreply@example.invalid"
+        # Keycloak 26.8.2 adds the sender as Reply-To even without an override.
+        or mail.get("Reply-To", mail.get("From")) != "noreply@example.invalid"
         or set(mail["Content-Type"].params) != {"boundary"}
     ):
         deny()

@@ -81,6 +81,25 @@ def notice_bytes(alias):
     ).encode()
 
 
+@pytest.mark.parametrize(
+    "reply",
+    [
+        b"Reply-To: noreply@example.invalid\r\n",
+        b"Reply-To: wrong@example.invalid\r\n",
+        b"Reply-To: noreply@example.invalid\r\n" * 2,
+        b"Reply-To: noreply@example.invalid, other@example.invalid\r\n",
+    ],
+)
+def test_keycloak_default_reply_to_is_sender_only(old_address, reply):
+    protocol, cfg, _, alias, _, observe = old_address
+    wire = reply + notice_bytes(alias)
+    asyncio.run(smtp(protocol, envelope(cfg, alias, body=wire)))
+    if reply == b"Reply-To: noreply@example.invalid\r\n":
+        assert observe() == {"ok": True, "notice": "verified_old_contact_notice"}
+    else:
+        assert observe() == DENIED
+
+
 def test_private_mime_notice_can_be_attested_exactly_once(old_address):
     protocol, cfg, _, alias, _, observe = old_address
     asyncio.run(smtp(protocol, envelope(cfg, alias, body=notice_bytes(alias))))
