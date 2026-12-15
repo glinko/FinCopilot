@@ -1,0 +1,49 @@
+{
+  "source_revision": "cc96d89553122b62d47ed88e99c217cbbad86894",
+  "environment": "isolated_synthetic",
+  "route": "quiltt",
+  "connectivity_origin": "plaid",
+  "scenario": "student_account_reported_by_maintainer",
+  "institution_verified": false,
+  "account_references": 2,
+  "accounts_with_balance_snapshots": 2,
+  "initial_balance_observations": 2,
+  "committed_balance_reads": 2,
+  "transport": "restricted_db_direct",
+  "broker_tested": false,
+  "runs": [
+    {
+      "pass": 1,
+      "stage": "complete",
+      "pages": 2,
+      "accepted": 33,
+      "created": 33,
+      "issues": 0,
+      "available_pages_exhausted": true,
+      "duplicate_delivery_idle": true
+    },
+    {
+      "pass": 2,
+      "stage": "complete",
+      "pages": 2,
+      "accepted": 33,
+      "created": 0,
+      "issues": 0,
+      "available_pages_exhausted": true,
+      "duplicate_delivery_idle": true
+    }
+  ],
+  "canonical_count": 33,
+  "canonical_second_read_unchanged": true,
+  "reauthentication_before_replay": true,
+  "manual_replay_click": true,
+  "cleanup": {
+    "profile": "clean",
+    "owned_containers": 0,
+    "owned_directory_absent": true,
+    "shared_healthy_services": 6,
+    "carrier_exit": 0
+  },
+  "direct_plaid_verified": false,
+  "same_keys_verified": false
+}

@@ -1614,3 +1614,61 @@ connection, prove exhaustion on both reads, unchanged replay and cleanup.
 Direct Plaid remains deferred. Status remains in_progress.
 Cleanup here covers the mediated runs alone. The earlier direct Item
 removal is still unconfirmed and new direct Items remain on hold.
+
+## 2026-12-15 · managed Plaid through Quiltt verified for one synthetic journey
+
+Branch codex/p2-25-plaid-integration from 7fb196b, p225-plaid worktree.
+The maintainer resumed the manual hosted step, then explicitly retained the
+direct-route deferral. Status **in_progress** for full P2-25. This replaces
+the earlier manual hold for this managed scenario alone.
+
+R16 at 7fb196b reached the owned browser with zero profile intents. The
+CDN body no longer matched either reviewed digest. The only change in
+64,270 bytes was the embedded revision. [SDK audit](../../../providers/QUILTT_CONNECTOR_SDK_AUDIT.md)
+records the exact check and rollback. cc96d89 rotates the two-entry
+integrity list, with unchanged CSP and no bypass. Chrome surface check
+passed. No schema, environment, provider permission or portal change.
+
+[R17 reduced evidence](P2-25_MEDIATED_R17_EVIDENCE.json) at cc96d89.
+Both isolated Linux runs used
+`.venv/bin/python scripts/verify-tenant-identity.py --quiltt-hosted-run-dir <owned-directory>`
+with a private command pipe, and both exited 0 after cleanup.
+
+- Genuine synthetic registration, explicit enrollment, one Personal Owner
+  workspace without demo and fresh login. The maintainer completed hosted
+  test phone verification and reported Student Account. Do not attribute
+  this to First Platypus Bank or infer a specific institution.
+- The first return did not confirm success. Status and verification of the
+  same attempt enabled account setup. Reload connections and Check provider
+  status enabled acquisition. Guarded isolated SQL confirmed one binding
+  with Plaid origin, two account references and balances for both.
+- First read scheduled two balance observations. Two pages yielded 33
+  accepted, 33 new and zero issues. The first replay click produced no
+  confirmed response. A guarded read showed only one completed run. The
+  application required sign-in. After normal SSO, organization/workspace
+  selection and a second status check the sole run was still complete.
+  The maintainer clicked replay once. Exactly one pending run was observed.
+- Second read exhausted two pages with 33 accepted, **zero new**, zero issues.
+  The fixture verified two successful balance reads, stable first-pass
+  counters and unchanged canonical fingerprint. SQL confirmed two completed
+  runs and 33 transactions. Both duplicate deliveries were idle. Execution
+  used the restricted database worker entry point. No broker delivery,
+  complete historical time range or full product import UX is implied.
+- R17 cleanup initially pending. The exact known Sandbox profile returned
+  410 after one delete attempt. Normal reconciliation then confirmed absence
+  and exited clean without another DELETE. Temporary Chrome, ports, owned
+  containers and directory were gone. Six review services remained healthy.
+
+Windows checks exited 0. In apps/web, `vitest run tests/quiltt-sdk.test.ts tests/quiltt-panel.test.tsx`
+passed 23 tests. At repository root with project Python and API/domain
+source paths, `python -X utf8 -m pytest -q --tb=short tests/repository/test_quiltt_hosted_import.py tests/repository/test_quiltt_hosted_import_carrier.py`
+passed 106 tests. The managed scenario supports PLD-02 acquisition and
+replay. R13 remains partial for the larger inventory. The private test
+page is not a general customer import flow.
+
+The full provider checklist failed six of fifteen checks (003, 009, 010,
+011, 012, 015). See [workflow state](../../../../PLAID_PLAN.md).
+Retain direct Item reconciliation, credential replacement, same-key
+evidence, other persona, recovery UX and remaining delivery/lifecycle
+checks. Do not create new direct Items while the old one is unresolved.
+No phase acceptance, public deployment or load testing.

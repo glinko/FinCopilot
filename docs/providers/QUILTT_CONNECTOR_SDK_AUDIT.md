@@ -1,6 +1,22 @@
 # Quiltt Connector SDK audit
 
-## Current reviewed pair after managed run6
+## Current reviewed pair after managed run 16
+
+Chrome could not open the connector and the isolated controller reported
+zero profile intents. Two independent request headers returned the same
+64,270 bytes from the existing HTTPS URL with CORS enabled. Comparison
+against reviewed revision 56674c6 found a single changed region, the
+40-character embedded revision. The first 32,421 and last 31,809 bytes
+are identical. Roll forward to 9234e73 and retain 56674c6. Remove 6acb63f.
+No change to origins, permissions, callbacks or CSP. Unknown bodies still
+fail before session acquisition. Roll back to the previous pair if needed,
+leaving the connector unavailable for any unreviewed body.
+
+[Chrome verification](QUILTT_SDK_REVISION_DRIFT_RUN16.json) exercised
+the pinned loader surface under the application CSP without credentials
+or a profile. This alone does not certify the bank journey.
+
+## Historical reviewed pair after managed run6
 
 The actual isolated Chrome run at15b4b0f rejected a third public SDK body before
 any Profile intent (count0). Native Console reports a computed SHA384 matching

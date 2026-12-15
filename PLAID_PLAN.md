@@ -125,3 +125,20 @@ re-read after cleanup-transport changes and remains INCOMPLETE: no end-to-end
 two-persona/product evidence has been submitted. Direct Link/token/cursor/webhook
 and supplied-key rotation items keep their distinct deferred-route scope. No
 provider acceptance or secret rotation is inferred from this managed attempt.
+
+### 2026-12-15 · managed run 17
+
+[Managed scenario](docs/implementation/phase-02/reports/P2-25_MEDIATED_R17_EVIDENCE.json)
+at cc96d89 verified two scoped accounts with balances and 33 transactions.
+Two exhausted reads preserved 33 canonical records. Owned cleanup passed.
+The maintainer retained the direct-route deferral. No direct key or Item
+was used. Provider-internal exchange and same-key use remain unverified.
+
+The full review returned FAIL with all 15 checks reported. CHECK-008 and
+013 passed for the managed journey only. CHECK-001/002/004/005/006/007/014
+are outside this one manual managed read. CHECK-003/009 remain open for
+previously exposed direct credentials and uncertain Item cleanup. CHECK-010
+requires delivery and change coverage. CHECK-011 needs full review.
+CHECK-012 still requires customer-facing resumption after session loss.
+CHECK-015 lacks a second fully successful persona. Historical run 13
+cannot supply that proof. No general acceptance or deployment claim.
