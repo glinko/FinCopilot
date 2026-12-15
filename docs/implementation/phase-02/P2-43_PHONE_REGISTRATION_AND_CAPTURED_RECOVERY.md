@@ -1,8 +1,8 @@
 # P2-43 — Phone registration, verification and recovery with captured delivery
 
-Status: in_progress under [accepted ADR-032](../../decisions/ADR-032-sandbox-phone-verification.md).
+Status: completed (implementer_verified) under [accepted ADR-032](../../decisions/ADR-032-sandbox-phone-verification.md).
 See the report for current evidence. Original specification date: 2026-12-08.
-Source of status: [manifest](implementation.yaml); no completion is claimed.
+Source of status: [manifest](implementation.yaml).
 Authority: [ADR-026](../../decisions/ADR-026-phase-02-registration-and-tenant-management.md).
 
 ## Objective and functional requirements

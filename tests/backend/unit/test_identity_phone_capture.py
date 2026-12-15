@@ -190,3 +190,34 @@ def test_startup_requires_private_network_owned_runtime_and_separate_keys(config
     ):
         with pytest.raises(ValueError):
             M.Inbox({**config, **bad})
+
+
+@pytest.mark.parametrize("signal", [b"done\n", b"", b"no\n", None])
+def test_sink_exit_waits_for_owner_after_wiping_config(config, signal, monkeypatch):
+    import io
+    import select
+    from types import SimpleNamespace
+
+    consumed = []
+    stream = io.BytesIO(M.frame(config) + (signal or b""))
+
+    async def serve(data):
+        assert data == config
+        consumed.append(data)
+
+    def ready(readers, writers, errors, timeout):
+        assert consumed == [{}]
+        assert readers == [stream] and not writers and not errors and timeout == 10
+        return (readers if signal is not None else [], [], [])
+
+    monkeypatch.setattr(M, "serve", serve)
+    monkeypatch.setattr(
+        M, "sys", SimpleNamespace(argv=["sink"], stdin=SimpleNamespace(buffer=stream))
+    )
+    monkeypatch.setattr(select, "select", ready)
+    if signal == b"done\n":
+        M.main()
+    else:
+        with pytest.raises(SystemExit if signal is None else ValueError):
+            M.main()
+    assert consumed == [{}]

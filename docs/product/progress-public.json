@@ -20,7 +20,7 @@
     ],
     "2": [
       "Build explainable financial dashboards for authorized Personal, Household, Business and Unified contexts.",
-      "30 of 52 listed Phase 2 steps are closed, 20 pending and 2 in progress. P2-42 email recovery is accepted on the isolated stand. P2-43 phone verification is in progress. Direct Plaid and load tests remain deferred. Phase acceptance is separate."
+      "31 of 52 listed Phase 2 steps are closed, 20 pending and one in progress. Internal email and phone verification have passed on the isolated stand. Direct Plaid and load tests remain deferred. Phase acceptance is separate."
     ],
     "3": [
       "Review mixed-use business expenses and supporting information in a later phase.",
@@ -133,7 +133,7 @@
     "P2-40": "Published versioned tenant brand and bound authentication entry are implementer-verified within internal L0/L1. Protected draft settings, explicit enrollment and financial authority remain separate; external delivery and activation require separate evidence.",
     "P2-41": "Verified internal customer enrollment and first-run onboarding: explicit closed/invite/approval/open policies, current v2 confirmation, one owned empty workspace and separate customer-selected human-review acceptance/refusal/withdrawal. Completed implementer_verified; no automatic financial or staff grants, external delivery, full credential recovery or phase acceptance.",
     "P2-42": "Accepted internal email signup, verification, recovery and credential revocation. No external mail or shared issuer installation.",
-    "P2-43": "In progress on an isolated test issuer with private capture. No real SMS or portal activation.",
+    "P2-43": "Verified phone signup, login, recovery and contact replacement with private capture on the isolated issuer. No real SMS or portal activation.",
     "P2-44": "Social identity broker, linking and recovery contracts. Implement common trusted-broker integration contracts and isolated test harness while retaining the application issuer+subject. Provider-specific protocol details terminate at the verified identity boundary. Planning only; required scope is internal L0/L1, not actual external delivery or hosted provider readiness.",
     "P2-45": "Google sign-in contract and isolated broker integration. Deliver Google-specific claim/subject/nonce/callback/denial contracts and an isolated broker-fixture path through real internal BFF/session/enrollment. Require verified supported broker interfaces and minimum login scopes. Planning only; required scope is internal L0/L1, not actual external delivery or hosted provider readiness.",
     "P2-46": "Apple sign-in contract and isolated broker integration. Verify supported maintained broker/adapter contract, subject/relay/repeated-missing-claim behavior, callback/cookie assumptions and key expiry/rotation fixtures; do not assume Apple built-in capability. Planning only; required scope is internal L0/L1, not actual external delivery or hosted provider readiness.",
@@ -503,6 +503,11 @@
       "accepted": true,
       "evidence": "maintainer-accepted-p2-42-isolated-email-l0-l1",
       "revision": "2ea4d55f1ca9a55f0b07562f8a2ecaf881e5ed71"
+    },
+    "P2-43": {
+      "accepted": true,
+      "evidence": "implementer-verified-p2-43-isolated-phone-l0-l1",
+      "revision": "da48907999904e551f9ef1c58adb3d7a8c1c1b31"
     }
   },
   "report_summaries": {
@@ -579,9 +584,9 @@
     "P2-38": "Verified L0/L1 identity/enrollment/delivery boundaries and actual separately manually scoped management authority. Current browser, canonical subject/instance, exact scope/capability, transaction revocation and full restored-grant quarantine are verified. No public management writer or actual external delivery/provider activation.",
     "P2-39": "Maintainer-accepted verified owned capture and narrow ADR-029 email-contact semantics. Frozen36c8077 passes2079 Python/zero skips,20 Node contracts, actual capture/issuer and unchanged full browser regression. Secret checks and cleanup pass; historical failures are preserved.",
     "P2-40": "Completed implementer_verified at recorded source659a201: published brand, immutable policy-bound auth intent, genuine branded login/register/error journeys and retained global presentation preference. Current full regression and independent phase acceptance remain separate.",
-    "P2-41": "Completed implementer_verified within approved internal L0/L1: current v2 confirmation, policy/invitation/approval/exactly-once ownership and separate explicit analysis agreement UI. All12 genuine admission fields,46 entry cases, current full restricted DB/worker/browser and protected0058 dump/restore replay pass at recorded runtime-equivalent sources. P2-42 recovery remains incomplete; CI67 original aggregate/security failure is retained.",
-    "P2-42": "In progress within approved isolated ADR-031 option A. The report separates partial signup/admission milestones from failed or incomplete credential recovery, lease and contact-change checks. No full native recovery, committed reset or old-session revocation pass is claimed; no permanent/shared issuer installation or external delivery.",
-    "P2-43": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
+    "P2-41": "Completed implementer_verified within approved internal L0/L1: current v2 confirmation, policy/invitation/approval/exactly-once ownership and separate explicit analysis agreement UI. All12 genuine admission fields,46 entry cases, current full restricted DB/worker/browser and protected0058 dump/restore replay pass at recorded runtime-equivalent sources. P2-42 was accepted separately; CI67 original aggregate/security failure is retained.",
+    "P2-42": "Maintainer accepted internal email verification, recovery, contact change and credential revocation after R28 and R29. No shared installation or real email.",
+    "P2-43": "Verified on the disposable issuer with a closed tenant policy. Fresh phone proof and independent recovery key, contact change, revocation and stable identity. No public method activation or automatic membership.",
     "P2-44": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
     "P2-45": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
     "P2-46": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
@@ -789,6 +794,12 @@
       "Current foundation source2a1f150:2274 native backend units/zero skips, full static/locked dependency checks, unchanged API schema and browser contracts pass.",
       "258 focused backend cases and34 operator probe tests pass. Both current CLIs actually deny new creation before keys/network while cleanup hold exists.",
       "Historical aa22f47 disposable raw API capability remains separately source-bound; actual new-client sync is failed/unverified. One diagnostic attempt has unknown issuance/cleanup, pending Dashboard action."
+    ],
+    "P2-42": [
+      "R28 native issuer and legacy tenant regression passed. R29 expired genuine actions denied."
+    ],
+    "P2-43": [
+      "R35 private issuer and browser verified six captured deliveries, retired key denial, stale session rejection and cleanup. JVM challenge tests exercise replay, timing, quotas and concurrency."
     ]
   },
   "limitations": {
@@ -1071,15 +1082,15 @@
     ],
     "P2-41": [
       "Internal L0/L1 enrollment is complete. Real external delivery, hosted financial-provider authorization, production activation and independent Phase2 acceptance are not implied.",
-      "P2-42 credential recovery/revocation remains incomplete. Load is deferred and the mandatory progress denominator is unapproved; CI67 retains its original failed aggregate/security result."
+      "P2-42 was accepted separately. Load is deferred and the mandatory progress denominator is unapproved; CI67 retains its original failed aggregate/security result."
     ],
     "P2-42": [
       "ADR-031 option A is approved only for the owned isolated synthetic test stand; no permanent installation, shared/review issuer change, production deployment or actual external delivery is authorized.",
-      "The source-bound report preserves partial milestones and failed native attempts. Full reset/contact-change, lease and all-old-session revocation evidence remains incomplete; implementation, capture and diagnostic results are not proof of a committed mutation or revocation.",
+      "Earlier failed native attempts remain documented. R28 and R29 supersede incomplete internal evidence.",
       "Membership, brand and contact verification grant no bank/source/staff financial authority. Later L2/L3 evidence and independent phase acceptance remain separate."
     ],
     "P2-43": [
-      "Draft pack and explicit phase execution gates remain. Actual later L2/L3 evidence is separate; no finance access follows from membership, brand or management."
+      "Single disposable synthetic issuer and fixed closed organization only. No shared deployment, actual SMS, cross-method linking or production recovery."
     ],
     "P2-44": [
       "Draft pack and explicit phase execution gates remain. Actual later L2/L3 evidence is separate; no finance access follows from membership, brand or management."
@@ -1115,6 +1126,7 @@
     }
   ],
   "changelog": [
+    "2026-12-15: P2-42 accepted by maintainer. P2-43 verified on isolated issuer with private capture. Phase approval, actual delivery, direct Plaid and load tests remain separate.",
     "2026-12-14: P2-40 closed implementer_verified at659a201: published brand/current bound intent, two-brand and saved CLASSIC/MODERN journeys verified through actual SQL/hosted browser. P2-25/P2-41/P2-42 remain in progress; unchanged image-security failure, load deferral and phase/deployment gates remain separate.",
     "2026-12-13: Maintainer authorized GitHub/main integration and review/synthetic deployment of current progress. P2-25 remains in progress; protected origin and browser recovery checks pass, actual hosted banking and direct diagnostic cleanup remain unverified. Publication and complete regression results are recorded separately.",
     "2026-12-13: ADR-030 accepted for Sandbox; P2-25 server foundations and deterministic checks advanced. Actual new-client provider proof and diagnostic cleanup remain unresolved; new creation is held. No step/phase acceptance or deployment.",
@@ -1189,6 +1201,6 @@
   ],
   "development": {
     "current_phase": 2,
-    "checkpoint": "P2-41"
+    "checkpoint": "P2-43"
   }
 }
