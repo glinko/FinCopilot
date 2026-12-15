@@ -593,6 +593,7 @@ export async function prepareRevocationLeases({
         const outcome = validateLeaseOutcome(
           await rpc("lease_refresh", { lease_handle: entries[0].handle }),
         );
+        stage("credential revocation concurrent refresh " + outcome);
         check(outcome === "issued" || outcome === "issued_api_denied");
         refreshIssued = true;
       } catch {

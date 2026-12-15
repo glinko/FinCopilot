@@ -1,5 +1,5 @@
 // Private owned-fixture browser checks. Never print captured content or action URLs.
-import { spawnSync } from "node:child_process";
+import { execFile, spawnSync } from "node:child_process";
 import {
   closeSync,
   constants,
@@ -1651,6 +1651,30 @@ export async function verifyEmailLifecycle({
     return value;
   };
   const rpc = (op, extra = {}) => {
+    // The native reset POST must keep moving through Playwright's route handlers
+    // while the controller refreshes. Blocking the event loop serializes them.
+    if (op === "lease_refresh") {
+      return new Promise((resolve, reject) => {
+        const refused = () => reject(failure());
+        const child = execFile(
+          "python3",
+          [input.capture_control],
+          { encoding: "utf8", timeout: 60000, maxBuffer: 262144 },
+          (error, stdout) => {
+            if (error) return refused();
+            try {
+              const value = JSON.parse(stdout);
+              check(value?.ok === true);
+              resolve(value);
+            } catch {
+              refused();
+            }
+          },
+        );
+        child.stdin.on("error", refused);
+        child.stdin.end(JSON.stringify({ op, ...extra }));
+      });
+    }
     const result = spawnSync("python3", [input.capture_control], {
       input: JSON.stringify({ op, ...extra }),
       encoding: "utf8",
