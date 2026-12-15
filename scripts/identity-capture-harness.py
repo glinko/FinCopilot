@@ -812,7 +812,7 @@ class CaptureHarness:
     def start_probe_pipe(self):
         if (
             not self._email_lifecycle
-            or self._started
+            or not self._started
             or self._finished
             or self._probe_pipe is not None
         ):
@@ -836,7 +836,7 @@ class CaptureHarness:
 
     def _private_probe(self, name, source, payload):
         raw = json.dumps(payload)
-        if self._probe_pipe is None or (name == "admin" and payload["op"] == "restore"):
+        if self._probe_pipe is None:
             reply = self._compose("exec", "-T", "api", "python", "-c", source, stdin=raw)
         else:
             if self._probe_container != self._guarded_ids.get("api"):
@@ -1379,6 +1379,8 @@ class CaptureHarness:
             if op == "register":
                 if command["purpose"] != binding["purpose"]:
                     deny()
+                if self._email_lifecycle and command["purpose"] == "contact_change":
+                    self.start_probe_pipe()
                 return self._control({"op": "register", **payload, "recipient": row["recipient"]})
             if op == "advance":
                 next_binding = {
@@ -1414,7 +1416,15 @@ class CaptureHarness:
             if op == "issuer_state":
                 return self._issuer_state(row)
             deny()
-        except Exception:
+        except Exception as error:
+            if self._email_lifecycle:
+                trace = error.__traceback__
+                lines = []
+                while trace is not None:
+                    if trace.tb_frame.f_code.co_filename == __file__:
+                        lines.append(trace.tb_lineno)
+                    trace = trace.tb_next
+                print("IDENTITY_SUPERVISOR_FAILURE " + json.dumps(lines[-5:]), flush=True)
             return {"ok": False, "error": "capture_unavailable"}
 
     def _issuer_state(self, row):
@@ -1801,6 +1811,9 @@ class CaptureHarness:
         return {**result, "offline_session_absent": True}
 
     def _finish_capture(self):
+        if self._probe_pipe is not None:
+            pipe, self._probe_pipe = self._probe_pipe, None
+            pipe.close()
         if self._revocation is not None:
             self._revocation.retain_restart_pair()
         if self._finished:
@@ -1920,7 +1933,9 @@ class CaptureHarness:
             # A failed SMTP/issuer begin must not strand its supervised process.
             if self.process is not None and self.process.poll() is None:
                 try:
-                    self._guard()
+                    # A failed sibling (e.g. an OOM-killed API) must not strand
+                    # capture. Validate the project and that exact inbox alone.
+                    self.ownership()
                     identifier = self._capture_id()
                     self._docker("stop", "--time", "5", identifier)
                     self.process.wait(timeout=10)

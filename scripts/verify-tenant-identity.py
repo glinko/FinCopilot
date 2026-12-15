@@ -2057,7 +2057,6 @@ print('ok')
             }
             if email_lifecycle and not customer_enrollment_only:
                 preflight_credential_revocation(capture, capture_module)
-                capture.start_probe_pipe()
             if capture is not None:
                 payload["capture_control"] = str(capture.start_supervisor())
             if email_lifecycle:
