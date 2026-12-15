@@ -5,7 +5,9 @@
 Status: in_progress — server foundations verified; actual new-client transaction
 flow remains failed/unverified. One owned synthetic diagnostic attempt has unresolved
 Item cleanup; new Item creation is held until its exact removal is confirmed. The maintainer prioritizes the independent Quiltt-to-Plaid route while that direct hold remains. Full
-direct and Quiltt application integration is incomplete.
+direct and Quiltt application integration is incomplete. Managed run 17 verified
+one Plaid-through-Quiltt read and unchanged replay in the isolated fixture.
+See the final run 17 section for current scope and remaining work.
 Closure mode: none. The maintainer accepted P2-39/ADR-029 and requested continued
 Phase02 development on 2026-12-12. Load/1M remains explicitly deferred.
 The maintainer explicitly accepted [ADR-030](../../../decisions/ADR-030-sandbox-plaid-item-custody.md)
