@@ -557,6 +557,31 @@ async def test_unknown_read_never_blindly_retries_and_closes_reader(owner_flow):
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("failed_pass", [1, 2])
+async def test_worker_completion_cannot_certify_an_unknown_balance_outcome(owner_flow, failed_pass):
+    flow = owner_flow
+    async with httpx2.AsyncClient(
+        transport=httpx2.ASGITransport(flow.app), base_url="http://localhost:13000"
+    ) as client:
+        for number, name in enumerate(("initial", "replay"), 1):
+            flow.read_failure = number == failed_pass
+            result = await client.post(MODULE.PREFIX + "/" + name, json={})
+            assert result.status_code == (503 if flow.read_failure else 200)
+            # The transaction schedule can already be durable when balance acquisition fails.
+            flow.states[UUID(uid(50 + number))] = "complete"
+            status = await client.get(MODULE.PREFIX + "/status")
+            assert status.status_code == 200
+            assert status.json()["runs"][-1]["stage"] == "complete"
+            assert not status.json()["canonical_second_read_unchanged"]
+            if flow.read_failure:
+                break
+        flow.read_failure = False
+        assert (await client.post(MODULE.PREFIX + "/replay", json={})).status_code == 409
+        assert flow.calls.count("provider_read") == failed_pass
+        assert flow.calls.count("balance_commit") == failed_pass - 1
+
+
+@pytest.mark.asyncio
 async def test_fresh_controller_refuses_durable_prior_schedule_before_balance_reacquisition(
     owner_flow,
 ):

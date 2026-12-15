@@ -823,6 +823,9 @@ function recoveryPage({
   rejectWaits = false,
   rejectClick = false,
   postForgotDestination,
+  forgotStatus = 302,
+  delayedRender = false,
+  renderFailure = false,
   forkLoginCount = 1,
   infoCount = 0,
   forkUsernameCount,
@@ -869,13 +872,31 @@ function recoveryPage({
       },
     }),
   };
+  const frame = {};
+  const forgotUrl =
+    forgotTarget ??
+    base +
+      "/login-actions/reset-credentials?client_id=fincopilot-bff&tab_id=private-tab";
   const page = {
+    mainFrame: () => frame,
+    evaluate: async () => "complete",
     url: () => postForgotDestination ?? target,
     goto: async (value) => {
       observed.authorization = value;
       return { status: () => loginStatus };
     },
     locator: (selector) => {
+      if (selector.startsWith("#kc-reset-password-form:visible"))
+        return {
+          first: () => ({
+            waitFor: async (options) => {
+              assert.deepEqual(options, { state: "visible", timeout: 15000 });
+              assert.equal(observed.clicked, true);
+              if (renderFailure) throw Error("private-render");
+              observed.reset = true;
+            },
+          }),
+        };
       if (selector === "#kc-form-login")
         return {
           count: async () => (observed.reset ? forkLoginCount : loginCount),
@@ -888,12 +909,10 @@ function recoveryPage({
       if (selector.startsWith("a[href"))
         return {
           count: async () => forgotCount,
-          getAttribute: async () =>
-            forgotTarget ??
-            base +
-              "/login-actions/reset-credentials?client_id=fincopilot-bff&tab_id=private-tab",
+          getAttribute: async () => forgotUrl,
           click: async () => {
-            observed.reset = true;
+            observed.clicked = true;
+            observed.reset = !delayedRender;
           },
         };
       if (
@@ -927,6 +946,20 @@ function recoveryPage({
       return request;
     },
     waitForResponse: async (predicate) => {
+      if (!observed.clicked) {
+        const navigation = {
+          url: () => forgotUrl,
+          request: () => ({
+            method: () => "GET",
+            isNavigationRequest: () => true,
+          }),
+          frame: () => frame,
+          status: () => forgotStatus,
+        };
+        assert.equal(predicate({ ...navigation, frame: () => ({}) }), false);
+        assert.equal(predicate(navigation), true);
+        return navigation;
+      }
       if (rejectWaits) throw Error("private-response");
       assert.equal(predicate(response), true);
       return response;
@@ -968,6 +1001,44 @@ function recoveryPage({
     },
   };
 }
+
+test("delayed native recovery renders choose the final form exactly once", async () => {
+  for (const resetCount of [0, 1]) {
+    const fixture = recoveryPage({
+      delayedRender: true,
+      resetCount,
+      forkLoginCount: 0,
+      forkUsernameCount: resetCount,
+      infoCount: 1 - resetCount,
+    });
+    const result = await prepareNativeForgotPassword(fixture);
+    assert.equal(
+      result.selection,
+      resetCount ? "identifier_post" : "existing_sso",
+    );
+    assert.equal(fixture.observed.submitted, resetCount);
+    assert.equal(fixture.observed.captureReads, 1);
+  }
+});
+
+test("unknown recovery render and failed native navigation never read capture", async () => {
+  for (const [options, diagnostic] of [
+    [{ renderFailure: true }, "HTTP302 unrecognized render ready=complete"],
+    [{ forgotStatus: 503 }, "HTTP503"],
+  ]) {
+    const fixture = recoveryPage(options);
+    await assert.rejects(() => prepareNativeForgotPassword(fixture), {
+      message: "Owned credential revocation check failed",
+    });
+    assert.equal(
+      fixture.stages.at(-1),
+      "credential recovery forgot " + diagnostic,
+    );
+    assert.equal(fixture.observed.captureReads, 0);
+    assert.equal(fixture.observed.submitted, 0);
+    assert.doesNotMatch(fixture.stages.join(" "), /private/);
+  }
+});
 
 test("genuine forgot preparation preserves BFF state and submits the private recipient through both themes", async () => {
   for (const options of [

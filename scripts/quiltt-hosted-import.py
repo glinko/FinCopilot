@@ -636,8 +636,12 @@ class HostedImport:
                 ).digest()
                 first = next((row for row in results if row["pass"] == 1), None)
                 second = next((row for row in results if row["pass"] == 2), None)
+                # The worker can finish after its schedule commits even when the
+                # separate balance read failed. Keep those runs visible for
+                # reconciliation, but never use them as successful import evidence.
                 if (
                     first
+                    and self._actions.get(1) == "scheduled"
                     and first["stage"] == "complete"
                     and self._baseline is None
                     and second is None
@@ -645,6 +649,7 @@ class HostedImport:
                     self._baseline = fingerprint, len(rows)
                 unchanged = bool(
                     second
+                    and self._actions.get(2) == "scheduled"
                     and second["stage"] == "complete"
                     and self._baseline == (fingerprint, len(rows))
                     and len(rows) > 0

@@ -494,12 +494,53 @@ export async function prepareNativeForgotPassword({
         forgotCount === 1,
     );
     stage("credential recovery forgot URL validation");
-    validateLifecycleFormAction(
+    const forgotUrl = validateLifecycleFormAction(
       await forgot.getAttribute("href"),
       "reset-credentials",
     );
     stage("credential recovery forgot navigation");
+    const navigationResponse = page
+      .waitForResponse(
+        (response) =>
+          response.url() === forgotUrl &&
+          response.request().method() === "GET" &&
+          response.request().isNavigationRequest() &&
+          response.frame() === page.mainFrame(),
+        { timeout: 15000 },
+      )
+      .catch(() => null);
     await forgot.click();
+    const status = (await navigationResponse)?.status();
+    const http =
+      Number.isInteger(status) && status >= 100 && status <= 599
+        ? String(status)
+        : "unknown";
+    stage("credential recovery forgot HTTP" + http);
+    check([200, 302, 303].includes(status));
+    // The issuer can fork to another document after the first navigation.
+    // A transient empty document must not select the existing-SSO branch.
+    try {
+      await page
+        .locator(
+          "#kc-reset-password-form:visible, #kc-form-login:visible, #kc-info-message:visible",
+        )
+        .first()
+        .waitFor({ state: "visible", timeout: 15000 });
+    } catch {
+      const state = await page
+        .evaluate(() => document.readyState)
+        .catch(() => null);
+      const ready = ["loading", "interactive", "complete"].includes(state)
+        ? state
+        : "unknown";
+      stage(
+        "credential recovery forgot HTTP" +
+          http +
+          " unrecognized render ready=" +
+          ready,
+      );
+      throw failure();
+    }
     const form = page.locator("#kc-reset-password-form"),
       formCount = await form.count();
     stage("credential recovery reset form count=" + bounded(formCount));
