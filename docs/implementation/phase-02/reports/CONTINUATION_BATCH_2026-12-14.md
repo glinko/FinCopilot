@@ -266,3 +266,21 @@ cleanup exits0, exact resources/window/tunnel are gone and six shared review
 services remain healthy. P2-25 and full P2-42 remain in progress. The revised
 native credential-rejection-marker probe atd762cf7 is running separately, not
 reported as passed. No permanent deployment or main merge is authorized here.
+
+## Follow-up on the two parallel work streams
+
+P2-25 run 13 verified a managed Plaid connection through Quiltt, 14 balances
+and 275 transactions from 11 pages. Temporary unavailability left the run
+incomplete. No replay was attempted. The fixture was cleaned. The balance
+completion guard and single delayed page retry now have 73 passing local tests.
+P2-42 reached old-password and session denial twice. The held-code outcome
+remains unconfirmed. The subsequent timing experiment stopped earlier and its
+ordering change was withdrawn. See both task reports for exact sources and
+limits. Neither step is closed.
+
+[CI 69](https://github.com/glinko/FinCopilot/actions/runs/49444626742) on
+05aa670 predates these local changes. Quality and hosted browser passed.
+The database job reported 881 passed and 81 broker-only skips, then later
+ended cancelled before complete worker verification. Security failed on
+the API image at 0 Critical and 64 High. Aggregate failed. No deployment,
+load testing or phase acceptance occurred.

@@ -445,3 +445,51 @@ absent, unknown-render, application-redirect or live-session results cannot pass
 Fixed diagnostic counts/origin/render enums contain no text/identity/token.
 Root/peer combined57 Node lease/credential cases pass, with ESLint/Prettier/syntax0;
 actual revised native recovery/revocation evidence remains pending.
+
+### Owned recovery tests after the marker repair
+
+On d762cf77aaac1f2b2841bb766acb0372153b9264 the isolated command
+`.venv/bin/python scripts/verify-tenant-identity.py --email-lifecycle`
+exited 1 after 394.49 seconds. The existing SSO path sampled zero recognized
+forms or messages after Forgot password. The previous HTTP 200 did not prove
+the post-click document. This run established no reset outcome.
+
+At cc4f4d11bbfcde2413d48dfa35d86d523be35f96 the browser test observes the
+validated main-frame GET and waits for a visible native reset, login or info
+marker before classifying the page. A missing marker still fails. The same
+command exited 1 after 439.08 seconds, now after genuine reset, fresh login
+with the new password, old-password rejection, stable identity and no implicit
+tenant. The two saved browser sessions, bearer probes and SSO checks were
+denied, and the unrelated actor retained access. The next sequential check
+of saved refresh and pending code failed. Its last HTTP 401 does not identify
+the failing operation or establish a successful revocation of every credential.
+Both runs retained the successful customer admission milestone, whole-run
+false, clean private capture/log checks and exact resource removal.
+
+The following change splits that combined stage into fixed labels before and
+after refresh, held code and final evidence. No credential value or URL is
+logged. `node --test --test-reporter=dot tests/browser-contracts/credential-revocation.test.mjs tests/browser-contracts/revocation-leases.test.mjs`
+passes all 59 cases, including delayed rendering and distinct failure labels.
+The isolated approval under ADR-031 remains scoped to the disposable stand.
+
+The same native command on 045d3872aefd9b07ffb11e7191a9bc49dd9bbe84 exited
+1 after 447.5 seconds at the held code outcome. The preceding old bearer,
+refresh outcome and post-refresh denial checks passed. This confirms no
+restored access from that refresh, without distinguishing invalid_grant
+from issued_api_denied. No held-code exchange result can be inferred.
+The harness requires an unexpired code within a maximum 30-second window.
+
+An experiment at 8987365dec7d9a61e115db040f88872533023d6f moved acquisition
+to the reset form and added a monotonic elapsed-window diagnostic. The launch
+script initially refused a stale revision before startup. After matching the
+bundle and checkout, the native command exited 1 after 412.93 seconds while
+waiting for the fresh new-password application redirect. HTTP 200 alone
+proves neither persistence nor rejection. The timing hypothesis remains
+unverified. Both runs passed admission and capture cleanup/log checks,
+removed the owned fixtures and left the overall identity run false.
+
+The final working version restores the twice-observed pre-recovery ordering
+from 045d387 and retains the stage and elapsed-window diagnostics. It has
+local contract coverage only. Next isolate held-code timing versus issuer
+outcome without extending the deadline. Full P2-42, including recovery replay,
+contact change, concurrency, restart, outage and notices, remains open.
