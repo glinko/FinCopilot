@@ -387,3 +387,21 @@ run remains false. Capture cleanup/log verification passes with no findings and
 only this run's disposable resources are removed; shared issuer/users/database
 and runtime are untouched. A fixed first-route-failure category is the next
 functional diagnosis; no URL, contact, token or raw native error is retained.
+
+### Actualf610087 first-route category
+
+Atf6100878c61a6900bfc6faeb0792164c3fdbab3a, actual
+`.venv/bin/python scripts/verify-tenant-identity.py --email-lifecycle` returns1
+(376.10s whole carrier). The first extra lease has callback0/invalid/captured no;
+its first rejection is foreignorigin/application/other before code exchange or
+password mutation. This is an actual route category, not a committed reset or
+old-authority survival result. All12 admission milestone fields pass, with
+whole_identity_run_passed false. Capture/log checks and exact owned-resource
+cleanup pass. Shared runtime/issuer/users/database are unchanged.
+
+The next diagnostic retains fixed root/favicon/static resource categories and
+bounded resource/navigation enums in the final failure phase, within160characters.
+The same requests remain rejected; neither route allowlists nor proof assertions
+are relaxed.51 Node lease/credential cases pass locally; native classification
+at this next source remains pending. Concurrent/restart/full-outage/notices and
+complete P2-42 closure remain open; no permanent ADR-031 installation is approved.

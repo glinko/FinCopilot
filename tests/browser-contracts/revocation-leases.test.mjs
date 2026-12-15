@@ -117,9 +117,19 @@ function fixture(options = {}) {
       assert.equal(pattern, "**/*");
       clone.handler = handler;
     };
-    clone.deliver = async (url) => {
+    clone.deliver = async (url, metadata = {}) => {
       await clone.handler({
-        request: () => ({ url: () => url }),
+        request: () => ({
+          url: () => url,
+          resourceType: () => {
+            if (metadata.throw) throw Error("private-request-metadata");
+            return metadata.resource ?? "other";
+          },
+          isNavigationRequest: () => {
+            if (metadata.throw) throw Error("private-request-metadata");
+            return metadata.navigation ?? false;
+          },
+        }),
         abort: async (reason) => {
           assert.equal(reason, "blockedbyclient");
           clone.aborted++;
@@ -223,7 +233,7 @@ test("prechange diagnostics distinguish both indexed leases without exposing the
       "cookie load",
       "cookies loaded native route setup",
       "native SSO navigation",
-      "callback count 1 invalid no captured yes failure none origin none apppath none",
+      "callback count 1 invalid no captured yes failure none origin none path none res none nav none",
     ])
       assert.ok(f.stages.includes(prefix + detail));
   }
@@ -341,9 +351,19 @@ test("first route failure is a closed reason with coarse origin/path and never r
       item.reason + " origin " + item.origin + " apppath " + item.path;
     assert.deepEqual(
       f.stages.filter((value) => value.includes("route failure ")),
-      ["credential revocation lease 0 route failure " + suffix],
+      [
+        "credential revocation lease 0 route failure " +
+          suffix +
+          " resource other nav no",
+      ],
     );
-    assert.ok(f.stages.at(-1).endsWith("failure " + suffix));
+    assert.ok(
+      f.stages
+        .at(-1)
+        .endsWith(
+          "failure " + suffix.replace("apppath", "path") + " res other nav no",
+        ),
+    );
     const rendered = JSON.stringify(f.stages);
     for (const secret of [
       privateMarker,
@@ -374,13 +394,15 @@ test("route diagnostics retain the first failure and distinguish callbacks after
   assert.deepEqual(
     f.stages.filter((value) => value.includes("route failure ")),
     [
-      "credential revocation lease 0 route failure foreignorigin origin application apppath login",
+      "credential revocation lease 0 route failure foreignorigin origin application apppath login resource other nav no",
     ],
   );
   assert.ok(
     f.stages
       .at(-1)
-      .endsWith("failure foreignorigin origin application apppath login"),
+      .endsWith(
+        "failure foreignorigin origin application path login res other nav no",
+      ),
   );
   const g = fixture(),
     prepared = await prepareRevocationLeases(g.input);
@@ -390,9 +412,120 @@ test("route diagnostics retain the first failure and distinguish callbacks after
   assert.equal(g.calls.length, before);
   assert.equal(
     g.stages.at(-1),
-    "credential revocation lease 0 route failure disposed origin application apppath callback",
+    "credential revocation lease 0 route failure disposed origin application apppath callback resource other nav no",
   );
   await assert.rejects(prepared.verifyAfterCommit, fail);
+});
+
+test("rejected application root favicon and static requests retain bounded final-phase diagnostics", async () => {
+  const privateMarker = "private-request-path-and-token";
+  for (const [path, category, metadata, resource, navigation] of [
+    [
+      "/",
+      "root",
+      { resource: "document", navigation: true },
+      "document",
+      "yes",
+    ],
+    [
+      "/favicon.ico",
+      "favicon",
+      { resource: "image", navigation: false },
+      "image",
+      "no",
+    ],
+    [
+      "/favicon.svg",
+      "favicon",
+      { resource: "image", navigation: false },
+      "image",
+      "no",
+    ],
+    [
+      "/_next/static/" + privateMarker + ".js",
+      "static",
+      { resource: "script", navigation: false },
+      "script",
+      "no",
+    ],
+    [
+      "/_next/staticity/" + privateMarker,
+      "other",
+      { resource: "stylesheet", navigation: false },
+      "stylesheet",
+      "no",
+    ],
+    [
+      "/" + privateMarker + "/favicon.ico",
+      "other",
+      { resource: "image", navigation: false },
+      "image",
+      "no",
+    ],
+    [
+      "/_next/static/" + privateMarker,
+      "static",
+      { resource: privateMarker, navigation: privateMarker },
+      "other",
+      "unknown",
+    ],
+    ["/api/auth/session", "auth-session", { throw: true }, "other", "unknown"],
+  ]) {
+    const f = fixture({
+      navigate: async (clone) =>
+        clone.deliver(origin + path + "?token=" + privateMarker, metadata),
+    });
+    await assert.rejects(() => prepareRevocationLeases(f.input), fail);
+    const final = f.stages.at(-1);
+    assert.equal(
+      final,
+      "credential revocation lease 0 callback count 0 invalid yes captured no failure foreignorigin origin application path " +
+        category +
+        " res " +
+        resource +
+        " nav " +
+        navigation,
+    );
+    assert.ok(final.length <= 160);
+    assert.equal(f.clones[0].aborted, 1);
+    assert.equal(f.clones[0].closed, 1);
+    assert.equal(
+      f.calls.some((call) => call.op === "lease_finish"),
+      false,
+    );
+    for (const forbidden of [
+      privateMarker,
+      "http://",
+      "https://",
+      "private-request-metadata",
+      "_next",
+      "favicon.ico",
+      "?token=",
+    ])
+      assert.equal(JSON.stringify(f.stages).includes(forbidden), false);
+  }
+});
+
+test("unknown or throwing optional request metadata does not change allowed issuer and callback decisions", async () => {
+  const f = fixture({
+    navigate: async (clone, url) => {
+      await clone.deliver(issuer + "/resources/private-style.css", {
+        throw: true,
+      });
+      await clone.deliver(callback(url), {
+        resource: "private-resource",
+        navigation: "private-navigation",
+      });
+    },
+  });
+  const prepared = await prepareRevocationLeases(f.input);
+  assert.equal(
+    f.stages.some((value) => value.includes("route failure")),
+    false,
+  );
+  assert.equal(f.calls.filter((call) => call.op === "lease_finish").length, 1);
+  assert.ok(f.stages.every((value) => value.length <= 160));
+  await prepared.dispose();
 });
 
 test("prechange failure diagnostics pinpoint RPC, receipt, authorization and cookie loading", async () => {
@@ -442,19 +575,19 @@ test("native SSO navigation status is separate from missing or invalid callback 
   for (const [navigate, last] of [
     [
       async () => ({ status: () => 200 }),
-      "callback count 0 invalid no captured no failure none origin none apppath none",
+      "callback count 0 invalid no captured no failure none origin none path none res none nav none",
     ],
     [
       async () => {
         throw Error("private-navigation-marker");
       },
-      "callback count 0 invalid no captured no failure none origin none apppath none",
+      "callback count 0 invalid no captured no failure none origin none path none res none nav none",
     ],
     [
       async (clone, url) => {
         await clone.deliver(callback(url) + "&code=private-duplicate");
       },
-      "callback count 1 invalid yes captured no failure invalidcallback origin application apppath callback",
+      "callback count 1 invalid yes captured no failure invalidcallback origin application path callback res other nav no",
     ],
   ]) {
     const f = fixture({ navigate });

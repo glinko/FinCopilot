@@ -309,7 +309,7 @@ export async function prepareRevocationLeases({
         sessions[index].cookies.map((cookie) => ({ ...cookie })),
       );
       mark("cookies loaded native route setup");
-      const rejectRoute = (reason, url) => {
+      const rejectRoute = (reason, url, request) => {
         entry.invalid = true;
         if (entry.failure !== null) return;
         const origin =
@@ -327,21 +327,65 @@ export async function prepareRevocationLeases({
                 ? "login"
                 : url.pathname === "/api/auth/session"
                   ? "auth-session"
-                  : "other";
+                  : url.pathname === "/"
+                    ? "root"
+                    : ["/favicon.ico", "/favicon.svg"].includes(url.pathname)
+                      ? "favicon"
+                      : url.pathname.startsWith("/_next/static/")
+                        ? "static"
+                        : "other";
+        let resource = "other",
+          navigation = "unknown";
+        try {
+          const value = request?.resourceType?.();
+          if (
+            [
+              "document",
+              "stylesheet",
+              "image",
+              "script",
+              "font",
+              "xhr",
+              "fetch",
+              "other",
+            ].includes(value)
+          )
+            resource = value;
+        } catch {
+          /* Diagnostic metadata never changes the route decision. */
+        }
+        try {
+          const value = request?.isNavigationRequest?.();
+          if (value === true) navigation = "yes";
+          else if (value === false) navigation = "no";
+        } catch {
+          /* No raw error or request metadata is retained. */
+        }
         // All inputs are internal fixed enums. Never retain a rejected URL.
-        entry.failure = { reason, origin, path };
+        entry.failure = { reason, origin, path, resource, navigation };
         mark(
-          "route failure " + reason + " origin " + origin + " apppath " + path,
+          "route failure " +
+            reason +
+            " origin " +
+            origin +
+            " apppath " +
+            path +
+            " resource " +
+            resource +
+            " nav " +
+            navigation,
         );
       };
       await clone.route("**/*", async (route) => {
-        let url;
+        let url, request;
         try {
-          const raw = route.request().url();
+          request = route.request();
+          const raw = request.url();
           url = new URL(raw);
           if (url.pathname.startsWith("/api/auth/callback")) {
-            if (disposed) rejectRoute("disposed", url);
-            else if (entry.count !== 0) rejectRoute("duplicatecallback", url);
+            if (disposed) rejectRoute("disposed", url, request);
+            else if (entry.count !== 0)
+              rejectRoute("duplicatecallback", url, request);
             else {
               entry.count++;
               try {
@@ -355,13 +399,14 @@ export async function prepareRevocationLeases({
                     ? "credentials"
                     : "invalidcallback",
                   url,
+                  request,
                 );
               }
             }
             try {
               await route.abort("blockedbyclient");
             } catch {
-              rejectRoute("abortfailure", url);
+              rejectRoute("abortfailure", url, request);
             }
             return;
           }
@@ -378,13 +423,14 @@ export async function prepareRevocationLeases({
                   ? "credentials"
                   : "foreignorigin",
               url,
+              request,
             );
             await route.abort("blockedbyclient");
             return;
           }
           await route.continue();
         } catch {
-          rejectRoute("routeexception", url);
+          rejectRoute("routeexception", url, request);
           try {
             await route.abort("blockedbyclient");
           } catch {
@@ -421,8 +467,12 @@ export async function prepareRevocationLeases({
           (entry.failure?.reason ?? "none") +
           " origin " +
           (entry.failure?.origin ?? "none") +
-          " apppath " +
-          (entry.failure?.path ?? "none"),
+          " path " +
+          (entry.failure?.path ?? "none") +
+          " res " +
+          (entry.failure?.resource ?? "none") +
+          " nav " +
+          (entry.failure?.navigation ?? "none"),
       );
       check(!entry.invalid && entry.count === 1 && entry.callback !== null);
       if (index === 0) {
