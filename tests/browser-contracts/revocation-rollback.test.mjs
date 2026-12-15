@@ -399,6 +399,7 @@ test("short-password rejection requires a rendered issuer error and the update f
     visible = true,
     count = 1,
     errors = 1,
+    message = "Invalid password: minimum length 12.",
     timeout = false,
   } = {}) =>
     requirePasswordPolicyError(
@@ -414,6 +415,10 @@ test("short-password rejection requires a rendered issuer error and the update f
                   },
                 }),
                 count: async () => errors,
+                innerText: async () => {
+                  assert.match(selector, /pf-v5-c-alert\.pf-m-danger/);
+                  return message;
+                },
               },
       },
       status,
@@ -425,6 +430,9 @@ test("short-password rejection requires a rendered issuer error and the update f
     { visible: false },
     { count: 2 },
     { errors: 0 },
+    { errors: 2 },
+    { message: "Invalid password: minimum length 8." },
+    { message: "Unexpected error" },
     { timeout: true },
   ])
     await assert.rejects(() => fixture(change), failure);

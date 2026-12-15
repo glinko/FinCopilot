@@ -152,7 +152,7 @@ export async function requirePasswordPolicyError(page, status) {
     check(status === 200);
     const form = page.locator("#kc-passwd-update-form");
     const errors = page.locator(
-      "#input-error-password:visible, #input-error-password-new:visible, #input-error-password-confirm:visible, #kc-error-message:visible",
+      "#input-error-password:visible, #input-error-password-new:visible, #input-error-password-confirm:visible, #kc-error-message:visible, .pf-v5-c-alert.pf-m-danger .kc-feedback-text:visible",
     );
     await errors.first().waitFor({ state: "visible", timeout: 15000 });
     const url = new URL(page.url());
@@ -165,7 +165,9 @@ export async function requirePasswordPolicyError(page, status) {
     check(
       (await form.count()) === 1 &&
         (await form.isVisible()) === true &&
-        (await errors.count()) > 0,
+        (await errors.count()) === 1 &&
+        (await errors.innerText()).trim() ===
+          "Invalid password: minimum length 12.",
     );
   } catch {
     throw fail();
