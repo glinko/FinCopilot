@@ -54,7 +54,7 @@ export function validateNoticeReceipt(value) {
     value &&
       Object.keys(value).sort().join(",") === "notice,ok" &&
       value.ok === true &&
-      ["not_observed", "captured_unclassified"].includes(value.notice),
+      value.notice === "verified_old_contact_notice",
   );
   return value.notice;
 }
@@ -129,11 +129,7 @@ export function validateContactEvidence(value) {
     ["dropped", "not_issued"].includes(value.callback) &&
       [200, 302, 303].includes(value.native_submit_status),
   );
-  check(
-    ["not_observed", "captured_unclassified"].includes(
-      value.old_contact_notice,
-    ),
-  );
+  check(value.old_contact_notice === "verified_old_contact_notice");
   check(
     Array.isArray(value.pending) &&
       value.pending.join(",") === PENDING.join(","),
@@ -587,6 +583,7 @@ export async function verifyContactRevocation({
     await cookieStatus(fresh, 200);
     contact(fresh, replacement);
     state();
+    stage("contact revocation verify old address notice");
     const notice = validateNoticeReceipt(
       rpc("observe_notice", { actor_handle: actor.actor_handle }),
     );

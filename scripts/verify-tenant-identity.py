@@ -605,7 +605,7 @@ def validated_contact_revocation_summary(value):
             302,
             303,
         }
-        assert value["old_contact_notice"] in {"not_observed", "captured_unclassified"}
+        assert value["old_contact_notice"] == "verified_old_contact_notice"
         assert type(value["memberships"]) is int and value["memberships"] == 0
         assert value["pending"] == [
             "CR-03-complete",
@@ -756,7 +756,38 @@ def issuer_logging_environment(capture_delivery=False):
     """The private capture fixture suppresses contact-bearing issuer event details."""
     if type(capture_delivery) is not bool:
         raise S.StackError("Invalid owned identity logging mode")
-    return {"KC_LOG_LEVEL": "INFO,org.keycloak.events:OFF"} if capture_delivery else {}
+    return (
+        {"KC_LOG_LEVEL": "INFO,org.keycloak.events:OFF,org.keycloak.services:OFF"}
+        if capture_delivery
+        else {}
+    )
+
+
+def preflight_credential_revocation(capture, capture_module):
+    """Reject an unowned issuer or stale extension before exposing browser controls."""
+    try:
+        capture._guard()
+        # Observe directly. Do not arm cleanup or disarm a pre-existing fault.
+        observed = capture_module.revocation_policy_receipt(
+            capture._admin("revocation_policy", mode="observe")
+        )
+        if (
+            observed["fault_mode"] is not None
+            or observed["before_remove_faults"] != 0
+            or observed["after_remove_faults"] != 0
+        ):
+            raise ValueError
+        lease = capture._admin("lease_policy")
+        if (
+            type(lease) is not dict
+            or set(lease) != {"ok", "access_code_lifespan"}
+            or lease["ok"] is not True
+            or type(lease["access_code_lifespan"]) is not int
+            or not 3 <= lease["access_code_lifespan"] <= 86400
+        ):
+            raise ValueError
+    except Exception:
+        raise S.StackError("Owned revocation issuer preflight failed") from None
 
 
 def hosted_module():
@@ -1585,6 +1616,9 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
                     "KC_SPI_EVENTS_LISTENER__FINCOPILOT_CREDENTIAL_REVOCATION__INSTANCE_ID": nonce,
                     "KC_SPI_EVENTS_LISTENER__FINCOPILOT_CREDENTIAL_REVOCATION__REALM_ID": "fc-"
                     + nonce,
+                    "KC_SPI_EVENTS_LISTENER__FINCOPILOT_CONTACT_NOTICE__ENVIRONMENT": "synthetic-owned",
+                    "KC_SPI_EVENTS_LISTENER__FINCOPILOT_CONTACT_NOTICE__INSTANCE_ID": nonce,
+                    "KC_SPI_EVENTS_LISTENER__FINCOPILOT_CONTACT_NOTICE__REALM_ID": "fc-" + nonce,
                 }
             )
         services["web"] = {
@@ -1999,6 +2033,8 @@ print('ok')
                 "diagnostic_path": str(diagnostic_dir / "unified.json"),
                 "public_brand": not capture_delivery,
             }
+            if email_lifecycle and not customer_enrollment_only:
+                preflight_credential_revocation(capture, capture_module)
             if capture is not None:
                 payload["capture_control"] = str(capture.start_supervisor())
             if email_lifecycle:

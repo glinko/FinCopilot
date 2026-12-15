@@ -44,7 +44,7 @@ const proof = () => ({
   ...Object.fromEntries(booleans.map((name) => [name, true])),
   callback: "not_issued",
   native_submit_status: 200,
-  old_contact_notice: "not_observed",
+  old_contact_notice: "verified_old_contact_notice",
   memberships: 0,
   pending: [
     "CR-03-complete",
@@ -257,6 +257,14 @@ test("captured delivery alone, failed closure and unrelated-subject damage canno
 
 test("old-contact observation rejects mail content, identifiers and delivery claims", () => {
   for (const notice of ["not_observed", "captured_unclassified"]) {
+    assert.throws(() => validateNoticeReceipt({ ok: true, notice }), error);
+    assert.throws(
+      () => validateContactEvidence({ ...proof(), old_contact_notice: notice }),
+      error,
+    );
+  }
+  {
+    const notice = "verified_old_contact_notice";
     const receipt = { ok: true, notice };
     assert.equal(validateNoticeReceipt(receipt), notice);
     for (const extra of [
@@ -275,7 +283,7 @@ test("old-contact observation rejects mail content, identifiers and delivery cla
 
 test("contact evidence remains a closed subset and never invents a notice or remaining CR success", () => {
   const value = validateContactEvidence(proof());
-  assert.equal(value.old_contact_notice, "not_observed");
+  assert.equal(value.old_contact_notice, "verified_old_contact_notice");
   assert.equal(value.scope, "owned-L1-contact-revocation-subset");
   assert.equal(value.pending.includes("CR-12-complete"), true);
   assert.equal(value.pending.includes("CR-05"), true);

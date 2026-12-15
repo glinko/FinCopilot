@@ -12,7 +12,7 @@ The root checkout is the build context; the Dockerfile is
 `infrastructure/keycloak-revocation/Dockerfile`. No Maven or dependency download
 occurs in a build step. The compiler copies all dependency jars from the pinned
 Keycloak 26.8.2 image, compiles with `javac --release 21`, runs the assertion driver
-and packages only the two production classes and service descriptor. The final
+and packages only the issuer classes and service descriptor. The final
 stage adds that jar to the same pinned issuer, retaining its original runtime
 user, entrypoint and command. The compiler and test classes do not enter it.
 
@@ -37,6 +37,9 @@ Configure the discovered `events-listener` SPI provider
 KC_SPI_EVENTS_LISTENER__FINCOPILOT_CREDENTIAL_REVOCATION__ENVIRONMENT=synthetic-owned
 KC_SPI_EVENTS_LISTENER__FINCOPILOT_CREDENTIAL_REVOCATION__INSTANCE_ID=<same nonce>
 KC_SPI_EVENTS_LISTENER__FINCOPILOT_CREDENTIAL_REVOCATION__REALM_ID=fc-<same nonce>
+KC_SPI_EVENTS_LISTENER__FINCOPILOT_CONTACT_NOTICE__ENVIRONMENT=synthetic-owned
+KC_SPI_EVENTS_LISTENER__FINCOPILOT_CONTACT_NOTICE__INSTANCE_ID=<same nonce>
+KC_SPI_EVENTS_LISTENER__FINCOPILOT_CONTACT_NOTICE__REALM_ID=fc-<same nonce>
 ```
 
 The factory is global **in this opt-in image only**, avoiding dependence on the
@@ -154,3 +157,22 @@ cleanup and the two intentional denial hooks. A zero count does not prove the
 native transaction committed or that another provider succeeded. The private
 capture controller can read this closed projection before failed-run teardown;
 the existing browser policy receipt and all revocation decisions stay unchanged.
+
+## Old-address notice in the owned email fixture
+
+The separately approved global `fincopilot-contact-notice` listener is confined
+to this image. On a successful [UPDATE_EMAIL event](https://raw.githubusercontent.com/keycloak/keycloak/26.8.2/services/src/main/java/org/keycloak/authentication/requiredactions/UpdateEmail.java)
+it keeps only one unambiguous old/new synthetic alias pair and subject in
+transaction memory. Rollback discards that state. The native [action handler](https://raw.githubusercontent.com/keycloak/keycloak/26.8.2/services/src/main/java/org/keycloak/authentication/actiontoken/updateemail/UpdateEmailActionTokenHandler.java)
+sets verification after raising the success event, so the observer checks
+the committed user in a fresh transaction. It requires the same owned realm,
+nonce, verified new alias and no pending email. A failed check suppresses
+the send. The revocation listener stays independent.
+
+Only the existing authenticated `capture:2525` configuration is accepted.
+The observer uses Keycloak's email sender with the old synthetic address
+and fixed text. No link, account identifier or new address is included.
+Keep issuer event and SMTP failure logging suppressed in this fixture.
+An attempted or ambiguous send is never retried. The private harness must
+verify the captured message at the original actor's exact registered alias.
+No external delivery, durable outbox or production notification is claimed.

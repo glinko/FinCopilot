@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.keycloak.Config;
+import org.keycloak.events.Details;
 import org.keycloak.events.Event;
 import org.keycloak.events.EventType;
 import org.keycloak.events.admin.AdminEvent;
@@ -546,7 +547,55 @@ public final class OwnedRevocationTest {
         success.transaction.commit(); success.removed(); diagnostic(clean, "none", 0);
     }
 
+    private static void contactNotice() {
+        var factory = new OwnedContactNoticeFactory();
+        factory.init(configuration(Map.of("instance-id", NONCE, "realm-id", REALM,
+                "environment", "synthetic-owned")));
+        check(factory.isGlobal() && "fincopilot-contact-notice".equals(factory.getId()));
+        String old = "owned-" + NONCE + "@example.invalid";
+        String next = "owned-" + "e".repeat(32) + "@example.invalid";
+        var event = new Fixture().event(EventType.UPDATE_EMAIL);
+        event.setDetails(Map.of(Details.PREVIOUS_EMAIL, old, Details.UPDATED_EMAIL, next));
+        var delivered = new ArrayList<OwnedContactNoticeFactory.Change>();
+        var rollback = new OwnedContactNoticeFactory.Pending(delivered::add);
+        rollback.begin();
+        rollback.accept(event);
+        rollback.rollback();
+        check(delivered.isEmpty());
+        var committed = new OwnedContactNoticeFactory.Pending(delivered::add);
+        committed.begin();
+        committed.accept(event);
+        committed.accept(event);
+        check(delivered.isEmpty());
+        committed.commit();
+        check(delivered.size() == 1 && old.equals(delivered.get(0).previous)
+                && next.equals(delivered.get(0).updated));
+        for (String invalid : List.of(next, old + " ", "other@example.invalid",
+                old + "\r\nBcc: " + next, "owned-" + NONCE + "@example.org")) {
+            var ambiguous = new OwnedContactNoticeFactory.Pending(delivered::add);
+            ambiguous.begin();
+            ambiguous.accept(event);
+            var bad = new Fixture().event(EventType.UPDATE_EMAIL);
+            bad.setDetails(Map.of(Details.PREVIOUS_EMAIL, invalid, Details.UPDATED_EMAIL, next));
+            ambiguous.accept(bad);
+            ambiguous.accept(event);
+            ambiguous.commit();
+            check(delivered.size() == 1);
+        }
+        var smtp = Map.of("host", "capture", "port", "2525", "from", "noreply@example.invalid",
+                "auth", "true", "ssl", "false", "starttls", "false",
+                "user", "a".repeat(24), "password", "b".repeat(43));
+        check(OwnedContactNoticeFactory.captureOnly(smtp));
+        for (var key : List.of("host", "port", "from", "auth", "ssl", "starttls",
+                "user", "password", "debug", "envelopeFrom", "replyTo")) {
+            var unsafe = new HashMap<>(smtp);
+            unsafe.put(key, "unexpected");
+            check(!OwnedContactNoticeFactory.captureOnly(unsafe));
+        }
+    }
+
     public static void main(String[] args) {
+        contactNotice();
         nativeEvents();
         matchingAuthenticationAndLatePolicy();
         realmAndTransactionFences();

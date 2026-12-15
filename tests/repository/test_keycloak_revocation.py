@@ -40,21 +40,23 @@ def test_build_runs_behavior_checks_against_exact_issuer_jars_before_packaging()
     assert "test-classes" not in final and "ENTRYPOINT" not in final and "USER " not in final
 
 
-def test_only_global_listener_is_registered_without_a_public_endpoint():
+def test_only_owned_global_listeners_are_registered_without_a_public_endpoint():
     resources = ARTIFACT / "src/main/resources"
     entries = list(resources.rglob("*"))
     files = [path for path in entries if path.is_file()]
     assert len(files) == 1
     assert files[0].name == "org.keycloak.events.EventListenerProviderFactory"
-    assert files[0].read_text(encoding="utf-8").strip() == (
-        "cv.rootnode.fincopilot.OwnedRevocationFactory"
-    )
+    assert files[0].read_text(encoding="utf-8").splitlines() == [
+        "cv.rootnode.fincopilot.OwnedRevocationFactory",
+        "cv.rootnode.fincopilot.OwnedContactNoticeFactory",
+    ]
 
 
 @pytest.mark.parametrize(
     "case",
     [
         "nativeEvents",
+        "contactNotice",
         "matchingAuthenticationAndLatePolicy",
         "realmAndTransactionFences",
         "boundedFailures",
@@ -73,9 +75,11 @@ def test_java_driver_invokes_each_behavioral_case(case):
     assert f"{case}();" in main
 
 
-def test_production_jar_source_has_no_external_transport_logging_or_contact_reads():
+def test_revocation_has_no_external_transport_logging_or_contact_reads():
     source = "\n".join(
-        path.read_text(encoding="utf-8") for path in (ARTIFACT / "src/main/java").rglob("*.java")
+        path.read_text(encoding="utf-8")
+        for path in (ARTIFACT / "src/main/java").rglob("*.java")
+        if path.name != "OwnedContactNoticeFactory.java"
     )
     assert not re.search(
         r"\b(java\.net|HttpClient|URLConnection|Logger|System\.out|getEmail|"
@@ -86,6 +90,24 @@ def test_production_jar_source_has_no_external_transport_logging_or_contact_read
     assert "setRollbackOnly()" in source
     assert "enlistPrepare(" in source
     assert "enlistAfterCompletion(" not in source
+
+
+def test_notice_must_use_private_capture_after_commit_and_never_modify_credentials():
+    source = (
+        ARTIFACT / "src/main/java/cv/rootnode/fincopilot/OwnedContactNoticeFactory.java"
+    ).read_text(encoding="utf-8")
+    assert not re.search(
+        r"\b(java\.net|HttpClient|URLConnection|Logger|System\.out|System\.err|"
+        r"getRepresentation|updateCredential|setEmail|setRollbackOnly|enlistPrepare)\b",
+        source,
+    )
+    assert "manager.enlistAfterCompletion(pending)" in source
+    assert "event.getType() != EventType.UPDATE_EMAIL" in source
+    assert "user.isEmailVerified()" in source
+    assert "if (!captureOnly(smtp)) return;" in source
+    assert source.count(".send(") == 1
+    assert "EmailSenderProvider.class).send(smtp, change.previous," in source
+    assert "change.updated.equals(user.getEmail())" in source
 
 
 def test_readme_and_factory_agree_on_narrow_configuration_namespace():

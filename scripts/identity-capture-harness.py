@@ -18,6 +18,8 @@ import subprocess
 import threading
 import time
 from datetime import datetime, timedelta, timezone
+from email import policy
+from email.parser import BytesParser
 from pathlib import Path
 from uuid import UUID, uuid4
 
@@ -28,6 +30,52 @@ class CaptureHarnessError(Exception):
 
 def deny():
     raise CaptureHarnessError("Owned capture fixture is unavailable") from None
+
+
+def verify_old_contact_notice(content, alias):
+    """Check the single-part notice privately. No arbitrary mail reaches the browser."""
+    mail = BytesParser(policy=policy.strict).parsebytes(content.encode("utf-8"))
+    allowed = {"from", "to", "date", "subject", "message-id", "mime-version", "content-type"}
+    if (
+        mail.get_content_type() != "multipart/alternative"
+        or not mail.is_multipart()
+        or mail.preamble
+        or (mail.epilogue or "").strip()
+        or mail.get("MIME-Version") != "1.0"
+        or mail.get("Subject") != "FinCopilot security notice"
+        or mail.get("To") != alias
+        or mail.get("From") != "noreply@example.invalid"
+        or set(mail["Content-Type"].params) != {"boundary"}
+    ):
+        deny()
+    parts = list(mail.iter_parts())
+    if len(parts) != 1:
+        deny()
+    part = parts[0]
+    for item, names in (
+        (mail, allowed),
+        (part, {"content-type", "content-transfer-encoding", "mime-version"}),
+    ):
+        keys = [key.lower() for key in item.keys()]
+        if (
+            len(set(keys)) != len(keys)
+            or not set(keys) <= names
+            or item.defects
+            or any(header.defects or "://" in str(header) for header in item.values())
+        ):
+            deny()
+    if (
+        part.get_content_type() != "text/plain"
+        or part.get_content_charset() != "utf-8"
+        or set(part["Content-Type"].params) != {"charset"}
+        or part.get("Content-Transfer-Encoding", "7bit").lower()
+        not in {"7bit", "8bit", "quoted-printable", "base64"}
+    ):
+        deny()
+    body = part.get_payload(decode=True)
+    expected = b"Your FinCopilot email address changed. If this was unexpected, contact support."
+    if part.defects or body not in (expected, expected + b"\n", expected + b"\r\n"):
+        deny()
 
 
 def capture_service(image_id, nonce):
@@ -1022,7 +1070,7 @@ class CaptureHarness:
         if type(ids) is not list or len(ids) > 1:
             deny()
         if not ids:
-            return {"ok": True, "notice": "not_observed"}
+            deny()
         _uuid(ids[0])
         message = self._control({"op": "read", **payload, "request_id": ids[0], "consume": True})
         if (
@@ -1034,7 +1082,8 @@ class CaptureHarness:
             or not 1 <= len(message["content"]) <= 65536
         ):
             deny()
-        return {"ok": True, "notice": "captured_unclassified"}
+        verify_old_contact_notice(message["content"], row["recipient"])
+        return {"ok": True, "notice": "verified_old_contact_notice"}
 
     def dispatch(self, command):
         try:

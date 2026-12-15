@@ -479,7 +479,11 @@ def test_default_identity_carrier_is_opt_in_and_minimized_observations_preserve_
 def test_issuer_event_logging_override_is_fixed_and_only_present_for_explicit_capture(
     capture_delivery,
 ):
-    expected = {"KC_LOG_LEVEL": "INFO,org.keycloak.events:OFF"} if capture_delivery else {}
+    expected = (
+        {"KC_LOG_LEVEL": "INFO,org.keycloak.events:OFF,org.keycloak.services:OFF"}
+        if capture_delivery
+        else {}
+    )
     assert IDENTITY.issuer_logging_environment(capture_delivery) == expected
     assert IDENTITY.issuer_logging_environment() == {}
 

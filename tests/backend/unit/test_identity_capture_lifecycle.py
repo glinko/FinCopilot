@@ -274,7 +274,7 @@ def test_old_address_mail_is_consumed_privately_once_without_returning_content(t
     observe = {"op": "observe_notice", "actor_handle": actor}
     with pytest.raises(HARNESS.CaptureHarnessError):
         HARNESS.validate_command(observe)
-    assert current.dispatch(observe) == {"ok": True, "notice": "not_observed"}
+    assert current.dispatch(observe) == DENIED
     asyncio.run(smtp(protocol, envelope(cfg, alias)))
     (request_id,) = asyncio.run(ids(protocol, cfg, notice))
     for value in (
@@ -284,7 +284,7 @@ def test_old_address_mail_is_consumed_privately_once_without_returning_content(t
         {**observe, "op": "read", "request_id": request_id, "consume": False},
     ):
         assert current.dispatch(value) == DENIED
-    assert current.dispatch(observe) == {"ok": True, "notice": "captured_unclassified"}
+    assert current.dispatch(observe) == DENIED
     assert current.dispatch(observe) == DENIED
 
 
@@ -369,7 +369,7 @@ def native_probe_summary():
             "scope": "owned-L1-contact-revocation-subset",
             "callback": "dropped",
             "native_submit_status": 200,
-            "old_contact_notice": "not_observed",
+            "old_contact_notice": "verified_old_contact_notice",
             "memberships": 0,
             **{
                 key: True
