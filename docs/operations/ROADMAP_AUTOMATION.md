@@ -17,7 +17,18 @@ The maintainer authorized automatic `/roadmap` updates after task acceptance.
 
 ## Current development position
 
-Verified2026-12-14: current projection and healthy runtime both use
+Verified2026-12-15: actual projection and healthy runtime both use
+`d1e522dc3110efcb4ecf69f88bdae3f70d8c195c`, `review-p225-progress-d1e522d`,
+recorded schema `p225_0059`; see the [working-branch receipt](../implementation/review-environment/P2-25_P2-42_PROGRESS_D1E522D.md)
+and [daily audit](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-15.md).
+The actual reader reports stale=false, Phase2/P2-41,29closures/21pending/
+2in_progress of52. P2-25/P2-42 remain incomplete; main still contains older
+integration code and must not overwrite this newer projection. No metadata refresh
+is needed: preserve the valid pair, task visibility[0,1,2], counting[0] and null
+Phase1/2 mandatory/progress. Later local P2-42 checks do not constitute task closure,
+publication of that later source or independent Phase2 acceptance.
+
+Historical2026-12-14 verification: current-at-that-time projection and healthy runtime both use
 `6fe93859637fe62d3754878f75714205868a6651`, published as
 `review-p225-progress-6fe9385`/schema `p225_0055`; see the
 [actual receipt](../implementation/review-environment/P2-25_PROGRESS_PUBLICATION.md).

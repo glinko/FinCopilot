@@ -1,6 +1,15 @@
 # Financial Copilot
 
-Current published review — 2026-12-14: `review-p225-progress-6fe9385`, source
+Current published review — 2026-12-15: `review-p225-progress-d1e522d`, source
+`d1e522dc3110efcb4ecf69f88bdae3f70d8c195c`, recorded schema `p225_0059`.
+The [actual working-branch publication](docs/implementation/review-environment/P2-25_P2-42_PROGRESS_D1E522D.md)
+and [daily reconciliation](docs/implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-15.md)
+confirm Phase2/P2-41,29closed/21pending/2in_progress of52; P2-25 and P2-42 remain
+in_progress. This runtime is ahead of main's6fe9385 implementation; main manifests
+retain their source scope. No code merge, new closure or rollout occurs in this audit.
+Phase acceptance, mandatory percentage, provider/load/CI-image limits stay separate.
+
+Historical published review — 2026-12-14: `review-p225-progress-6fe9385`, source
 `6fe93859637fe62d3754878f75714205868a6651`, schema `p225_0055`. Main now includes
 accepted P2-39 and current default-off P2-25 progress; see the [actual release receipt](docs/implementation/review-environment/P2-25_PROGRESS_PUBLICATION.md).
 Roadmap remains Phase2/P2-39,27closed/23pending/2in_progress of52; P2-25 is not

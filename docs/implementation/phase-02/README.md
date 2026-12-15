@@ -1,6 +1,15 @@
 # Phase 02 — Core Dashboard and Financial Analytics
 
-Current published review — 2026-12-14: `review-p225-progress-6fe9385`, source
+Published working-branch checkpoint — 2026-12-15: actual healthy runtime
+`review-p225-progress-d1e522d`, source `d1e522dc3110efcb4ecf69f88bdae3f70d8c195c`,
+recorded schema `p225_0059`, Phase2/P2-41 at29of52 listed closures.
+See [publication evidence](../review-environment/P2-25_P2-42_PROGRESS_D1E522D.md)
+and the [read-only audit](../review-environment/reports/ROADMAP_AUDIT_2026-12-15.md).
+This main pack's manifest still describes its older6fe9385 integration. P2-40/
+P2-41 completion belongs to the published branch, not missing code in main.
+P2-25/P2-42 remain in_progress. No task/phase acceptance or denominator changes here.
+
+Historical published review — 2026-12-14: `review-p225-progress-6fe9385`, source
 `6fe93859637fe62d3754878f75714205868a6651`, schema `p225_0055`; see the
 [actual receipt](../review-environment/P2-25_PROGRESS_PUBLICATION.md).
 The current main integration includes accepted P2-39 and default-off P2-25 progress,

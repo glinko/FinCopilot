@@ -1,6 +1,15 @@
 # Financial Copilot — Development Roadmap
 
-Current published review — 2026-12-14: `review-p225-progress-6fe9385`, source
+Current published review — 2026-12-15: `review-p225-progress-d1e522d`, source
+`d1e522dc3110efcb4ecf69f88bdae3f70d8c195c`, recorded schema `p225_0059`.
+The [working-branch receipt](docs/implementation/review-environment/P2-25_P2-42_PROGRESS_D1E522D.md)
+and [audit](docs/implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-15.md)
+confirm Phase2/P2-41,29closed/21pending/2in_progress of52. P2-40/P2-41 have recorded
+closures on that source; P2-25/P2-42 do not. Runtime/local branch and older main
+implementation remain distinct; this documentation update merges no development.
+The current valid projection is preserved, with mandatory denominator/percentage null.
+
+Historical published review — 2026-12-14: `review-p225-progress-6fe9385`, source
 `6fe93859637fe62d3754878f75714205868a6651`, schema `p225_0055`. Main now includes
 accepted P2-39 and default-off P2-25 progress. [Actual publication evidence](docs/implementation/review-environment/P2-25_PROGRESS_PUBLICATION.md)
 preserves the mixed-source validation and remaining CI/image-audit/provider limits.

@@ -1,6 +1,17 @@
 # Review deployment and recovery runbook
 
-Current verified release: `review-p225-progress-6fe9385`, source
+Current observed release — 2026-12-15: `review-p225-progress-d1e522d`, exact source
+`d1e522dc3110efcb4ecf69f88bdae3f70d8c195c`, recorded schema `p225_0059`.
+The [actual publication note](../implementation/review-environment/P2-25_P2-42_PROGRESS_D1E522D.md)
+records publication from the working branch without main integration, protected
+restore before0055→0059, six healthy services and private/public browser checks.
+The [daily audit](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-15.md)
+independently confirms marker/source/reader/HTTPS consistency; it performs no rollout.
+Do not prepare/import/restore older main as if it represents this runtime schema
+or the existing realm registration setting. Use the source-bound current release/
+recovery records. P2-25/P2-42, image-audit and phase/load limits remain open.
+
+Previous verified release: `review-p225-progress-6fe9385`, source
 `6fe93859637fe62d3754878f75714205868a6651`, schema `p225_0055`, review/synthetic.
 See the [actual publication](../implementation/review-environment/P2-25_PROGRESS_PUBLICATION.md)
 and minimized receipt. Six healthy services, consistent encrypted backup and
