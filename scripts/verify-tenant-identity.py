@@ -98,6 +98,23 @@ def print_parent_failure(error):
         pass  # Best-effort diagnostics can never turn a failed operation into success.
 
 
+def start_identity_services(compose):
+    """Wait for the isolated issuer before starting its API/browser dependants."""
+    compose("up", "-d", "--wait", "--wait-timeout", "240", "keycloak", timeout=270)
+    compose(
+        "up",
+        "--no-deps",
+        "-d",
+        "--wait",
+        "--wait-timeout",
+        "240",
+        "api",
+        "web",
+        "gateway",
+        timeout=270,
+    )
+
+
 def write_realm_fixture(private, realm):
     """A private host directory protects a file readable by Keycloak's UID.
 
@@ -1792,18 +1809,7 @@ enrollment_control.chmod(0o600)
                     )
                     hosted.imports.enroll()
                     worker_password = None
-                compose(
-                    "up",
-                    "-d",
-                    "--wait",
-                    "--wait-timeout",
-                    "240",
-                    "keycloak",
-                    "api",
-                    "web",
-                    "gateway",
-                    timeout=270,
-                )
+                start_identity_services(compose)
             except S.StackError:
                 print_startup_diagnostics(project, nonce)
                 raise

@@ -13,7 +13,7 @@ from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import Mock, call, patch
 
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location(
@@ -94,6 +94,76 @@ class EmailLifecycleRealm(unittest.TestCase):
 
 
 class StartupDiagnostics(unittest.TestCase):
+    def test_issuer_readiness_precedes_no_dependency_api_web_gateway_start(self):
+        compose = Mock()
+        IDENTITY.start_identity_services(compose)
+        self.assertEqual(
+            compose.call_args_list,
+            [
+                call("up", "-d", "--wait", "--wait-timeout", "240", "keycloak", timeout=270),
+                call(
+                    "up",
+                    "--no-deps",
+                    "-d",
+                    "--wait",
+                    "--wait-timeout",
+                    "240",
+                    "api",
+                    "web",
+                    "gateway",
+                    timeout=270,
+                ),
+            ],
+        )
+
+    def test_issuer_readiness_failure_prevents_dependant_start_and_preserves_original_error(self):
+        for original in (
+            IDENTITY.S.StackError("owned issuer readiness failed"),
+            RuntimeError("private startup diagnostics"),
+        ):
+            with self.subTest(kind=type(original).__name__):
+                compose = Mock(side_effect=original)
+                with self.assertRaises(type(original)) as caught:
+                    IDENTITY.start_identity_services(compose)
+                self.assertIs(caught.exception, original)
+                self.assertEqual(original.args, caught.exception.args)
+                compose.assert_called_once_with(
+                    "up", "-d", "--wait", "--wait-timeout", "240", "keycloak", timeout=270
+                )
+
+    def test_dependant_start_failure_remains_failed_and_both_steps_keep_existing_diagnostics(self):
+        original = IDENTITY.S.StackError("owned dependant readiness failed")
+        compose = Mock(side_effect=[None, original])
+        with self.assertRaises(IDENTITY.S.StackError) as caught:
+            IDENTITY.start_identity_services(compose)
+        self.assertIs(caught.exception, original)
+        self.assertEqual(compose.call_count, 2)
+        tree = ast.parse((ROOT / "scripts/verify-tenant-identity.py").read_text())
+        main = next(
+            node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "main"
+        )
+        guarded = [
+            node
+            for node in ast.walk(main)
+            if isinstance(node, ast.Try)
+            and any(
+                isinstance(statement, ast.Expr)
+                and isinstance(statement.value, ast.Call)
+                and isinstance(statement.value.func, ast.Name)
+                and statement.value.func.id == "start_identity_services"
+                for statement in node.body
+            )
+        ]
+        self.assertEqual(len(guarded), 1)
+        handler = next(
+            handler
+            for handler in guarded[0].handlers
+            if ast.unparse(handler.type) == "S.StackError"
+        )
+        self.assertEqual(ast.unparse(handler.body[0]), "print_startup_diagnostics(project, nonce)")
+        self.assertIsInstance(handler.body[-1], ast.Raise)
+        self.assertIsNone(handler.body[-1].exc)
+
     def parent_handlers(self, operation):
         tree = ast.parse((ROOT / "scripts/verify-tenant-identity.py").read_text())
         main = next(node for node in tree.body if isinstance(node, ast.If))
