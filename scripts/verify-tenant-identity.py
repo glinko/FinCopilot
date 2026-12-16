@@ -2375,6 +2375,12 @@ elif REGISTRY_MODE and cmd == {'op':'registry_enroll'}:
  actor="(SELECT id FROM app.users WHERE oidc_issuer='http://localhost:18080/realms/fincopilot-dev' AND oidc_subject='"+SUBJECT+"')"
  sql="SELECT app.platform_management_enroll(jsonb_build_object('user_id',"+actor+",'capability',cap,'scope_kind','platform','tenant_id',NULL,'expected_revision',0)) FROM unnest(ARRAY['registry_read','tenant_lifecycle','first_admin_bootstrap']) cap;"
  compose('exec','-T','postgres','psql','-U','fincopilot_migrator','-d','fincopilot_demo','-X','-v','ON_ERROR_STOP=1',stdin=sql)
+elif REGISTRY_MODE and cmd == {'op':'registry_statistics'}:
+ actor="(SELECT id FROM app.users WHERE oidc_issuer='http://localhost:18080/realms/fincopilot-dev' AND oidc_subject='"+SUBJECT+"')"
+ target="(SELECT id FROM app.tenants WHERE slug='estuary-test' AND status='active')"
+ sql="SELECT app.operations_enroll(jsonb_build_object('user_id',"+actor+",'capability','statistics_read','scope_kind','tenant','tenant_id',"+target+",'expected_revision',0));"
+ sql+="SELECT app.publish_synthetic_statistics("+target+",clock_timestamp(),'complete',(SELECT jsonb_agg(jsonb_build_object('client',gen_random_uuid(),'kind','customer','permitted',true,'prior',false,'previous',true,'current',true,'activity','week','onboarded',true,'sync','fresh','outcome','success','accounts',jsonb_build_array(jsonb_build_object('canonical',gen_random_uuid(),'usage','personal')))) FROM generate_series(1,10)));"
+ compose('exec','-T','postgres','psql','-U','fincopilot_migrator','-d','fincopilot_demo','-X','-v','ON_ERROR_STOP=1',stdin=sql)
 elif cmd['op'] in ('management_enroll','management_revoke'):
  # Protected operator fixture only, bound to this run's actual OIDC principal.
  actor="(SELECT id FROM app.users WHERE oidc_issuer='http://localhost:18080/realms/fincopilot-dev' AND oidc_subject='"+SUBJECT+"')"

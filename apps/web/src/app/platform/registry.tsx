@@ -11,6 +11,7 @@ import {
   type Query,
   type Preferences,
 } from "./client";
+import { Statistics } from "./statistics";
 import "./registry.css";
 
 const initial: Query = { q: "", status: "all", sort: "name", offset: 0 };
@@ -476,6 +477,7 @@ export function Registry() {
                 </form>
               ))}
           </section>
+          {registry.statistics && <Statistics snapshot={registry.statistics} />}
           {registry.lifecycle && (
             <Lifecycle tenant={selected} commit={commit} />
           )}

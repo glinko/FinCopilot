@@ -2097,8 +2097,104 @@ ENTRY_IDENTITIES = frozenset(
     for name in names
 )
 
+REGISTRY_STATISTICS_IDENTITIES = frozenset(
+    ("tests.backend.integration." + module, name)
+    for module, name in (
+        ("test_operations_grants", "test_no_runtime_acl_or_scope_confusion"),
+        (
+            "test_operations_grants",
+            "test_restore_quarantine_and_tenant_lifecycle_invalidate_authority",
+        ),
+        (
+            "test_operations_grants",
+            "test_operations_grant_serializes_inflight_read_with_revocation",
+        ),
+        ("test_operations_grants", "test_wrong_instance_and_identity_cannot_be_used_or_rebound"),
+        ("test_tenant_statistics", "test_aggregate_denominators_retry_outcome_and_grant_isolation"),
+        (
+            "test_tenant_statistics",
+            "test_full_profile_prevents_secondary_and_neighbor_disclosure[change0]",
+        ),
+        (
+            "test_tenant_statistics",
+            "test_full_profile_prevents_secondary_and_neighbor_disclosure[change1]",
+        ),
+        (
+            "test_tenant_statistics",
+            "test_full_profile_prevents_secondary_and_neighbor_disclosure[change2]",
+        ),
+        (
+            "test_tenant_statistics",
+            "test_full_profile_prevents_secondary_and_neighbor_disclosure[change3]",
+        ),
+        (
+            "test_tenant_statistics",
+            "test_full_profile_prevents_secondary_and_neighbor_disclosure[change4]",
+        ),
+        ("test_tenant_statistics", "test_status_never_substitutes_zero[complete-7-stale]"),
+        ("test_tenant_statistics", "test_status_never_substitutes_zero[partial-0-partial]"),
+        ("test_tenant_statistics", "test_status_never_substitutes_zero[unknown-0-unknown]"),
+        ("test_tenant_statistics", "test_status_never_substitutes_zero[complete-0-suppressed]"),
+        ("test_tenant_statistics", "test_no_raw_data_or_source_permission_bypass"),
+        ("test_tenant_statistics", "test_cleanup_without_read_and_orphan_restore"),
+        (
+            "test_platform_tenants",
+            "test_registry_exact_authority_replay_minimization_and_private_storage",
+        ),
+        (
+            "test_platform_tenants",
+            "test_invite_is_recipient_bound_revocable_and_expires_after_one_day",
+        ),
+        (
+            "test_platform_tenants",
+            "test_revoked_then_reissued_management_grant_cannot_revive_invitation",
+        ),
+        (
+            "test_platform_tenants",
+            "test_concurrent_confirmations_create_one_admin_without_financial_grants",
+        ),
+        (
+            "test_platform_tenants",
+            "test_lifecycle_preserves_membership_but_cannot_restore_session_or_publication",
+        ),
+        (
+            "test_platform_tenants",
+            "test_preferences_are_personal_and_never_restore_a_stale_pin_or_widen_a_filter",
+        ),
+        (
+            "test_platform_tenants",
+            "test_registry_http_requires_browser_authority_and_current_write_proof",
+        ),
+        (
+            "test_platform_tenants",
+            "test_suspension_preserves_real_source_amount_and_consent_without_finance_access",
+        ),
+        (
+            "test_platform_tenants",
+            "test_first_admin_http_inbox_needs_exact_identity_and_explicit_confirmation",
+        ),
+        (
+            "test_platform_tenants",
+            "test_registry_paging_stable_for_same_display_name_and_literal_search",
+        ),
+        (
+            "test_platform_tenants",
+            "test_archive_cancels_pending_bootstrap_and_cannot_reactivate_without_admin",
+        ),
+        (
+            "test_platform_tenants",
+            "test_reactivated_tenant_rejects_worker_deliveries_from_both_previous_generations",
+        ),
+        (
+            "test_platform_tenant_migration",
+            "test_lifecycle_forward_only_head_preserves_pending_bootstrap_and_audit",
+        ),
+    )
+)
+
 REQUIRED_INTEGRATION = (
     REQUIRED_INTEGRATION
+    | REGISTRY_STATISTICS_IDENTITIES
     | ENTRY_IDENTITIES
     | QUILTT_ORIGIN_IDENTITIES
     | PLATFORM_MANAGEMENT_IDENTITIES

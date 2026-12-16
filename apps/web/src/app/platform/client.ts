@@ -92,6 +92,25 @@ export async function loadRegistry(
     ),
   );
   const selected = id ? await detail(id) : null;
+  async function readStatistics(tenant_id: string) {
+    const result = await client.GET(
+      "/api/v1/operations/tenants/{tenant_id}/statistics",
+      { ...options, params: { path: { tenant_id } } },
+    );
+    if (result.response.status === 404) return "denied" as const;
+    if (
+      !result.data ||
+      result.data.tenant_id !== tenant_id ||
+      result.data.source !== "mock" ||
+      result.data.definition !== "synthetic-v1"
+    )
+      throw new Error("Unavailable");
+    return result.data;
+  }
+  const statistics =
+    selected?.status === "active"
+      ? await readStatistics(selected.tenant_id)
+      : null;
   const lifecycle = await check("tenant_lifecycle"),
     bootstrap = await check("first_admin_bootstrap");
   if (proof !== (await check("registry_read"))) throw new Error("409");
@@ -104,6 +123,7 @@ export async function loadRegistry(
       preferences,
       pins,
       selected,
+      statistics,
       lifecycle,
       bootstrap,
       proof,

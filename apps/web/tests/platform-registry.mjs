@@ -151,6 +151,15 @@ export async function verifyPlatformRegistry({
   await detail("active");
   await checkLayout(page);
   await page.getByText("Administrator assigned", { exact: true }).waitFor();
+  stage("statistics");
+  await page.getByText(/A separate statistics grant/).waitFor();
+  control("registry_statistics");
+  await page.reload();
+  await click("Estuary");
+  await page.getByRole("heading", { name: "Customer growth" }).waitFor();
+  await page.getByRole("meter", { name: "Personal", exact: true }).waitFor();
+  await page.getByText("10 of 10 · 100.0%", { exact: true }).first().waitFor();
+  await checkLayout(page);
   for (const [action, status] of [
     ["suspend", "suspended"],
     ["archive", "archived"],
@@ -164,6 +173,11 @@ export async function verifyPlatformRegistry({
     await confirm(page, "Review change");
     await detail(status);
   }
+  await page.getByText(/A separate statistics grant/).waitFor();
+  require(
+    (await page.getByRole("heading", { name: "Customer growth" }).count()) ===
+      0,
+  );
   stage("stale-pin");
   await click("Back to registry");
   await button(page, "Pin Estuary").waitFor();
