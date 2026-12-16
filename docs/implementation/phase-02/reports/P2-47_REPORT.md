@@ -49,3 +49,44 @@ Verify cancellation, explicit linking, repeat sign-in, safe recovery,
 revocation, method binding and tenant isolation. No L1 completion,
 phase acceptance or hosted evidence is claimed. SOCIAL-FACEBOOK-L2
 stays in Phase 3. Direct Plaid and load testing remain deferred.
+
+## ADR-034 approval and integration update, 2026-12-16
+
+The maintainer approved [ADR-034](../../../decisions/ADR-034-isolated-social-brokers.md).
+Baseline 93b9e353. Implementation af8aa940bfecc10a92b84e2d3e01a970e8e19649.
+Status remains in_progress pending owned Linux evidence.
+
+The private Facebook factory requires the owned realm, instance and client. It checks token activity, app, scope, expiry and matching profile subject. The browser covers partial permission, wrong app, mismatched profile, expiry, revocation and cancellation.
+
+The shared broker keeps opaque IDs and pins the provider per run. The
+[admission tests](../../../../tests/backend/unit/test_social_admission.py)
+exercise the ASGI callback, signed credentials, one-time encrypted state,
+contact and confirmation requirements and changed policy. Transport,
+database and workspace operations use test doubles. The
+[browser checks](../../../../apps/web/tests/broker-lifecycle.mjs)
+and [verifier](../../../../scripts/verify-tenant-identity.py)
+include a separate branded login, denial without signed local proof,
+explicit join, database receipt and guarded teardown. No migration,
+public method, hosted configuration, tenant authority or deployment changed.
+
+Windows regression, exit 0. 657 passed, 30 skipped for POSIX file ownership,
+permissions and locking. Counts are shared across P2-45 and P2-47.
+Ruff check and formatting, Node syntax, ESLint, Prettier and git diff checks
+passed. The Java sources and drivers compiled with Temurin 21.0.13.1+2
+and Keycloak 26.8.2 distribution jars using the
+[build recipe](../../../../infrastructure/keycloak-revocation/Dockerfile)
+with Windows classpath separators. OwnedRevocationTest and PhoneChallengesTest
+exited 0. Neither driver tests real social callbacks. Transient build files
+filled the disk and were removed. The interrupted browser edit was recovered,
+compared and linted again.
+
+```powershell
+$env:PYTHONPATH="$PWD/apps/api/src;$PWD/packages/financial-domain/src"
+& C:/Users/admin/FinCopilot/.venv/Scripts/python.exe -X utf8 -m pytest -q --tb=short tests/backend/unit/test_identity_enrollment_contracts.py tests/backend/unit/test_identity_capture.py tests/backend/unit/test_identity_capture_protocol.py tests/backend/unit/test_identity_capture_lifecycle.py tests/backend/unit/test_customer_enrollment_contracts.py tests/backend/unit/test_public_brand_contracts.py tests/backend/unit/test_public_brand_routes.py tests/backend/unit/test_identity.py tests/backend/unit/test_phone_capture_contract.py tests/backend/unit/test_identity_catalog_probe.py tests/backend/unit/test_branded_auth.py tests/backend/unit/test_credential_revocation_transport.py tests/backend/unit/test_revocation_fail_closed.py tests/repository/test_keycloak_revocation.py tests/backend/unit/test_identity_broker_fixture.py tests/repository/test_broker_lifecycle.py tests/backend/unit/test_social_integration_boundaries.py tests/backend/unit/test_owned_google.py tests/backend/unit/test_owned_facebook.py tests/backend/unit/test_social_isolation.py tests/backend/unit/test_identity_social_server.py tests/backend/unit/test_social_admission.py tests/backend/unit/test_settings.py tests/backend/unit/test_customer_enrollment_control.py tests/backend/unit/test_customer_enrollment_config.py tests/backend/unit/test_customer_enrollment_bridge.py tests/backend/unit/test_identity_contact_proof.py tests/backend/unit/test_session_cache_lifecycle.py -rs
+node --check apps/web/tests/broker-lifecycle.mjs
+```
+
+SSH to the owned test VM timed out again. No deployment, browser E2E,
+live PostgreSQL, Linux snapshot retry or real provider call in this pass.
+Follow the [isolated verification runbook](../../../development/IDENTITY.md#isolated-social-login-checks-p2-45-and-p2-47)
+and rerun Linux-only checks before closing the step. No waiver.
