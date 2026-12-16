@@ -540,7 +540,7 @@ tasks:
   report: reports/P2-45_REPORT.md
 - id: P2-46
   name: Apple sign-in contract and isolated broker integration
-  status: pending
+  status: in_progress
   criticality: high
   review_required: false
   dependencies:

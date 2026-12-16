@@ -1,6 +1,6 @@
 # P2-46 — Apple sign-in contract and isolated broker integration
 
-Status: execution pending. Original plan dated 2026-12-08.
+Status: in progress. [Evidence](reports/P2-46_REPORT.md). Original plan dated 2026-12-08.
 [Integration preparation and test cases](SOCIAL_INTEGRATION_PREPARATION.md) are available.
 Source of status: [manifest](implementation.yaml); no completion is claimed.
 Authority: [ADR-026](../../decisions/ADR-026-phase-02-registration-and-tenant-management.md).

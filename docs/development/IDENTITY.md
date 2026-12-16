@@ -263,3 +263,20 @@ customer confirmation. Check BROKER_VERIFIED for the selected provider,
 issuer_storage_verified, method_denied and explicit_join, then verify cleanup.
 Treat any missing evidence as incomplete. Teardown uses the existing disposable
 project ownership guard. No separate migration or shared rollback is needed.
+
+## Apple fixture diagnostics (P2-46)
+
+From a checkout with the locked Python environment, web dependencies and Chromium:
+
+```sh
+python -m pytest -q tests/backend/unit/test_owned_apple.py
+python scripts/verify-apple-browser.py
+```
+
+The second command opens a temporary loopback listener. A fresh Chromium
+process maps two different .invalid sites to loopback and pins the generated
+TLS test key. No persistent browser profile or machine trust change is required.
+The expected result is APPLE_POST_BROWSER_OK. Only the browser transport
+is exercised. The Python provider tests separately cover signed grants.
+These checks issue no application session. Keep Apple disabled pending the
+[issuer decision](../decisions/ADR-035-isolated-apple-broker.md) and L1 evidence.

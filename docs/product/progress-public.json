@@ -136,7 +136,7 @@
     "P2-43": "Verified phone signup, login, recovery and contact replacement with private capture on the isolated issuer. No real SMS or portal activation.",
     "P2-44": "Verified isolated broker linking, account recovery protections and session revocation. No hosted social login is enabled.",
     "P2-45": "Verify Google sign-in using the internal broker. Check signed identity, nonce, issuer and audience.",
-    "P2-46": "Apple sign-in contract and isolated broker integration. Verify supported maintained broker/adapter contract, subject/relay/repeated-missing-claim behavior, callback/cookie assumptions and key expiry/rotation fixtures; do not assume Apple built-in capability. Planning only; required scope is internal L0/L1, not actual external delivery or hosted provider readiness.",
+    "P2-46": "Verify the internal Apple adapter, subject continuity, relay address handling, browser callback and signing key lifecycle using synthetic data.",
     "P2-47": "Verify Facebook sign-in using the internal broker. Check active app-scoped identity, permissions and matching profile.",
     "P2-48": "Platform tenant lifecycle and first-administrator bootstrap. Implement minimum paginated platform tenant registry/create/detail and scoped suspend/archive/reactivate through explicitly protected manually granted management authority. No customer lookup, financial counts or blanket cross-tenant finance query. Planning only; required scope is internal L0/L1, not actual external delivery or hosted provider readiness.",
     "P2-49": "Versioned brand publication and tenant capability policies. Implement separate versioned draft/validate/preview/publish/history/restore brand and registration/capability policy snapshots with immutable approved assets and explicit management publication authority. Planning only; required scope is internal L0/L1, not actual external delivery or hosted provider readiness.",
@@ -604,7 +604,7 @@
     "P2-43": "Verified on the disposable issuer with a closed tenant policy. Fresh phone proof and independent recovery key, contact change, revocation and stable identity. No public method activation or automatic membership.",
     "P2-44": "Verified common broker on the isolated issuer. Two fresh proofs for linking, retained last sign-in method, no automatic membership or merge by email.",
     "P2-45": "Google sign-in verified on the isolated issuer. Linking requires fresh proof. Joining an organization requires an allowed method and explicit confirmation.",
-    "P2-46": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
+    "P2-46": "Standalone synthetic protocol and browser checks in progress. Integration with the isolated issuer remains open.",
     "P2-47": "Facebook sign-in verified on the isolated issuer. Linking requires fresh proof. Joining an organization requires an allowed method and explicit confirmation.",
     "P2-48": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
     "P2-49": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
@@ -1123,7 +1123,7 @@
       "Synthetic fixtures only. Hosted Google verification remains in Phase 3. No social login enabled on the shared portal."
     ],
     "P2-46": [
-      "Draft pack and explicit phase execution gates remain. Actual later L2/L3 evidence is separate; no finance access follows from membership, brand or management."
+      "No Apple login is available. Hosted checks remain in Phase 3."
     ],
     "P2-47": [
       "Synthetic fixtures only. Hosted Facebook verification remains in Phase 3. No social login enabled on the shared portal."
@@ -1150,6 +1150,7 @@
     }
   ],
   "changelog": [
+    "2026-12-16: Maintainer accepted the isolated Google and Facebook results. Apple verification started.",
     "2026-12-16: P2-45 and P2-47 verified with internal Google and Facebook fixtures. Apple remains pending. Direct Plaid and load tests remain deferred.",
     "2026-12-15: P2-44 accepted for the isolated broker. Internal Google, Apple and Facebook integration plans reviewed. No external login activated.",
     "2026-12-15: Maintainer accepted P2-43. P2-44 verified with a private upstream and isolated account linking. No portal change.",
