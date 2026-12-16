@@ -1,10 +1,10 @@
 # Financial Copilot — Development Roadmap
 
-Current local milestone: [P2-44](docs/implementation/phase-02/reports/P2-44_REPORT.md) is maintainer-accepted for the isolated broker. The maintainer also accepted P2-42 and P2-43.
-[Integration preparation for P2-45–47](docs/implementation/phase-02/SOCIAL_INTEGRATION_PREPARATION.md) now includes verified internal [Google](docs/implementation/phase-02/reports/P2-45_REPORT.md) and [Facebook](docs/implementation/phase-02/reports/P2-47_REPORT.md) flows. [Apple compatibility review](docs/architecture/APPLE_ADAPTER_COMPATIBILITY.md) completed without installing an adapter. [Apple protocol and browser checks](docs/implementation/phase-02/reports/P2-46_REPORT.md) are in progress.
+Earlier milestone: [P2-44](docs/implementation/phase-02/reports/P2-44_REPORT.md) is maintainer-accepted for the isolated broker. The maintainer also accepted P2-42 and P2-43.
+[Integration preparation for P2-45–47](docs/implementation/phase-02/SOCIAL_INTEGRATION_PREPARATION.md) now includes verified internal [Google](docs/implementation/phase-02/reports/P2-45_REPORT.md) and [Facebook](docs/implementation/phase-02/reports/P2-47_REPORT.md) flows. [Apple compatibility review](docs/architecture/APPLE_ADAPTER_COMPATIBILITY.md) ruled out the unmodified third-party adapter. [Apple protocol and browser checks](docs/implementation/phase-02/reports/P2-46_REPORT.md) passed with the isolated first-party adapter.
 [P2-43](docs/implementation/phase-02/reports/P2-43_REPORT.md) passed isolated phone signup, recovery, key rotation and session revocation checks.
 [Native recovery and session revocation](docs/implementation/phase-02/reports/P2-42_REPORT.md)
-passed on the isolated issuer. Phase 2 has 34 completed, 16 pending and two
+passed on the isolated issuer. Phase 2 has 35 completed, 16 pending and one
 in progress out of 52 listed steps. Direct Plaid remains deferred in P2-25.
 Mandatory completion percentage remains unset. Load testing, external mail,
 phase acceptance and publication are separate.

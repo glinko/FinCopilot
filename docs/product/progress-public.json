@@ -523,6 +523,11 @@
       "accepted": true,
       "evidence": "maintainer-accepted-p2-47-isolated-facebook-l0-l1",
       "revision": "90870f069f8e35aab46140eca02e7d52d7a12578"
+    },
+    "P2-46": {
+      "accepted": true,
+      "evidence": "implementer-verified-p2-46-isolated-apple-l0-l1",
+      "revision": "9877fde8de058d61106052086bc4f91de8165ee1"
     }
   },
   "report_summaries": {
@@ -604,7 +609,7 @@
     "P2-43": "Verified on the disposable issuer with a closed tenant policy. Fresh phone proof and independent recovery key, contact change, revocation and stable identity. No public method activation or automatic membership.",
     "P2-44": "Verified common broker on the isolated issuer. Two fresh proofs for linking, retained last sign-in method, no automatic membership or merge by email.",
     "P2-45": "Google sign-in verified on the isolated issuer. Linking requires fresh proof. Joining an organization requires an allowed method and explicit confirmation.",
-    "P2-46": "Standalone synthetic protocol and browser checks in progress. Integration with the isolated issuer remains open.",
+    "P2-46": "Apple sign-in verified with a private test issuer. Repeat login preserved the account when the relay address changed or email was absent.",
     "P2-47": "Facebook sign-in verified on the isolated issuer. Linking requires fresh proof. Joining an organization requires an allowed method and explicit confirmation.",
     "P2-48": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
     "P2-49": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
@@ -824,6 +829,9 @@
     ],
     "P2-47": [
       "Browser, issuer, session and database checks covered cancellation, invalid identity, competing links, revocation and organization admission."
+    ],
+    "P2-46": [
+      "Cross-site form return, replay rejection, separate browser sessions, key rotation, linking, explicit admission and database upgrade checks passed."
     ]
   },
   "limitations": {
@@ -1123,7 +1131,7 @@
       "Synthetic fixtures only. Hosted Google verification remains in Phase 3. No social login enabled on the shared portal."
     ],
     "P2-46": [
-      "No Apple login is available. Hosted checks remain in Phase 3."
+      "Synthetic fixtures only. Hosted Apple verification remains in Phase 3. No social login enabled on the shared portal."
     ],
     "P2-47": [
       "Synthetic fixtures only. Hosted Facebook verification remains in Phase 3. No social login enabled on the shared portal."
@@ -1150,6 +1158,7 @@
     }
   ],
   "changelog": [
+    "2026-12-16: P2-46 completed for isolated Apple sign-in. The shared portal has no new login method.",
     "2026-12-16: Maintainer accepted the isolated Google and Facebook results. Apple verification started.",
     "2026-12-16: P2-45 and P2-47 verified with internal Google and Facebook fixtures. Apple remains pending. Direct Plaid and load tests remain deferred.",
     "2026-12-15: P2-44 accepted for the isolated broker. Internal Google, Apple and Facebook integration plans reviewed. No external login activated.",
@@ -1229,6 +1238,6 @@
   ],
   "development": {
     "current_phase": 2,
-    "checkpoint": "P2-47"
+    "checkpoint": "P2-46"
   }
 }

@@ -8,6 +8,18 @@ the required private test issuer by configuration and conflicts with our
 validation and logging requirements. This is a static review only. It does
 not establish binary compatibility, provider behavior or completion of P2-46.
 
+## Isolated adapter selected on 2026-12-16
+
+[ADR-035](../decisions/ADR-035-isolated-apple-broker.md) authorizes the
+[owned factory](../../infrastructure/keycloak-revocation/src/main/java/cv/rootnode/fincopilot/OwnedAppleFactory.java)
+for private tests only. It compiles against the exact 26.8.2 issuer jars
+and adds no third-party binary or hosted endpoint. The first-party bridge
+terminates the provider form POST. The native issuer receives its own state
+and an opaque handle for the private exchange. See the [runbook](../development/IDENTITY.md#apple-fixture-diagnostics-p2-46)
+and [results](../implementation/phase-02/reports/P2-46_REPORT.md). Rebuild
+and repeat the browser and signature checks on every issuer upgrade.
+The external candidate assessment below remains historical.
+
 ## What was checked
 
 The [installed catalog](IDENTITY_PROVIDER_COMPATIBILITY.md) has no Apple broker.

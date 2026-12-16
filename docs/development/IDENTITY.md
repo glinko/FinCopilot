@@ -278,5 +278,30 @@ process maps two different .invalid sites to loopback and pins the generated
 TLS test key. No persistent browser profile or machine trust change is required.
 The expected result is APPLE_POST_BROWSER_OK. Only the browser transport
 is exercised. The Python provider tests separately cover signed grants.
-These checks issue no application session. Keep Apple disabled pending the
-[issuer decision](../decisions/ADR-035-isolated-apple-broker.md) and L1 evidence.
+These standalone checks issue no application session.
+
+For the [ADR-035](../decisions/ADR-035-isolated-apple-broker.md) integration,
+use the same disposable Linux environment and preflight as the Google and
+Facebook checks. Run each mode separately. No Apple account or hosted key
+is used. Keep the shared portal disabled for Apple.
+
+```sh
+export PATH=$HOME/.local/bin:$PATH PYTHONPATH=$PWD/apps/api/src:$PWD/packages/financial-domain/src
+.venv/bin/python scripts/verify-tenant-identity.py --social-apple
+```
+
+Require BROKER_VERIFIED with provider apple, cross_site_post,
+callback_replay_denied, relay_continuity, issuer_storage_verified,
+method_denied and explicit_join. Check successful teardown as a separate
+condition. A false apple_factory_present describes the stock Apple factory.
+The dedicated factory has ID fincopilot-apple. The issuer probe checks the
+single selected provider and the browser uses it.
+
+The browser proxy handles HTTPS only for the fixed broker and provider
+test sites. The private bridge maps the cross-site form POST to a single-use
+local authorization handle. The native callback receives the handle and
+the original Keycloak state. It never receives the Apple form or upstream
+code in the query. Token exchange uses the matching verifier and a short-lived
+ES256 client assertion. The public key registration is idempotent for a
+single signer. Restart the whole fixture to change signers. Do not reuse
+a previous issuer with new credentials or redirect a test alias to Apple.

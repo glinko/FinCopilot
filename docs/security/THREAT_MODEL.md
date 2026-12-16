@@ -525,3 +525,27 @@ earlier forms. Failure rolls back the change. No reserved state survives a
 run. This mechanism is unsuitable for multiple issuer replicas. Future hosted
 configurations must verify concurrency, recovery, retention and logout again.
 See [ADR-033](../decisions/ADR-033-isolated-broker-linking.md).
+
+### P2-46 private Apple fixture
+
+[ADR-035](../decisions/ADR-035-isolated-apple-broker.md) permits two
+synthetic TLS sites in a disposable browser. DNS and public listeners are
+unnecessary. The CONNECT allowlist fixes both sites to an ephemeral loopback
+server with a per-process certificate pin. Its gateway forwards only the
+specified routes. Registration, JWKS and token operations stay private.
+
+A cross-site POST carries no application authority. Require exact origin,
+cross-site navigation, a short-lived state and the corresponding host-only
+Secure HttpOnly SameSite=None cookie. Reject duplicate fields and ambiguous
+cookies. Bind each tab independently. A failed browser check must not consume
+another tab's response. Redeem a valid return once, then exchange the new
+opaque handle only with the bound S256 verifier, Basic client authentication
+and short-lived signed client assertion. The synthetic signer stays in the
+issuer JVM and registers only its public key. The bridge and test provider
+share a disposable process. Hosted isolation and custody remain unverified.
+
+The issuer checks the signed identity and nonce. Unsigned profile data,
+relay addresses and missing or changed claims confer no local contact,
+link, enrollment or financial permission. Keep native local proof, explicit
+confirmation, last-method protection and session revocation. No activation
+on shared realms. Rebuild the isolated stack on key loss or rollover.
