@@ -164,9 +164,9 @@ The authorized P0-14 base remediation keeps Python3.12.16 and Node24.22.3 plus
 application lockfiles. API builder/runtime share the reviewed slim-trixie digest.
 Its common base updates libssl3t64/openssl/openssl-provider-legacy to exact
 3.5.10-1~deb13u1, libzstd1 to1.5.7+dfsg-1+deb13u1 and login.defs/passwd to
-1:4.17.4-2+deb13u1 through normal signed APT authentication. These are all six
-installed-package upgrades reported by the inspected signed stable/security
-metadata. Runtime additionally installs Debian libpq5=17.12-0+deb13u1. Installed package
+1:4.17.5-0+deb13u1 through normal signed APT authentication. On 2026-12-16
+the security repository replaced the previous shadow package revision.
+Historical image measurements remain scoped to their original builds. Runtime additionally installs Debian libpq5=17.12-0+deb13u1. Installed package
 metadata remains intact; no Essential/Python runtime feature is removed. The
 [API CVE reconciliation](../security/P0-14_API_CVE_RECONCILIATION.md) records current
 vendor fixes, signed index/platform evidence and the unresolved findings.
