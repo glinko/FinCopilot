@@ -11,7 +11,7 @@
         <#if social?? && social.providers??>
           <#list social.providers as provider>
             <#if provider.alias == fcBrokerAlias>
-              <p><a id="fc-broker-provider" href="${provider.loginUrl}">Continue with <#if fcBrokerAlias == "owned-google">test Google<#elseif fcBrokerAlias == "owned-facebook">test Facebook<#else>test provider</#if></a></p>
+              <p><a id="fc-broker-provider" href="${provider.loginUrl}">Continue with <#if fcBrokerAlias == "owned-google">test Google<#elseif fcBrokerAlias == "owned-facebook">test Facebook<#elseif fcBrokerAlias == "owned-apple">test Apple<#else>test provider</#if></a></p>
             </#if>
           </#list>
         </#if>

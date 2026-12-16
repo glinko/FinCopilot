@@ -12,6 +12,7 @@ RUN mkdir classes test-classes && \
     javac --release 21 -cp '/build/lib/*:classes' -d test-classes $(find test -name '*.java' -type f) && \
     java -ea -cp '/build/lib/*:classes:test-classes' cv.rootnode.fincopilot.OwnedRevocationTest && \
     java -ea -cp '/build/lib/*:classes:test-classes' cv.rootnode.fincopilot.PhoneChallengesTest && \
+    java -ea -cp '/build/lib/*:classes:test-classes' cv.rootnode.fincopilot.OwnedAppleSignerTest && \
     cp -r src/main/resources/. classes/ && \
     jar --create --file /build/fincopilot-owned-revocation.jar -C classes .
 FROM issuer AS owned-revocation

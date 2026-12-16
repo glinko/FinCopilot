@@ -19,7 +19,7 @@ def main():
     broker = payload.pop("owned_broker", False)
     assert type(broker) is bool
     social = payload.pop("social", None)
-    assert social is None or (broker and social in ("google", "facebook"))
+    assert social is None or (broker and social in ("google", "facebook", "apple"))
     assert set(payload) == {"instance_id", "password"}
     assert re.fullmatch(r"[a-f0-9]{32}", payload["instance_id"])
     assert re.fullmatch(r"[a-f0-9]{64}", payload["password"])
@@ -72,7 +72,7 @@ def main():
         assert len(configured) == 1
         provider = configured[0]
         alias = "owned-" + (social or "oidc")
-        factory = "fincopilot-facebook" if social == "facebook" else "oidc"
+        factory = "fincopilot-" + social if social in ("facebook", "apple") else "oidc"
         assert provider["alias"] == alias and provider["providerId"] == factory
         if social:
             assert current["attributes"]["fincopilot.broker.alias"] == alias
@@ -83,9 +83,12 @@ def main():
             assert cfg["tokenUrl"] == private + "/token" and cfg["clientId"] == alias
             assert cfg["clientAuthMethod"] == "client_secret_basic" and cfg["pkceEnabled"] == "true"
             assert cfg["storeTokenInSession"] == "false"
-            if social == "google":
+            if social in ("google", "apple"):
                 assert cfg["sendIdTokenOnLogout"] == "false"
-                assert cfg["issuer"] == public and cfg["jwksUrl"] == private + "/certs"
+                assert (
+                    cfg["issuer"] == ("https://apple.invalid" if social == "apple" else public)
+                    and cfg["jwksUrl"] == private + "/certs"
+                )
                 assert cfg["useJwksUrl"] == cfg["validateSignature"] == "true"
                 assert cfg["disableNonce"] == "false" and cfg["disableUserInfo"] == "true"
                 assert cfg["defaultScope"] == "openid email" and cfg["prompt"] == "login"

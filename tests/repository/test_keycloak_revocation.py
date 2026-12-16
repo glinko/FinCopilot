@@ -48,6 +48,7 @@ def test_only_owned_global_listeners_are_registered_without_a_public_endpoint():
     provider = resources / "META-INF/services/org.keycloak.broker.provider.IdentityProviderFactory"
     assert provider.read_text(encoding="utf-8").splitlines() == [
         "cv.rootnode.fincopilot.OwnedFacebookFactory",
+        "cv.rootnode.fincopilot.OwnedAppleFactory",
     ]
     files.remove(provider)
     verifier = resources / "META-INF/services/org.keycloak.authentication.AuthenticatorFactory"

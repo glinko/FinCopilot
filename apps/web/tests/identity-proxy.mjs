@@ -1,4 +1,5 @@
 // Owned browser fixture only: no public proxy, DNS lookup or arbitrary target.
+import { Server as HttpsServer } from "node:https";
 import { connect } from "node:net";
 
 const denied = () =>
@@ -34,8 +35,22 @@ export function identityConnectTargets(value) {
   ]);
 }
 
-export function installIdentityConnect(server, configuration) {
+export function installIdentityConnect(server, configuration, appleServer) {
   const targets = identityConnectTargets(configuration);
+  if (appleServer !== undefined) {
+    if (!(appleServer instanceof HttpsServer)) throw denied();
+    const address = appleServer.address();
+    if (
+      !address ||
+      address.address !== "127.0.0.1" ||
+      address.port < 1024 ||
+      reserved.has(address.port) ||
+      [...targets.values()].includes(address.port)
+    )
+      throw denied();
+    targets.set("apple.invalid:443", address.port);
+    targets.set("broker.invalid:443", address.port);
+  }
   if (
     !server ||
     typeof server.on !== "function" ||

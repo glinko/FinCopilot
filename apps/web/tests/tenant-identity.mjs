@@ -1,3 +1,4 @@
+import { startAppleGateway } from "./apple-gateway.mjs";
 import { installIdentityConnect } from "./identity-proxy.mjs";
 import {
   identityFailureLine,
@@ -35,6 +36,7 @@ const origin = "http://localhost:13000",
 let browser,
   proxy,
   disposeIdentityConnect,
+  appleGateway,
   stage = "launch";
 let lastHttp = 0;
 let unifiedDiagnostic;
@@ -143,7 +145,15 @@ async function startProxy() {
         : url.origin === issuer
           ? input.idp
           : null;
-    if (!upstream) {
+    if (
+      !upstream ||
+      (appleGateway &&
+        url.origin === issuer &&
+        url.pathname.startsWith("/owned-apple/") &&
+        !(
+          incoming.method === "GET" && url.pathname === "/owned-apple/authorize"
+        ))
+    ) {
       outgoing.writeHead(403);
       outgoing.end();
       return;
@@ -199,10 +209,17 @@ async function startProxy() {
     });
     incoming.pipe(forwarded);
   });
-  disposeIdentityConnect = installIdentityConnect(proxy, {
-    web: input.web,
-    idp: input.idp,
-  });
+  const configuration = { web: input.web, idp: input.idp };
+  if (input.social === "apple") {
+    require(input.broker_lifecycle === true);
+    appleGateway = await startAppleGateway(input.tls, configuration);
+    delete input.tls;
+  } else require(input.tls === undefined);
+  disposeIdentityConnect = installIdentityConnect(
+    proxy,
+    configuration,
+    appleGateway?.server,
+  );
   await new Promise((resolve) => proxy.listen(0, "127.0.0.1", resolve));
   return "http://127.0.0.1:" + proxy.address().port;
 }
@@ -539,6 +556,14 @@ browserRun: try {
   browser = await chromium.launch({
     headless: true,
     proxy: { server: address, bypass: "<-loopback>" },
+    ...(appleGateway
+      ? {
+          args: [
+            "--ignore-certificate-errors-spki-list=" + appleGateway.pin,
+            "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1",
+          ],
+        }
+      : {}),
   });
   stage = "isolated transport probes";
   const verification = await context(),
@@ -2966,4 +2991,5 @@ browserRun: try {
     proxy.closeAllConnections();
     await new Promise((resolve) => proxy.close(resolve));
   }
+  await appleGateway?.close();
 }

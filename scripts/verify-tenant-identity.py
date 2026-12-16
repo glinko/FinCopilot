@@ -1377,7 +1377,12 @@ def verify_broker_storage(compose, realm, upstream, social=None):
         if result.strip() != "t":
             raise S.StackError("Broker persistence invariant failed")
 
-    alias = {None: "owned-oidc", "google": "owned-google", "facebook": "owned-facebook"}[social]
+    alias = {
+        None: "owned-oidc",
+        "google": "owned-google",
+        "facebook": "owned-facebook",
+        "apple": "owned-apple",
+    }[social]
     ids = {u["username"]: str(UUID(u["id"])) for u in realm["users"]}
     for u in upstream["users"]:
         if social and not re.fullmatch("[0-9]{19}", u["id"]):
@@ -1410,6 +1415,15 @@ def verify_broker_storage(compose, realm, upstream, social=None):
 def broker_browser(
     ports, passwords, social=None, actors=None, admission=None, admission_actor=None
 ):
+    tls = {}
+    if social == "apple":
+        import runpy
+
+        tls = {
+            "tls": runpy.run_path(str(S.ROOT / "scripts/verify-apple-browser.py"))[
+                "temporary_tls"
+            ]()
+        }
     result = subprocess.run(
         ["node", "apps/web/tests/tenant-identity.mjs"],
         cwd=S.ROOT,
@@ -1417,6 +1431,7 @@ def broker_browser(
             {
                 "broker_lifecycle": True,
                 **({"social": social, "actors": actors} if social else {}),
+                **tls,
                 **(
                     {"admission": admission, "admissionActor": admission_actor}
                     if admission is not None
@@ -1440,6 +1455,8 @@ def broker_browser(
     expected = set(
         "passed local_login same_email_unlinked cancellation_denied wrong_proof_denied missing_email_linked old_sessions_denied conflict_denied unlink_verified last_method_preserved stable_identity automatic_membership_absent race_one_winner stale_unlink_denied".split()
     )
+    if social == "apple":
+        expected.update({"cross_site_post", "relay_continuity", "callback_replay_denied"})
     if admission is not None:
         expected = {"passed", "method_denied", "explicit_join"}
     proof = json.loads(result.stdout)
@@ -1463,7 +1480,7 @@ def main(
     social=None,
 ):
     if social is not None:
-        if social not in ("google", "facebook") or broker_lifecycle is not False:
+        if social not in ("google", "facebook", "apple") or broker_lifecycle is not False:
             raise S.StackError("Select one owned provider")
         broker_lifecycle = True
     if (
@@ -2884,6 +2901,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--broker-lifecycle", action="store_true", help="Owned internal OIDC broker only"
     )
+    parser.add_argument("--social-apple", dest="social", action="store_const", const="apple")
     parser.add_argument("--social-google", dest="social", action="store_const", const="google")
     parser.add_argument("--social-facebook", dest="social", action="store_const", const="facebook")
     arguments = parser.parse_args()

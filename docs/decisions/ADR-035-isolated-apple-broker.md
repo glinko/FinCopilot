@@ -1,11 +1,11 @@
 # ADR-035 — Isolated Apple broker and key custody
 
-Proposed 2026-12-16 under AGENTS.md §12. Applies only to P2-46.
+Accepted by the maintainer 2026-12-16 under AGENTS.md §12. Applies only to P2-46.
 [ADR-034](ADR-034-isolated-social-brokers.md) excludes Apple.
 The [compatibility review](../architecture/APPLE_ADAPTER_COMPATIBILITY.md)
 rejects installing the third-party adapter unchanged.
 
-## Proposed scope
+## Approved scope
 
 Use an owned adapter built from reviewed source against the pinned Keycloak
 26.8.2 distribution. Keep it exclusive to disposable synthetic verification.

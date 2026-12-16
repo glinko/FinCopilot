@@ -65,7 +65,8 @@ def test_browser_proof_is_closed_and_private(unexpected, monkeypatch, capsys):
 @pytest.mark.parametrize(
     "options",
     [
-        {"social": "apple"},
+        {"social": "apple-live"},
+        {"social": "apple", "phone_lifecycle": True},
         {"social": "google", "broker_lifecycle": True},
         {"social": "google", "hosted_run_dir": Path(".")},
         {"social": "facebook", "phone_lifecycle": True},

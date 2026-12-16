@@ -188,7 +188,7 @@ def configure(realm, nonce, passwords, client_secret):
 
 def social_fixture(realm, upstream, name, subjects):
     """Replace only the disposable upstream. Never configure a hosted endpoint."""
-    if name not in ("google", "facebook"):
+    if name not in ("google", "facebook", "apple"):
         raise ValueError("Unknown fixture")
     alias = "owned-" + name
     public = "http://localhost:18080/" + alias
@@ -214,8 +214,14 @@ def social_fixture(realm, upstream, name, subjects):
         tokenUrl=private + "/token",
         storeTokenInSession="false",
     )
-    if name == "google":
-        config.update(issuer=public, jwksUrl=private + "/certs", sendIdTokenOnLogout="false")
+    if name in ("google", "apple"):
+        if name == "apple":
+            provider["providerId"] = "fincopilot-apple"
+        config.update(
+            issuer="https://apple.invalid" if name == "apple" else public,
+            jwksUrl=private + "/certs",
+            sendIdTokenOnLogout="false",
+        )
     else:
         provider["providerId"] = "fincopilot-facebook"
         for key in (
@@ -252,7 +258,7 @@ def private_service(common, root, image, name, secret, actors):
     import json
 
     if (
-        name not in ("google", "facebook")
+        name not in ("google", "facebook", "apple")
         or common.get("networks") != ["private"]
         or "ports" in common
     ):
@@ -280,7 +286,7 @@ def private_service(common, root, image, name, secret, actors):
 
 def social_gateway(source, name):
     target = "reverse_proxy keycloak:8080"
-    if name not in ("google", "facebook") or source.count(target) != 1:
+    if name not in ("google", "facebook", "apple") or source.count(target) != 1:
         raise ValueError("Unexpected identity gateway")
     route = f"""@owned {{
         path /owned-{name}/authorize
@@ -292,4 +298,9 @@ def social_gateway(source, name):
     handle {{
         reverse_proxy keycloak:8080
     }}"""
+    if name == "apple":
+        route = route.replace(
+            "path /owned-apple/authorize",
+            "path /owned-apple/authorize /owned-apple/form /owned-apple/start /owned-apple/return",
+        )
     return source.replace(target, route)

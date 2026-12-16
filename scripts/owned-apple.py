@@ -29,7 +29,7 @@ SUBJECTS = {
     "minimal": "0009007199254740993",
     "only": "0009007199254740994",
     "relay": "Relay.00A",
-    "changed": "Relay.00A",
+    "changed": "0009007199254740992",
     "relay-twin": "relay.00A",
     "wrong-nonce": "negative.nonce",
     "wrong-audience": "negative.aud",
@@ -185,7 +185,7 @@ class Provider:
             email = None
             if actor == "changed":
                 email = "changed@relay.owned.invalid"
-            elif actor in ("relay", "relay-twin") and first:
+            elif actor in ("upstream", "relay", "relay-twin") and first:
                 email = RELAY
             elif actor == "twin":
                 email = "same@owned.invalid"

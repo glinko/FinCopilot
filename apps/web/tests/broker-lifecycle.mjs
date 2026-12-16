@@ -14,6 +14,7 @@ const socialCases = {
     "wrong-audience",
     "expired",
   ],
+  apple: ["cancel", "wrong-nonce", "wrong-issuer", "wrong-audience", "expired"],
   facebook: ["cancel", "wrong-app", "mismatch", "expired", "revoked"],
 };
 
@@ -24,8 +25,35 @@ function one(url, name) {
 }
 
 export function verifySocialAuthorization(u, social) {
-  check(social === "google" || social === "facebook");
+  check(Object.hasOwn(socialCases, social));
   const client = "owned-" + social;
+  if (social === "apple") {
+    check(
+      u.origin === "https://apple.invalid" &&
+        !u.username &&
+        !u.password &&
+        !u.hash &&
+        u.pathname === "/authorize" &&
+        u.searchParams.size === 9,
+    );
+    check(
+      one(u, "client_id") === client &&
+        one(u, "redirect_uri") ===
+          "https://broker.invalid" + primary + "broker/owned-apple/endpoint",
+    );
+    check(
+      one(u, "response_mode") === "form_post" &&
+        one(u, "response_type") === "code" &&
+        one(u, "scope") === "name email",
+    );
+    check(
+      one(u, "code_challenge_method") === "S256" &&
+        /^[A-Za-z0-9_-]{43}$/.test(one(u, "code_challenge")) &&
+        /^[A-Za-z0-9_-]{43}$/.test(one(u, "state")),
+    );
+    one(u, "nonce");
+    return;
+  }
   check(
     u.origin === "http://localhost:18080" &&
       !u.username &&
@@ -73,13 +101,15 @@ export async function verifyBrokerLifecycle({
     origin === "http://localhost:13000" && issuer === "http://localhost:18080",
   );
   const { passwords, social, actors } = input;
-  check(social === undefined || social === "google" || social === "facebook");
+  check(social === undefined || Object.hasOwn(socialCases, social));
   const alias = "owned-" + (social ?? "oidc");
   const broker = primary + "broker/" + alias + "/";
-  const special = social === "google" ? "hd" : "partial";
+  const apple = social === "apple";
+  const special = apple ? "relay-twin" : social === "google" ? "hd" : "partial";
   const providerPasswords = social ? actors : passwords;
   const names = ["twin", "upstream", "minimal", "only"];
   if (social) names.push(...socialCases[social], special);
+  if (apple) names.push("changed", "relay");
   const secrets = [
     passwords?.local,
     passwords?.other,
@@ -101,13 +131,13 @@ export async function verifyBrokerLifecycle({
     return url;
   }
   function authorize(raw, external) {
-    const u = location(raw);
+    const u = external && apple ? new URL(raw) : location(raw);
     if (external && social) {
       verifySocialAuthorization(u, social);
       const state = one(u, "state");
       check(!states.has(state));
       states.add(state);
-      if (social === "google") {
+      if (social === "google" || apple) {
         const nonce = one(u, "nonce");
         check(!nonces.has(nonce));
         nonces.add(nonce);
@@ -145,7 +175,10 @@ export async function verifyBrokerLifecycle({
     await f.waitFor(wait);
     if (external && social) {
       check((await f.getAttribute("method"))?.toLowerCase() === "post");
-      check((await f.getAttribute("action")) === "/" + alias + "/authorize");
+      check(
+        (await f.getAttribute("action")) ===
+          (apple ? "/authorize" : "/" + alias + "/authorize"),
+      );
       check((await f.locator("#kc-login").getAttribute("formaction")) === null);
       check(
         /^[A-Za-z0-9_-]{43}$/.test(
@@ -196,7 +229,17 @@ export async function verifyBrokerLifecycle({
     const a = page.locator("a#fc-broker-provider");
     await a.waitFor(wait);
     check(location(await a.getAttribute("href")).pathname === broker + "login");
+    const nativeAuth = apple
+      ? page.waitForRequest(
+          (r) => r.url().split("?")[0] === issuer + "/owned-apple/authorize",
+          wait,
+        )
+      : null;
     await a.click(wait);
+    const nativeState = apple
+      ? one(location((await nativeAuth).url()), "state")
+      : null;
+    stage("broker provider form " + actor);
     const f = await form(page, "upstream");
     stage("broker upstream policy");
     authorize(page.url(), true);
@@ -204,7 +247,52 @@ export async function verifyBrokerLifecycle({
     await f.locator("#username").fill(actor);
     await f.locator("#password").fill(providerPasswords[actor]);
     if (social) {
-      const state = one(location(page.url()), "state");
+      const state = apple ? nativeState : one(location(page.url()), "state");
+      let submit = f.locator("#kc-login");
+      let replay;
+      if (apple) {
+        const externalState = one(new URL(page.url()), "state");
+        check(externalState !== nativeState);
+        const [cookie] = await page.context().cookies("https://broker.invalid");
+        check(
+          cookie.name === "__Host-apple" &&
+            cookie.httpOnly &&
+            cookie.secure &&
+            cookie.sameSite === "None",
+        );
+        await submit.click(wait);
+        stage("broker apple post " + actor);
+        const post = page.locator("#apple-post");
+        await post.waitFor(wait);
+        check(
+          (await post.getAttribute("action")) ===
+            "https://broker.invalid" + broker + "endpoint" &&
+            (await post.getAttribute("method")) === "post",
+        );
+        check(
+          (await post.locator('[name="state"]').inputValue()) === externalState,
+        );
+        if (actor === "upstream" && input.admission === undefined) {
+          const first = !states.has("apple-first");
+          check(
+            (await post.locator('[name="user"]').count()) === (first ? 1 : 0),
+          );
+          states.add("apple-first");
+        }
+        if (actor === "cancel") {
+          check(
+            (await post.locator('[name="error"]').inputValue()) ===
+              "user_cancelled_authorize",
+          );
+          replay = await page.context().newPage();
+          const markup = await post.evaluate((el) => el.outerHTML);
+          await replay.route("https://apple.invalid/retry", (route) =>
+            route.fulfill({ contentType: "text/html", body: markup }),
+          );
+          await replay.goto("https://apple.invalid/retry");
+        }
+        submit = post.locator("#apple-return");
+      }
       const [response] = await Promise.all([
         page.waitForResponse(
           (r) =>
@@ -212,8 +300,33 @@ export async function verifyBrokerLifecycle({
             r.request().isNavigationRequest(),
           wait,
         ),
-        f.locator("#kc-login").click(wait),
+        submit.click(wait),
+        ...(apple
+          ? [
+              page
+                .waitForResponse(
+                  (r) =>
+                    r.url() ===
+                      "https://broker.invalid" + broker + "endpoint" &&
+                    r.request().method() === "POST",
+                  wait,
+                )
+                .then((r) => check(r.status() === 303)),
+            ]
+          : []),
       ]);
+      if (replay) {
+        stage("broker apple replay");
+        const [denied] = await Promise.all([
+          replay.waitForResponse(
+            (r) => r.url() === "https://broker.invalid" + broker + "endpoint",
+            wait,
+          ),
+          replay.locator("#apple-return").click(wait),
+        ]);
+        check(denied.status() === 400);
+        await replay.close();
+      }
       stage("broker callback " + actor);
       const callback = location(response.url());
       check(
@@ -352,7 +465,7 @@ export async function verifyBrokerLifecycle({
     const staleUnlink = await action(stale, "unlink", "local");
     await submit(await provider("twin"), "same email", "cancelled", "cancel");
     await submit(
-      await provider("upstream"),
+      await provider(apple ? "relay" : "upstream"),
       "bad password",
       "error",
       "link",
@@ -380,6 +493,15 @@ export async function verifyBrokerLifecycle({
     );
     const linked = await signed(await provider("upstream"));
     check(linked.id === local.id);
+    if (apple) {
+      check((await signed(await provider("changed"))).id === local.id);
+      await submit(
+        await provider("relay-twin"),
+        "other relay",
+        "cancelled",
+        "cancel",
+      );
+    }
     await submit(await start(), "unlink", "changed", "unlink", "local");
     stage("broker unlink revocation");
     await deny(linked.cookie);
@@ -431,6 +553,13 @@ export async function verifyBrokerLifecycle({
       automatic_membership_absent: true,
       race_one_winner: true,
       stale_unlink_denied: true,
+      ...(apple
+        ? {
+            cross_site_post: true,
+            relay_continuity: true,
+            callback_replay_denied: true,
+          }
+        : {}),
     };
   } catch {
     throw failure();

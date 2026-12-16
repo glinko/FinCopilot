@@ -161,7 +161,7 @@ def test_rejects_unowned_or_ambiguous_configuration_before_mutation(fixture, cha
     assert realm == before
 
 
-@pytest.mark.parametrize("name", ["google", "facebook"])
+@pytest.mark.parametrize("name", ["google", "facebook", "apple"])
 def test_social_fixture_is_single_authority_and_only_authorize_is_public(fixture, name):
     realm, _, _, secret = fixture
     upstream = M.configure(*fixture)
@@ -182,13 +182,18 @@ def test_social_fixture_is_single_authority_and_only_authorize_is_public(fixture
     assert config["tokenUrl"] == "http://social:8888/" + alias + "/token"
     assert config["pkceEnabled"] == "true" and config["pkceMethod"] == "S256"
     assert config["clientAuthMethod"] == "client_secret_basic"
-    assert config["defaultScope"] == ("openid email" if name == "google" else "email")
+    assert config["defaultScope"] == ("openid email" if name != "facebook" else "email")
     assert config["storeTokenInSession"] == "false"
     if name == "google":
         assert config["sendIdTokenOnLogout"] == "false"
         assert provider["providerId"] == "oidc"
         assert config["issuer"] == "http://localhost:18080/owned-google"
         assert config["jwksUrl"] == "http://social:8888/owned-google/certs"
+        assert config["disableNonce"] == "false" and config["validateSignature"] == "true"
+    elif name == "apple":
+        assert provider["providerId"] == "fincopilot-apple"
+        assert config["issuer"] == "https://apple.invalid"
+        assert config["jwksUrl"] == "http://social:8888/owned-apple/certs"
         assert config["disableNonce"] == "false" and config["validateSignature"] == "true"
     else:
         assert provider["providerId"] == "fincopilot-facebook"
@@ -204,12 +209,12 @@ def test_social_fixture_is_single_authority_and_only_authorize_is_public(fixture
     gateway = M.social_gateway((root / "infrastructure/compose/Caddyfile").read_text(), name)
     assert gateway.count("reverse_proxy social:8888") == 1
     assert "path /" + alias + "/authorize" in gateway
-    assert all(path not in gateway for path in ("/token", "/certs", "/inspect", "/me"))
+    assert all(path not in gateway for path in ("/token", "/certs", "/inspect", "/me", "/register"))
     with pytest.raises(ValueError):
         M.social_fixture(realm, upstream, name, subjects)
 
 
-@pytest.mark.parametrize("name", [None, "apple", "Google", "../google", "google/authorize"])
+@pytest.mark.parametrize("name", [None, "apple-live", "Google", "../google", "google/authorize"])
 def test_social_fixture_rejects_other_authorities(fixture, name):
     realm = fixture[0]
     upstream = M.configure(*fixture)

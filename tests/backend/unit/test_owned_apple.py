@@ -101,18 +101,19 @@ def exchange(provider, key, actor):
 
 
 def test_relay_repeat_change_and_same_address_are_scoped_by_subject(provider, key):
-    first, identity, claims = exchange(provider, key, "relay")
+    first, identity, claims = exchange(provider, key, "upstream")
     user = json.loads(first["user"])
     assert user["name"] and user["email"] == claims["email"] == apple.RELAY
     assert claims["is_private_email"] == "true"
-    repeated, again, missing = exchange(provider, key, "relay")
+    repeated, again, missing = exchange(provider, key, "upstream")
     assert again == identity and "user" not in repeated
     assert not {"email", "email_verified", "is_private_email"} & missing.keys()
     changed, stable, updated = exchange(provider, key, "changed")
     assert stable == identity and updated["email"] != claims["email"] and "user" not in changed
     _, another, twin = exchange(provider, key, "relay-twin")
     assert twin["email"] == claims["email"] and another != identity
-    assert another[-1].casefold() == identity[-1].casefold()
+    _, mixed, _ = exchange(provider, key, "relay")
+    assert another != mixed and another[-1].casefold() == mixed[-1].casefold()
 
 
 @pytest.mark.parametrize(
@@ -123,7 +124,9 @@ def test_opaque_subject_is_not_a_google_or_facebook_key(provider, key, actor, in
     subject = "000900719925474099" + str(index)
     assert identity == (apple.ISSUER, apple.TEAM, apple.CLIENT, subject)
     assert claims["sub"] == subject
-    if actor == "twin":
+    if actor == "upstream":
+        assert claims["email"] == apple.RELAY
+    elif actor == "twin":
         assert claims["email"] == "same@owned.invalid"
     else:
         assert "email" not in claims

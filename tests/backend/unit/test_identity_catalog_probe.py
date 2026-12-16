@@ -234,7 +234,7 @@ def test_owned_broker_catalog_is_exclusive(settings, catalog, monkeypatch, capsy
         assert capsys.readouterr().out == ""
 
 
-@pytest.mark.parametrize("social", ["google", "facebook"])
+@pytest.mark.parametrize("social", ["google", "facebook", "apple"])
 @pytest.mark.parametrize(
     "fault", ["none", "callback", "token", "alias", "factory", "retention", "pkce", "protocol"]
 )

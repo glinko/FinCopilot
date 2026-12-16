@@ -26,7 +26,7 @@ final class OwnedBrokerService implements AutoCloseable {
     OwnedBrokerService(Config.Scope config) {
         run = config.get("instance-id");
         String provider = System.getenv("FC_SOCIAL_PROVIDER");
-        check(provider == null || Set.of("google", "facebook").contains(provider));
+        check(provider == null || Set.of("google", "facebook", "apple").contains(provider));
         alias = provider == null ? "owned-oidc" : "owned-" + provider;
         check("26.8.2".equals(Version.VERSION) && run != null && run.matches("[0-9a-f]{32}")
                 && "synthetic-owned".equals(config.get("environment")));
@@ -64,6 +64,10 @@ final class OwnedBrokerService implements AutoCloseable {
             var entries = providers.limit(2).toList();
             check(entries.size() == 1);
             var provider = entries.get(0);
+            if (OwnedAppleFactory.CLIENT.equals(alias)) {
+                check(OwnedAppleFactory.pinned(provider));
+                return;
+            }
             boolean google = "owned-google".equals(alias);
             check(alias.equals(provider.getAlias()) && provider.isEnabled()
                     && (google ? "oidc" : "fincopilot-facebook").equals(provider.getProviderId())
