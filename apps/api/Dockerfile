@@ -9,8 +9,8 @@ RUN apt-get update \
         openssl=3.5.10-1~deb13u1 \
         openssl-provider-legacy=3.5.10-1~deb13u1 \
         libzstd1=1.5.7+dfsg-1+deb13u1 \
-        login.defs=1:4.17.4-2+deb13u1 \
-        passwd=1:4.17.4-2+deb13u1 \
+        login.defs=1:4.17.5-0+deb13u1 \
+        passwd=1:4.17.5-0+deb13u1 \
     && apt-get install --yes --no-install-recommends libpq5=17.12-0+deb13u1 \
     && rm -rf /var/lib/apt/lists/*
 
@@ -47,6 +47,8 @@ FROM runtime AS test
 COPY --from=test-builder /opt/venv /opt/venv
 COPY tests/backend /app/tests/backend
 COPY tests/evaluation /app/tests/evaluation
+COPY scripts/owned-google.py scripts/owned-facebook.py scripts/identity-social-server.py scripts/identity-broker-fixture.py /app/scripts/
+COPY infrastructure/compose/Caddyfile /app/infrastructure/compose/Caddyfile
 COPY scripts/telemetry-view.py /app/scripts/telemetry-view.py
 COPY scripts/ci-pytest-evidence.py /app/scripts/ci-pytest-evidence.py
 COPY scripts/quiltt-hosted-import.py /app/scripts/quiltt-hosted-import.py
