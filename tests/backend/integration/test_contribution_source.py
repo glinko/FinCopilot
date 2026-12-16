@@ -42,6 +42,7 @@ def guard(db, ledger):
             "p241_0058",
             "p225_0059",
             "p248_0060",
+            "p235_0062",  # Isolated statistics preserve financial contracts.
         }
     )
 

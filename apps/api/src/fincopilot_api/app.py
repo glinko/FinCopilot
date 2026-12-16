@@ -56,6 +56,7 @@ from fincopilot_api.telemetry.metrics import Telemetry
 from fincopilot_api.telemetry.server import MetricsConfig, MetricsServer
 from fincopilot_api.tenant_member_routes import router as tenant_member_router
 from fincopilot_api.tenant_routes import router as tenant_router
+from fincopilot_api.tenant_statistics_routes import router as tenant_statistics_router
 from fincopilot_api.webhook_routes import router as webhook_router
 from fincopilot_api.workspace_routes import router as workspace_router
 
@@ -113,6 +114,7 @@ def base_app() -> FastAPI:
     app.include_router(tenant_member_router)
     app.include_router(management_router)
     app.include_router(platform_tenant_router)
+    app.include_router(tenant_statistics_router)
     app.include_router(public_brand_router)
     app.include_router(customer_enrollment_router)
     app.include_router(portal_router)

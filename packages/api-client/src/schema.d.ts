@@ -1464,6 +1464,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/operations/tenants/{tenant_id}/statistics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Tenant Statistics */
+        get: operations["read_tenant_statistics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform-management/bootstrap": {
         parameters: {
             query?: never;
@@ -7783,12 +7800,79 @@ export interface components {
              */
             role: "tenant_user" | "tenant_admin";
         };
+        /** TenantMetrics */
+        TenantMetrics: {
+            /** Accounts */
+            accounts: number;
+            /** Active 7D */
+            active_7d: number;
+            /** Active 30D */
+            active_30d: number;
+            /** Business */
+            business: number;
+            /** Cancel */
+            cancel: number;
+            /** Clients */
+            clients: number;
+            /** Connected */
+            connected: number;
+            /** Departed Clients */
+            departed_clients: number;
+            /** Error */
+            error: number;
+            /** Fresh */
+            fresh: number;
+            /** Mixed */
+            mixed: number;
+            /** New Clients */
+            new_clients: number;
+            /** Onboarded */
+            onboarded: number;
+            /** Personal */
+            personal: number;
+            /** Previous Clients */
+            previous_clients: number;
+            /** Previous Departed Clients */
+            previous_departed_clients: number;
+            /** Previous New Clients */
+            previous_new_clients: number;
+            /** Success */
+            success: number;
+            /** Unknown Usage */
+            unknown_usage: number;
+        };
         /** TenantSelection */
         TenantSelection: {
             /** Session Generation */
             session_generation: string;
             /** Tenant Id */
             tenant_id: string | null;
+        };
+        /** TenantStatistics */
+        TenantStatistics: {
+            /** As Of */
+            as_of: string | null;
+            /**
+             * Definition
+             * @constant
+             */
+            definition: "synthetic-v1";
+            metrics: components["schemas"]["TenantMetrics"] | null;
+            /**
+             * Source
+             * @constant
+             */
+            source: "mock";
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "ready" | "suppressed" | "stale" | "unavailable" | "unknown" | "partial";
+            /**
+             * Tenant Id
+             * Format: uuid
+             */
+            tenant_id: string;
         };
         /** TenantSummary */
         TenantSummary: {
@@ -15783,6 +15867,82 @@ export interface operations {
             };
             /** @description Internal Server Error */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    read_tenant_statistics: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TenantStatistics"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

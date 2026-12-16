@@ -13535,6 +13535,148 @@
         "title": "TenantMemberUpdate",
         "type": "object"
       },
+      "TenantMetrics": {
+        "additionalProperties": false,
+        "properties": {
+          "accounts": {
+            "maximum": 32000.0,
+            "minimum": 0.0,
+            "title": "Accounts",
+            "type": "integer"
+          },
+          "active_30d": {
+            "maximum": 32000.0,
+            "minimum": 0.0,
+            "title": "Active 30D",
+            "type": "integer"
+          },
+          "active_7d": {
+            "maximum": 32000.0,
+            "minimum": 0.0,
+            "title": "Active 7D",
+            "type": "integer"
+          },
+          "business": {
+            "maximum": 32000.0,
+            "minimum": 0.0,
+            "title": "Business",
+            "type": "integer"
+          },
+          "cancel": {
+            "maximum": 32000.0,
+            "minimum": 0.0,
+            "title": "Cancel",
+            "type": "integer"
+          },
+          "clients": {
+            "maximum": 32000.0,
+            "minimum": 0.0,
+            "title": "Clients",
+            "type": "integer"
+          },
+          "connected": {
+            "maximum": 32000.0,
+            "minimum": 0.0,
+            "title": "Connected",
+            "type": "integer"
+          },
+          "departed_clients": {
+            "maximum": 32000.0,
+            "minimum": 0.0,
+            "title": "Departed Clients",
+            "type": "integer"
+          },
+          "error": {
+            "maximum": 32000.0,
+            "minimum": 0.0,
+            "title": "Error",
+            "type": "integer"
+          },
+          "fresh": {
+            "maximum": 32000.0,
+            "minimum": 0.0,
+            "title": "Fresh",
+            "type": "integer"
+          },
+          "mixed": {
+            "maximum": 32000.0,
+            "minimum": 0.0,
+            "title": "Mixed",
+            "type": "integer"
+          },
+          "new_clients": {
+            "maximum": 32000.0,
+            "minimum": 0.0,
+            "title": "New Clients",
+            "type": "integer"
+          },
+          "onboarded": {
+            "maximum": 32000.0,
+            "minimum": 0.0,
+            "title": "Onboarded",
+            "type": "integer"
+          },
+          "personal": {
+            "maximum": 32000.0,
+            "minimum": 0.0,
+            "title": "Personal",
+            "type": "integer"
+          },
+          "previous_clients": {
+            "maximum": 32000.0,
+            "minimum": 0.0,
+            "title": "Previous Clients",
+            "type": "integer"
+          },
+          "previous_departed_clients": {
+            "maximum": 32000.0,
+            "minimum": 0.0,
+            "title": "Previous Departed Clients",
+            "type": "integer"
+          },
+          "previous_new_clients": {
+            "maximum": 32000.0,
+            "minimum": 0.0,
+            "title": "Previous New Clients",
+            "type": "integer"
+          },
+          "success": {
+            "maximum": 32000.0,
+            "minimum": 0.0,
+            "title": "Success",
+            "type": "integer"
+          },
+          "unknown_usage": {
+            "maximum": 32000.0,
+            "minimum": 0.0,
+            "title": "Unknown Usage",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "clients",
+          "previous_clients",
+          "new_clients",
+          "departed_clients",
+          "previous_new_clients",
+          "previous_departed_clients",
+          "active_7d",
+          "active_30d",
+          "onboarded",
+          "connected",
+          "fresh",
+          "success",
+          "error",
+          "cancel",
+          "accounts",
+          "personal",
+          "business",
+          "mixed",
+          "unknown_usage"
+        ],
+        "title": "TenantMetrics",
+        "type": "object"
+      },
       "TenantSelection": {
         "additionalProperties": false,
         "properties": {
@@ -13561,6 +13703,70 @@
           "session_generation"
         ],
         "title": "TenantSelection",
+        "type": "object"
+      },
+      "TenantStatistics": {
+        "additionalProperties": false,
+        "properties": {
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "definition": {
+            "const": "synthetic-v1",
+            "title": "Definition",
+            "type": "string"
+          },
+          "metrics": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TenantMetrics"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "const": "mock",
+            "title": "Source",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "ready",
+              "suppressed",
+              "stale",
+              "unavailable",
+              "unknown",
+              "partial"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "definition",
+          "source",
+          "state",
+          "as_of",
+          "metrics"
+        ],
+        "title": "TenantStatistics",
         "type": "object"
       },
       "TenantSummary": {
@@ -26649,6 +26855,99 @@
         "summary": "Metadata",
         "tags": [
           "foundation"
+        ]
+      }
+    },
+    "/api/v1/operations/tenants/{tenant_id}/statistics": {
+      "get": {
+        "operationId": "read_tenant_statistics",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tenant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Tenant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantStatistics"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Read Tenant Statistics",
+        "tags": [
+          "operations-statistics"
         ]
       }
     },
