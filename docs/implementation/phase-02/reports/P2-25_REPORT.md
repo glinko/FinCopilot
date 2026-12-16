@@ -5,7 +5,9 @@
 Status: in_progress — server foundations verified; actual new-client transaction
 flow remains failed/unverified. One owned synthetic diagnostic attempt has unresolved
 Item cleanup; new Item creation is held until its exact removal is confirmed. The maintainer prioritizes the independent Quiltt-to-Plaid route while that direct hold remains. Full
-direct and Quiltt application integration is incomplete.
+direct and Quiltt application integration is incomplete. Managed run 17 verified
+one Plaid-through-Quiltt read and unchanged replay in the isolated fixture.
+See the final run 17 section for current scope and remaining work.
 Closure mode: none. The maintainer accepted P2-39/ADR-029 and requested continued
 Phase02 development on 2026-12-12. Load/1M remains explicitly deferred.
 The maintainer explicitly accepted [ADR-030](../../../decisions/ADR-030-sandbox-plaid-item-custody.md)
@@ -1228,3 +1230,447 @@ is reported passing; retain this follow-up with the conditional P0-14 posture.
 The first external registration's original upstream cause and actual mediated
 bank journey/cleanup uncertainties remain unproven; this code publication makes
 no bank-connection success or temporary-user migration claim.
+
+
+### Maintainer-authorized shared review registration activation
+
+On2026-12-14 the maintainer authorized enabling registration for checking on the
+existing portal. [Operational evidence](../../review-environment/REVIEW_REGISTRATION_ACTIVATION.md)
+records the one-field live realm change and protected seed update, exact equality
+of all other realm fields, normal HTTPS signup form200 and its genuine credential
+fields. No user was created/submitted, no membership assigned, and no provider,
+SMTP/capture, recovery or application deployment activated. The existing scheduled
+operation lock was respected; the first nonblocking attempt made no change while
+another scheduled operation owned it. A bounded subsequent acquisition succeeded.
+P2-25 remains in_progress, P2-41 partial/P2-42 pending; this is not their completion.
+Documentation impact: created the scoped activation/rollback/handoff record and
+updated the deployment runbook; canonical default-off source remains unchanged.
+Latest hostedCI56 is separately failed (backend maximum24mo small_business case,
+frontend preview and API-image audit); retained native success does not waive or
+relabel those actual failures. Load testing remains deferred.
+
+
+### Nearest-plan continuation evidence (2026-12-14)
+
+See [the source-bound continuation record](CONTINUATION_BATCH_2026-12-14.md) for
+CI58/59, the strictly reviewed dual SDK revision integrity pin and failed managed
+runs4/5. CI59 passed quality, PostgreSQL/worker and hosted identity/browser at
+71eefd0; security retained0Critical/64High and a failed aggregate gate. Managed
+run5 opened the genuine Quiltt modal but BFF expiry interrupted bank selection.
+Its one owned Profile was reconciled, sessions cleared, deletion and GET404
+confirmed; exact fixture resources were removed. No connected-bank/import pass
+is claimed. Default cleanup transport now uses the same verified-TLS HTTP stack,
+with no retries/redirects/proxy fallback or ownership/version relaxation.
+
+Alex's exact enabled canonical review identity received one explicit tenant_user
+membership in fincopilot under the protected operation lock/transaction. There
+were and remain zero financial memberships or platform grants; no automatic
+workspace/consent/source authority was created. No other identity/account field
+changed. P2-40/41/42 are in_progress candidates on the isolated stand, not active
+shared registration/enrollment/recovery features. No current-candidate deployment
+or phase acceptance is implied.
+
+## Explicit canonical-import carrier candidate
+
+Account discovery is metadata, not canonical financial import. The candidate now adds a clearly labelled fixture-only authenticated action page and separate fixed private executor, rather than silently changing discovery or claiming a worker ran. Genuine BFF/CSRF/session/current Owner proof schedules exactly the owned source and reads/commits balances; the existing restricted worker executes canonical transaction pages through SyncRuntime with exact Profile/inventory/origin/consent fences. No product/default route, broker service, broader SQL grants or provider mutation is introduced. Source/code paths, keys, actor/tenant/workspace/binding and two request IDs are server-pinned; browser bodies cannot choose them.
+
+New isolated helper bootstrap preserves privacy initialization/CLI logging and original resource limits. Worker login is created before migrations, one actual worker principal is enrolled, and its independent password is held only privately. Old three-field/new UUID-only four-field recovery metadata are supported. Unknown process recovery is cleanup-only; an existing fixed sync_run prevents implicit balance reacquisition. Descriptor custody rejects links and changes during read. Cleanup revokes source/principal, clears escrow and stops the API before upstream Profile deletion; uncertain outcomes retain private recovery state.
+
+134 focused local cases/32 subtests, Ruff/compile and independent bounded source review pass. The two new real PostgreSQL/BFF/worker scenarios are collected, not executed yet; only their upstream HTTPS is simulated. Exact new IDs are included in the focused36-case Quiltt-origin profile and full mandatory inventory. The module is copied/hashed only in the backend test image; it enters no product runtime image by that COPY. Native provider/initial import, direct transport and remaining QMF evidence are not claimed. The next action is actual restricted SQL verification before creating another owned vendor Profile.
+
+### Actual restricted import verification — source15b4b0f
+
+The candidate paragraph above records the earlier unexecuted checkpoint. At
+`15b4b0ffbc05dbbf3f911dcc0ee8b11ecca47671`, actual Linux invocation
+`.venv/bin/python scripts/verify-backend.py --isolated-only --quiltt-origin-checks --evidence-dir /srv/fincopilot/deployment-records/p225-pipeline-15b4b0f-r2`
+returns0: **106passed/zero skips,114.80s**, including all36mandatory origin/import
+identities and70existing connector/account/lifecycle cases. The source-bound
+export was revalidated using the current strict validator. The two new cases
+execute genuine signed test identity/BFF, current Owner scope, restricted worker
+login and canonical database writes with only upstream HTTPS mocked. Exact Money,
+balance uncertainty, duplicate delivery/re-read idempotency, actor/CSRF/scope
+denials and consent revoked during fetch before commit all pass. Stopped isolated
+PostgreSQL yields sanitized readiness503/liveness200; exact test resources are
+removed. This is internal integration evidence, not a hosted bank connection.
+
+The earlier b69ff9d run stopped after34passes on a test-only `tuple(...).one()`
+mistake after the first real canonical write;2f79ad3 corrects that row extraction.
+The first15b4b0f invocation stopped before tests because the operator's checkout
+umask made that one public tracked test file unreadable to the non-root image.
+After exact Git-blob/mode verification, only that file was restored to0644 and
+the rerun above passed. Neither failed attempt is relabelled as successful.
+Actual hosted Plaid-through-Quiltt selection/import/owned cleanup remains next;
+direct Plaid remains maintainer-deferred. No shared deployment or timeout change.
+
+### Managed run6: genuine application setup, SDK drift before acquisition
+
+At15b4b0f a new owned loopback-only fixture, genuine Chrome incognito signup,
+normal signed BFF callback, fixed explicit customer enrollment and UI-created
+one empty Personal workspace all succeed. After durable arm, a fresh ordinary
+same-subject SSO login and current organization/workspace selection precede the
+single explicit Plaid-through-Quiltt action. Chrome rejects the current vendor
+script for SRI mismatch; its native Console-computed SHA384 matches an independently
+fetched normal-TLS/no-redirect64270-byte body. No Profile intent exists (count0),
+no vendor session/bank selection/import success is asserted, and no blind retry
+is made.
+
+The exact comparison to the previous reviewed body proves only the40-byte vendor
+revision changed; the32421-byte prefix and31809-byte suffix are identical, with
+no storage-surface change. The current pin candidate retains exactly two reviewed
+hashes (previous/current), removing the oldest. No fallback/CSP/lifetime/permission
+change is introduced.23 SDK/panel tests pass; actual new-body browser load and
+hosted bank/import still need execution. [Audit](../../../providers/QUILTT_CONNECTOR_SDK_AUDIT.md)
+and [closed comparison](../../../providers/QUILTT_SDK_REVISION_DRIFT_RUN6.json)
+retain the asset evidence separately from provider capability.
+
+Owned cleanup returns0/clean. The exact run directory and test containers are
+verified absent, the private browser window and exact loopback tunnel are closed,
+and all six shared review services remain healthy. This is a failed pre-acquisition
+managed run, not a successful bank connection. Load/direct Plaid remain deferred.
+
+### Later owned startup and managed run9
+
+At2c5edf5, run7 failed before the issuer catalogue; the original generic parent
+handler did not preserve its cause. Its owned resources were removed, with no
+browser/acquisition enabled. A separate noninteractive run8 startup diagnostic
+at that same source returned0, reached the genuine issuer catalogue/login-ready
+handoff and removed its resources. It did not run a bank journey and does not
+establish run7's cause. The subsequent bbdbb9f parent diagnostic retains only
+fixed exception types/repository source locations; messages, secrets and raw
+paths remain excluded.31 focused parent/import-carrier tests pass with3existing
+Windows POSIX-only skips,11subtests; production API/web fingerprints are unchanged.
+
+Actual run9 atbbdbb9f successfully loads the reviewed SDK pair in private full
+Chrome, mints its one owned Quiltt Profile/session and opens genuine Plaid
+Sandbox. Continue-without-phone → First Platypus Bank(non-OAuth) → the official
+public user_good/pass_good test login reaches the14synthetic-account screen.
+The ordinary BFF expires before final continuation/callback; no verified backend
+inventory, canonical import or second-read provider result is claimed. The
+unchanged five-minute lifetimes are not extended and the expired attempt is not
+resumed by a fresh login.
+
+The first owned cleanup retains pending after its one deletion attempt. Actual
+restricted SQL proves unresolved session escrow0; a subsequent exact owned
+metadata GET returns404 without sending another DELETE. The operator is stopped
+with its private recovery state retained. Existing cleanup-only recovery
+`scripts/verify-tenant-identity.py --quiltt-hosted-cleanup <exact-private-run>`
+atbbdbb9f returns0/clean and reconciles absence. Exact run directory/containers
+are then verified absent; the private Chrome window and exact tunnel are closed,
+and six shared review services remain healthy. The initial pending result is
+preserved; no inferred original DELETE response or direct-Plaid erasure is stated.
+
+This exposes a bounded carrier retry defect: cleanup unnecessarily executes into
+an already stopped API before checking its already empty escrow. The compatible
+repair first reads the same exact configuration-scoped predicate, skips execution
+only for confirmed0, retains at most3drains, stops API and rechecks before Profile
+cleanup. Unknown/nonzero/uncertain results remain pending with no Profile call;
+known-creation404 reconciles without repeating DELETE.97 focused cleanup cases/
+39subtests pass; independent bounded source review finds no concrete defect.
+The repaired lifecycle still requires its actual next managed run.
+
+### Managed run11: verified connection, import-page failure, confirmed cleanup
+
+At e73f782 the isolated issuer is awaited before API/web/gateway startup. This
+actual run reaches ready without changing individual health deadlines, service
+resource caps or SQL limits; it does not prove the cause of prior intermittent
+startup failures. Genuine private Chrome registration, explicit enrollment, one
+empty owned workspace and ordinary fresh SSO precede the single connector action.
+Plaid Sandbox First Platypus Bank with its public test login completes all14
+accounts and the genuine callback. Backend origin/inventory verification and the
+normal **Set up verified accounts** action create14 canonical account metadata
+records. This proves connection/discovery, not transaction import.
+
+The fixed600-second import descriptor is prepared once. The web gateway serves
+the fixture-only helper path as Next404 because this private prefix has no web
+proxy. The operator temporarily switches only the owned Windows loopback tunnel
+to the existing isolated Caddy API listener8081, retaining localhost13000 browser
+origin, genuine cookies, current selected tenant and all authorization checks.
+The authenticated helper GET then returns sanitized500. No initial/replay import
+action runs; transaction/balance import and idempotent second read are unverified.
+No descriptor, session or connector lifetime is extended. The new regression
+exercises actual cookie-only HTML/JS navigation against PostgreSQL rather than
+mocking page_guard; its native execution is still pending at this checkpoint.
+
+Cleanup first preserves pending after its one delete attempt. A read-only exact
+owned Profile GET returns404 with Sandbox environment verification; subsequent
+cleanup returns clean/exit0 without repeating DELETE. This actually exercises the
+repaired stopped-API retry path. The exact private run directory and owned
+containers are absent, the owned tunnel/private Chrome window are closed, and
+all six shared review services remain healthy. No vendor mutation response is
+inferred from absence. Direct Plaid/load remain deferred; no portal deployment.
+
+The new cookie-only helper regression is subsequently executed at
+f6100878c61a6900bfc6faeb0792164c3fdbab3a: actual isolated origin profile106passes,
+zero skips,115.11s; carrier exit0/168.01s. It includes real unauthenticated and
+foreign-actor HTML/JS denials and successful genuine-owner navigation with no
+provider calls. This does not reproduce or explain the managed500. The separate
+fixture-only exact-prefix gateway overlay fixes the confirmed Next404 routing
+gap;79 local parent/carrier/startup tests pass (3 existing Windows POSIX skips,
+13subtests), with independent bounded source review and no product gateway,
+port, network, resource, SQL or authorization change.
+
+The helper now retains only a private fixed failure category, a closed SQLSTATE
+allowlist (otherwise null) and up to4 integer source lines from this module.
+No exception text, model input, query/parameters, credential, financial value,
+identifier, URL or arbitrary class name is emitted. HTML/JS still fail500 on
+unexpected errors; actions/status still fail503 and expected HTTP/ImportUnavailable
+denials are unchanged. Diagnostics cannot enable acquisition or retry it. Root
+combined checks pass177cases/52subtests with3existing Windows POSIX skips;
+Ruff/format and repository syntax/hygiene pass (1367text files). Actual managed
+failure classification and the new gateway overlay require the next owned run.
+
+### Reconciled missing initial lifecycle producer
+
+Source inspection confirms a concrete prerequisite gap independent of the
+remaining managed500 diagnosis: initial `SandboxConnector.complete` verifies real
+Connection status/at but stores only inventory/origin; account discovery creates
+no lifecycle observation. `lifecycle_require_acquisition` correctly denies a new
+Quiltt source without that observation. The previous integration setup manually
+called `lifecycle_observe('SYNCED',NULL)`, masking the absent producer. The repaired
+test instead exercises the existing authenticated Owner check endpoint before
+the helper/import, with only upstream HTTP mocked. No fabricated status, new
+grant/migration, acquisition-gate bypass or timeout increase is proposed.
+
+The compatible candidate extends that existing explicit check to an installed
+matching Quiltt Sandbox source. Server-only current Profile/Connection metadata
+is pinned to one Owner, tenant, consent, configuration, profile, binding and whole
+inventory; fresh pre-read/meter/pre-commit proof and lifecycle CAS persist only
+the real raw status and nullable provider timestamp. No browser session, bank
+refresh, financial import, source authorization, history or enrichment is created
+by checking connectivity. The UI exposes the existing button only with the
+matching installed capability. Six focused UI cases and lint/type checks pass.
+Two new exact SQL negative identities are mandatory in both focused and full
+evidence inventories (38 focused identities);38 validator/export cases with
+231subtests pass. Actual producer/RLS/consent-loss/cleanup evidence is pending.
+
+Independent source review finds that visible RLS row counts cannot prove complete
+Profile cardinality: revoking consent on a second workspace can hide its scope
+while leaving it globally bound. The candidate therefore adds additive0059
+`app.profile_single_source(context,workspace,binding)`. It invokes the existing
+current-Owner/consent/configuration resolver and, under its context lock, checks
+complete unfiltered single-scope/single-binding cardinality and exact source pins.
+It returns only a boolean, revokes PUBLIC execution and grants only scoped
+execution to the existing application role; no SELECT grant or RLS policy changes.
+The earlier no-migration candidate above is superseded by this concrete review
+repair, not relabelled as already proved. No stored financial data is rewritten.
+Although the old code does not call the new function, readiness requires an exact
+packaged schema head. An image-only rollback across0059 is therefore not proved
+compatible. Use a verified forward repair at the current head or consistent
+protected restore with its matching source; do not improvise a downgrade or
+weaken readiness checks.
+
+An actual workflow-based hidden-secondary-scope negative is added alongside the
+two metadata-read transition negatives;39 exact origin identities are mandatory.
+The unchanged financial DDL/ACL fingerprint oracles now recognize0059 as an
+additive unrelated head; their body/hash assertions are preserved. Actual clean,
+upgrade/restore, restricted-role execution and hosted connection/import evidence
+for this revised source remain pending.
+
+Frozen core ece6e912bd0d3587f90b426debf9735456a9f1bc and the dedicated orchestration
+unit follow-up pass root combined247 Python cases/283subtests, with3 existing
+Windows POSIX-only skips. The20 new status units plus12 existing lifecycle units
+exercise actual metering context, separate source transactions, exact remote
+identity/inventory/origin, unknown/null, pre-read and post-read authority loss,
+false CAS and pre-commit proof change. API schema export matches the unchanged
+generated client; six connection-panel tests, ESLint/type and Linux-targeted
+MyPy pass. Independent core review closes the concrete hidden-scope source
+finding, while retaining actual PostgreSQL as mandatory pending evidence.
+
+### Actual producer, migration and restore verification at39f1a3f
+
+At39f1a3f269c8831de39e2a082a14d26619f6decd, actual command
+`.venv/bin/python scripts/verify-backend.py --isolated-only --quiltt-origin-checks --evidence-dir /srv/fincopilot/deployment-records/p225-status-39f1a3f-r1-origin`
+returns0:109passed/zero skips in121.56s (whole stage396.44s). The strict
+sanitized inventory contains all39 mandatory origin identities. Actual restricted
+PostgreSQL exercises the genuine Owner status endpoint, metadata-read consent
+revocation/disconnect races, and the RLS-hidden second-scope negative. Serving
+the authenticated helper HTML/JavaScript and canonical import/replay use real
+database state; upstream HTTP responses in this profile remain controlled test
+responses, not hosted-provider proof.
+
+The same source command with `--migration-checks --evidence-dir
+/srv/fincopilot/deployment-records/p225-status-39f1a3f-r1-migrations` returns0
+(284.05s whole stage). Clean creation, demo recovery and privacy restore each
+pass their actual case. Protected nonempty0006 dump/restore then0059
+upgrade/idempotent replay preserves stable IDs, source facts, history, nullable
+values, exact currency totals and RLS/ACL. Membership/management/presentation
+and privacy restore checks pass. Stopped-database readiness503/liveness200 and
+owned resource cleanup pass. Protected status receipt
+`p225-status-39f1a3f-r1.status.json` records both stage exits0/complete true.
+
+Laterd762cf77aaac1f2b2841bb766acb0372153b9264 changes only P2-42 browser test
+helpers/tests and these execution reports relative to39f1a3f. The actual database
+evidence remains pinned to39f1a3f; it is not renamed as an exact later-source run.
+
+### Owned hosted run12 atd762cf7: gateway verified, bank flow expired, clean
+
+The first startup refuses insufficient free disk before creating synthetic.env,
+containers or an upstream Profile (1895MiB, unchanged2GiB floor). Read-only
+inventory confirms the same prepared intake and no resources. Under the existing
+verification and review-operation locks, two exact unused/unshared/immutable
+leaf build-cache records are removed; a mutable candidate is preserved. A prior
+targeted parent-cache attempt removes nothing and is not counted. Free disk is
+2264MiB afterwards; image/container/volume inventories remain identical at the
+asserted checkpoints. No image, volume, data, backup, runtime or threshold is
+changed. Only that same source-pinned prepared intake is retried, with no extra
+nonce, Profile or credential intake. Private cache receipts preserve details.
+
+Sequential startup passes. Real loopback web/login return200 and the fixture
+helper returns401 before authentication, confirming the exact-prefix gateway
+repair rather than the previous Next404. Genuine captured synthetic signup,
+ordinary SSO, explicit tenant admission and one empty Personal workspace pass.
+No demo is activated. The explicitly authorized Plaid-through-Quiltt flow loads
+with the reviewed SDK integrity pair and reaches the real Plaid Sandbox bank
+selection. While searching First Platypus Bank, the unchanged300-second session
+expires and the application returns its login page. There is no verified bank
+callback/account discovery, import descriptor, import action or replay in run12.
+The attempt/session is not renewed or extended. This is failed hosted evidence,
+not a successful provider test or a diagnosed import failure.
+
+Owned cleanup retains pending after one DELETE attempt. A separate exact-Profile
+GET verifies Sandbox and404. Subsequent cleanup returns clean/exit0 without
+repeating DELETE; the mutation's original HTTP outcome is not inferred. The
+exact run directory and owned containers are absent, only the owned incognito
+window/tunnel are closed, and all six permanent review services remain healthy.
+Source status/migration tests above pass independently; a fresh bounded hosted
+flow still must complete bank selection, real status observation, nonempty
+canonical import and unchanged second read before P2-25 closure. Direct Plaid,
+load tests, feature-to-main merge and permanent deployment remain outside this
+checkpoint.
+
+### Hosted run 13 — partial managed import
+
+On the isolated VM at d762cf77aaac1f2b2841bb766acb0372153b9264, the owned
+`scripts/verify-tenant-identity.py --quiltt-hosted-run-dir <owned-run>` carrier
+completed genuine registration, explicit enrollment, one empty Personal workspace
+and normal fresh login. The same Plaid Sandbox attempt through Quiltt first
+returned unconfirmed. Status then allowed verification of the same attempt.
+The backend verified 14 account identities and the Owner configured them.
+Check provider status changed unknown to active with acquisition enabled.
+The normal fixture web gateway then served the authenticated import UI.
+This did not reproduce run 11's 500 or establish its historical cause.
+
+The single prepare_import and browser initial action returned scheduled with
+14 balance observations. execute_import returned operation_unconfirmed.
+Browser status and a read-only, synthetic-instance-guarded sync_work query
+confirmed 11 pages, 275 accepted, 275 created, 275 canonical records, zero
+issues, active and unleased, one temporary failure and incomplete coverage.
+The precise upstream, transport or database cause remains unknown. No second
+acquisition, full history, unchanged replay or broker delivery is claimed.
+Cleanup initially remained pending. An independent Sandbox check saw HTTP 410
+after the one deletion attempt. The normal reconciliation subsequently
+returned clean (carrier exit 0), which requires observed absence for a known
+Profile. Exact directory and container absence, closure of the owned browser
+and tunnel, and six healthy shared services were verified.
+
+At cc4f4d1, the isolated helper now requires the balance commit to succeed
+before a completed worker run can establish the baseline or certify replay.
+Two regressions reproduced the false positives before repair. With API and
+domain sources on PYTHONPATH, `python -X utf8 -m pytest tests/repository/test_quiltt_hosted_import.py -q --tb=short`
+passed 64 cases. This change postdates the hosted run. No product schema,
+provider permissions, permanent deployment or direct Plaid change follows.
+
+The subsequent fixture-only change permits one delayed retry of an explicit
+SyncTemporaryFailure within the same delivery, rechecking the immutable
+descriptor and expiry before each claim. Failed calls count toward the same
+20 acquisition attempts and 120 seconds. Unknown errors and the separate
+duplicate-idle check are never retried. Five of nine added cases reproduced
+failures before repair. The same pytest command now passes 73 tests, with
+Ruff check and format passing. A fresh hosted run is required to verify
+completion and a duplicate-free second read. P2-25 remains in progress.
+
+## Hosted runs 14 and 15 and replay criteria
+
+Both used 3f29de5 on the isolated synthetic VM with
+`scripts/verify-tenant-identity.py --quiltt-hosted-run-dir <owned-directory>`.
+Run 14 stopped before connection because the API account could not read the
+tracked helper checked out with mode 0600. Its resources were removed. After
+correcting only that public source file, run 15 reached login, no automatic
+membership, explicit enrollment, Owner workspace without demo, fresh login
+and the First Platypus Bank form via Quiltt. Browser control failed during
+form submission and took 299 seconds to reconnect. The attempt window
+elapsed. No callback, account selection, import or repeat is certified.
+Cleanup went pending, exact Sandbox GET returned 404 for the known Profile,
+then reconciliation finished clean with exit 0. The private run directory,
+containers, incognito window and loopback tunnel were removed. All six
+review services were healthy. No unknown mutation was repeated.
+
+At 8cc890e the isolated receipt now requires two committed balance reads,
+two clean exhausted positive reads with equal accepted counts, stable
+first-pass counters, unchanged canonical fingerprint and zero new records
+on replay. Eight of ten new regressions failed before repair and all 83
+import cases passed after repair. A follow-up adds a read-mode preflight
+before mounting the helper. See the continuation report for combined checks.
+The existing 20 attempts at 25 rows each give an upper bound of 500 rows,
+or 475 with one temporary failure. The total source size is unknown.
+P2-25 remains in progress. The mediated path cannot certify direct Plaid.
+
+## 2026-12-15 · mediated verification deferred
+
+[Review publication](../../review-environment/P2-25_P2-42_PROGRESS_D1E522D.md)
+does not certify the provider. The maintainer deferred manual confirmation
+of the test institution. No additional connection was started for this check.
+R13 remains partial (14 balances and 275 transactions), and R15 did not
+complete the bank form. Prior cleanup stands. Resume with an owned synthetic
+connection, prove exhaustion on both reads, unchanged replay and cleanup.
+Direct Plaid remains deferred. Status remains in_progress.
+Cleanup here covers the mediated runs alone. The earlier direct Item
+removal is still unconfirmed and new direct Items remain on hold.
+
+## 2026-12-15 · managed Plaid through Quiltt verified for one synthetic journey
+
+Branch codex/p2-25-plaid-integration from 7fb196b, p225-plaid worktree.
+The maintainer resumed the manual hosted step, then explicitly retained the
+direct-route deferral. Status **in_progress** for full P2-25. This replaces
+the earlier manual hold for this managed scenario alone.
+
+R16 at 7fb196b reached the owned browser with zero profile intents. The
+CDN body no longer matched either reviewed digest. The only change in
+64,270 bytes was the embedded revision. [SDK audit](../../../providers/QUILTT_CONNECTOR_SDK_AUDIT.md)
+records the exact check and rollback. cc96d89 rotates the two-entry
+integrity list, with unchanged CSP and no bypass. Chrome surface check
+passed. No schema, environment, provider permission or portal change.
+
+[R17 reduced evidence](P2-25_MEDIATED_R17_EVIDENCE.json) at cc96d89.
+Both isolated Linux runs used
+`.venv/bin/python scripts/verify-tenant-identity.py --quiltt-hosted-run-dir <owned-directory>`
+with a private command pipe, and both exited 0 after cleanup.
+
+- Genuine synthetic registration, explicit enrollment, one Personal Owner
+  workspace without demo and fresh login. The maintainer completed hosted
+  test phone verification and reported Student Account. Do not attribute
+  this to First Platypus Bank or infer a specific institution.
+- The first return did not confirm success. Status and verification of the
+  same attempt enabled account setup. Reload connections and Check provider
+  status enabled acquisition. Guarded isolated SQL confirmed one binding
+  with Plaid origin, two account references and balances for both.
+- First read scheduled two balance observations. Two pages yielded 33
+  accepted, 33 new and zero issues. The first replay click produced no
+  confirmed response. A guarded read showed only one completed run. The
+  application required sign-in. After normal SSO, organization/workspace
+  selection and a second status check the sole run was still complete.
+  The maintainer clicked replay once. Exactly one pending run was observed.
+- Second read exhausted two pages with 33 accepted, **zero new**, zero issues.
+  The fixture verified two successful balance reads, stable first-pass
+  counters and unchanged canonical fingerprint. SQL confirmed two completed
+  runs and 33 transactions. Both duplicate deliveries were idle. Execution
+  used the restricted database worker entry point. No broker delivery,
+  complete historical time range or full product import UX is implied.
+- R17 cleanup initially pending. The exact known Sandbox profile returned
+  410 after one delete attempt. Normal reconciliation then confirmed absence
+  and exited clean without another DELETE. Temporary Chrome, ports, owned
+  containers and directory were gone. Six review services remained healthy.
+
+Windows checks exited 0. In apps/web, `vitest run tests/quiltt-sdk.test.ts tests/quiltt-panel.test.tsx`
+passed 23 tests. At repository root with project Python and API/domain
+source paths, `python -X utf8 -m pytest -q --tb=short tests/repository/test_quiltt_hosted_import.py tests/repository/test_quiltt_hosted_import_carrier.py`
+passed 106 tests. The managed scenario supports PLD-02 acquisition and
+replay. R13 remains partial for the larger inventory. The private test
+page is not a general customer import flow.
+
+The full provider checklist failed six of fifteen checks (003, 009, 010,
+011, 012, 015). See [workflow state](../../../../PLAID_PLAN.md).
+Retain direct Item reconciliation, credential replacement, same-key
+evidence, other persona, recovery UX and remaining delivery/lifecycle
+checks. Do not create new direct Items while the old one is unresolved.
+No phase acceptance, public deployment or load testing.

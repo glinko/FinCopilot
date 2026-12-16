@@ -122,6 +122,84 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
+class HttpxResponse:
+    """One bounded metadata read, retaining urllib's context-manager interface."""
+
+    def __init__(self, client, manager, response):
+        self.status = response.status_code
+        self.headers = response.headers
+        self._client = client
+        self._manager = manager
+        self._response = response
+        self._closed = False
+        self._read = False
+
+    def read(self, amount):
+        require(type(amount) is int and 0 <= amount <= LIMIT + 1 and not self._read)
+        self._read = True
+        raw = bytearray()
+        if amount:
+            for chunk in self._response.iter_bytes(chunk_size=LIMIT + 1):
+                raw.extend(chunk[: amount - len(raw)])
+                if len(raw) >= amount:
+                    break
+        return bytes(raw)
+
+    def close(self):
+        if not self._closed:
+            self._closed = True
+            try:
+                self._manager.__exit__(None, None, None)
+            finally:
+                self._client.close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_error):
+        self.close()
+
+
+class HttpxOpener:
+    """Lazy pinned-runtime transport; no redirect, proxy, retry or TLS bypass."""
+
+    def open(self, request, *, timeout):
+        # Private custody/intake imports remain standard-library-only. The
+        # already-pinned operator runtime supplies httpx2 only when networking.
+        import httpx2
+
+        require(timeout == 12)
+        url = request.full_url
+        method = request.get_method()
+        require(
+            (url == "https://auth.quiltt.io/v1/introspect/api_key" and method == "POST")
+            or (
+                method in {"GET", "DELETE"}
+                and re.fullmatch(
+                    r"https://api\.quiltt\.io/v1/profiles/[0-9a-f]{8}-[0-9a-f]{4}-"
+                    r"[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",
+                    url,
+                )
+            )
+        )
+        client = httpx2.Client(timeout=12, trust_env=False, follow_redirects=False, verify=True)
+        try:
+            manager = client.stream(
+                method, url, headers=dict(request.header_items()), content=request.data
+            )
+            response = manager.__enter__()
+        except Exception:
+            client.close()
+            raise FixtureFailure("Hosted cleanup unavailable") from None
+        result = HttpxResponse(client, manager, response)
+        if not 200 <= response.status_code < 300:
+            result.close()  # Error/redirect bodies are never iterated or materialized.
+            raise urllib.error.HTTPError(
+                url, response.status_code, "Hosted cleanup unavailable", response.headers, None
+            )
+        return result
+
+
 class ProfileCleanupPort:
     """One fixed-host metadata GET/DELETE attempt; no proxy, redirect or retry."""
 
@@ -134,9 +212,7 @@ class ProfileCleanupPort:
         )
         self._key = api_key
         self._environment_id = environment_id
-        self._opener = opener or urllib.request.build_opener(
-            urllib.request.ProxyHandler({}), NoRedirect()
-        )
+        self._opener = opener if opener is not None else HttpxOpener()
 
     def __repr__(self):
         return "ProfileCleanupPort(sandbox, private)"

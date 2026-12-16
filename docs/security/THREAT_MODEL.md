@@ -434,3 +434,94 @@ Readiness records explicitly preserve L0/L1 versus future external L2/release L3
 P2-39 addresses wrong-run/actor/tenant/recipient/purpose/browser/generation lookup, leaked/guessed capability, ambiguous SMTP alias, idempotency conflict, delayed revoke race, resend budget reset, oversize/idle memory retention, delivery failure fallback and real/mock configuration mixing. Private internal network/no public listener, random separated credentials, immutable aliases, bounded parser/store and component-owned expiry compose the controls. Genuine issuer token semantics remain separately observed; hiding a capture is not token revocation.
 
 Implementation preparation and current evidence: [capture contract](../architecture/IDENTITY_DELIVERY_CAPTURE.md) and [P2-39 report](../implementation/phase-02/reports/P2-39_REPORT.md). Actual protocol launch requires the scoped resource decision; code or L0 checks alone are not L1/provider/release proof.
+# Published entry and customer admission candidate (2026-12-14)
+
+P2-40/41 adds an anonymous allowlisted brand projection and protected publication/
+customer-admission writers. Unsafe assets, arbitrary issuer/return URL, stale
+publication/lifecycle, confused tenant, contact-based identity merging, invitation
+prefetch/replay, approval escalation, partial provisioning and unknown delivery
+are explicit negative cases. Candidate defenses retain immutable owned assets,
+exact server-resolved one-use encrypted intent, current locks/CAS/generation/CSRF,
+fresh signed contact, fixed customer role and deferred atomic-completion guards.
+Private invitation outbox/key/capture boundaries are described in the
+[runbook](../operations/CUSTOMER_ENROLLMENT_RUNBOOK.md). Unit evidence and prepared
+native scenarios do not establish actual complete L1 enforcement; reports retain
+outstanding SQL/browser/restore checks. Existing financial/source consent and RLS
+remain governing. P2-42's all-old-session credential/contact revocation gap is
+explicit; it is not fixed by action-status hints, optional logout UI or a brand
+publication. No production sender, retention SLA or release is activated.
+
+
+
+## ADR-031 owned revocation experiment
+
+Threats include password/contact mutation leaving signed bearer or other-browser
+SSO authority valid, callback loss, conditional logout, stale pending logins,
+positive introspection caching, malformed authority replies and restore/cache
+revival. The isolated option-A candidate combines exact-user issuer-side removal
+with uncached signature-bound introspection and precommit browser revalidation.
+Missing/inactive claims deny, outages fail unavailable, and transport is fixed,
+verified-TLS, no-proxy/no-redirect with a2second total/16384byte bound. Source
+inspection and proxy Java contracts do not establish atomic native cache/race
+behavior: ADR-031 CR-01–12 remain the explicit evidence requirements. The
+permanent portal and external delivery are outside this candidate activation.
+
+The isolated previous-address notice must not turn untrusted event details
+into an arbitrary mail relay or disclose a replacement contact. Only the
+owned realm and private capture endpoint are allowed. A committed change
+is rechecked in a fresh transaction against the verified subject. The
+message is fixed and contains no action link. The harness consumes exactly
+one bound notice, checks its sender, recipient and content privately and
+returns only a receipt. Missing evidence fails the check. Delivery failure
+does not reinstate revoked authority.
+
+An old refresh may race a password change after session enumeration.
+The ADR-031 isolated probe checks the newly issued bearer as well as the
+original bearer after the new password works. Issuer-side overlap and
+post-change refusal are separate required observations. The timing hook
+never changes who is authorized. Only disposable test processes enable it.
+
+### P2-42 isolated verification update
+
+[Native evidence](../implementation/phase-02/reports/P2-42_REPORT.md)
+now covers rollback and concurrent contact reads, old-session denial,
+a persisted dormant session, issuer outage and recovery. The test-only
+subject selector grants no client offline authority. The private probe
+process is scoped to the contact stage to avoid overlapping enrollment
+memory. On failed sibling startup, cleanup still requires project and
+exact inbox ownership. The shared portal has no approval for these hooks.
+
+### P2-43 synthetic phone verifier
+
+The dedicated issuer accepts two fixed fixture destinations. A recycled
+number cannot replace an existing password or independent recovery key.
+No email alias or membership is inferred. Login requires password and
+a fresh bound code. Contact replacement also requires a previously enrolled
+recovery key, reset requires that key and a fresh code. Both rotate the key
+and revoke sessions. The old destination receives a private notice.
+[ADR-032](../decisions/ADR-032-sandbox-phone-verification.md) defines the
+budgets. One JVM owns the rolling counters and committed selector map.
+Never restart this as a persistent or clustered service. On loss of state
+dispose of the full run and all identities. No active sessions, real SMS,
+access to financial data or administrator grants may be migrated from it.
+The internal capture process exposes no host port. Retrieval uses a separate
+control secret and an owner-only socket. On incomplete cleanup stop the
+probe and reconcile only resources matching its nonce and image.
+
+### P2-44 disposable broker
+
+Matching email, missing email and local identity are independent. Unlinked
+upstream subjects reach an explicit confirmation form. They cannot create
+a local account, receive a tenant, or obtain a financial permission. A fresh
+upstream proof and the target local account password authorize association.
+Removing a method also requires fresh local password verification and a
+working independent password. An upstream-only actor cannot use that route.
+Five failed proofs in fifteen minutes exhaust the shared disposable budget.
+
+The issuer binds each form to the realm, client, authentication root, tab,
+operation group and verified subject. Consumption is atomic. A single JVM
+serializes association changes through transaction completion and invalidates
+earlier forms. Failure rolls back the change. No reserved state survives a
+run. This mechanism is unsuitable for multiple issuer replicas. Future hosted
+configurations must verify concurrency, recovery, retention and logout again.
+See [ADR-033](../decisions/ADR-033-isolated-broker-linking.md).

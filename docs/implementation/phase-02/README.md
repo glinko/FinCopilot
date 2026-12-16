@@ -1,28 +1,43 @@
 # Phase 02 — Core Dashboard and Financial Analytics
 
-Local source/evidence checkpoint — 2026-12-16:32completed/17pending/3in_progress
-on `eb45d5bceae508a729f99aef715db2341ce1b325`, checkpointP2-44. New P2-42/43/44
-closures belong to the isolated synthetic implementation; P2-25/45/47 are still
-in_progress. This main manifest does not contain that implementation. The
-[candidate/publication blocker](../review-environment/reports/ROADMAP_AUDIT_2026-12-16.md)
-records local model validation and unavailable live management access. No new
-publication, source closure, denominator or phase approval is performed here.
+[P2-44](reports/P2-44_REPORT.md) is maintainer-accepted on the isolated broker.
+[Google, Apple and Facebook integration preparation](SOCIAL_INTEGRATION_PREPARATION.md) covers P2-45–47. [Google](reports/P2-45_REPORT.md) and [Facebook](reports/P2-47_REPORT.md) are in progress. [Apple adapter review](../../architecture/APPLE_ADAPTER_COMPATIBILITY.md) recommends keeping Apple disabled.
+P2-43 is maintainer-accepted under the approved [phone verifier and recovery contract](../../decisions/ADR-032-sandbox-phone-verification.md).
+[Verification](reports/P2-43_REPORT.md) covers signup, challenge limits, key rotation, contact replacement and session revocation on the isolated issuer.
+The maintainer accepted **P2-42** on the isolated synthetic issuer. [Recovery, revocation and expiry evidence](reports/P2-42_REPORT.md)
+covers aa52421 and df5837d. Phase 2 has 32 completed, 17 pending and three in
+progress out of 52 listed steps. P2-25 retains deferred direct Plaid work.
+Load testing remains deferred. No phase acceptance or portal deployment.
 
-Last verified published working-branch checkpoint — 2026-12-15: actual healthy runtime
+Prior verified step P2-41: **completed, implementer_verified**, approved
+internal L0/L1 customer enrollment/agreement scope. Current v2 SQL/API, actual
+Refuse/Accept/withdrawal UI,46entry cases, all12native admission fields and
+protected0058 dump/restore/revocation replay pass at the recorded `f6be3e3` /
+`70d2988` sources; current P2-41 runtime equivalence was checked. See the
+[required12-ID evidence and closure map](reports/P2-41_REPORT.md). Phase2 now has
+29completed/21pending/2in_progress of52 listed; P2-25 actual banking and P2-42
+full recovery remain in progress. CI67 retains its original security/aggregate
+failure; the classified historical invented-JWT finding subsequently passes the
+exact-fingerprint history recheck, not a fresh image audit. Mandatory percentage,
+load deferral, independent phase acceptance and deployment gates are unchanged.
+
+The older implementation checkpoints below retain their historical source scope.
+
+The [December 16 audit](../review-environment/reports/ROADMAP_AUDIT_2026-12-16.md) preceded the [verified review deployment](../review-environment/reports/ROADMAP_PUBLICATION_EB45D5B.md) of `eb45d5bc`. Access was restored and the published checkpoint reached P2-44.
+
+Historical published working-branch checkpoint — 2026-12-15: actual healthy runtime
 `review-p225-progress-d1e522d`, source `d1e522dc3110efcb4ecf69f88bdae3f70d8c195c`,
 recorded schema `p225_0059`, Phase2/P2-41 at29of52 listed closures.
 See [publication evidence](../review-environment/P2-25_P2-42_PROGRESS_D1E522D.md)
 and the [read-only audit](../review-environment/reports/ROADMAP_AUDIT_2026-12-15.md).
-This main pack's manifest still describes its older6fe9385 integration. P2-40/
-P2-41 completion belongs to the published branch, not missing code in main.
-P2-25/P2-42 remain in_progress. No task/phase acceptance or denominator changes here.
 
 Historical published review — 2026-12-14: `review-p225-progress-6fe9385`, source
 `6fe93859637fe62d3754878f75714205868a6651`, schema `p225_0055`; see the
 [actual receipt](../review-environment/P2-25_PROGRESS_PUBLICATION.md).
-The current main integration includes accepted P2-39 and default-off P2-25 progress,
-not P2-25 acceptance or successful hosted provider integration.27closed/23pending/
-2in_progress of52 remain; percentage/phase acceptance and load remain separate.
+The published main checkpoint includes accepted P2-39 and default-off P2-25 progress,
+not P2-25 acceptance or successful hosted provider integration. Percentage/phase
+acceptance and load remain separate.
+Its listed27closed/23pending/2in_progress counts describe that published source.
 Historical checkpoints below retain their original source/results and publication
 state. Native release validation is mixed-source; CI/image-audit follow-ups stay open.
 

@@ -605,6 +605,10 @@ async def test_matching_index_private_guard_and_owned_ddl_roundtrip_preserve_exi
         "p238_0053",  # Management-only functions preserve the owned analytics DDL.
         "p225_0054",  # Origin wrappers own none of these analytics/transfer bodies.
         "p225_0055",  # Only the private demo reset leaf changes.
+        "p240_0056",  # Additive public-brand DDL owns no matching function or ACL.
+        "p241_0057",  # Additive enrollment DDL owns no matching function or ACL.
+        "p241_0058",  # Private enrollment restore hook preserves financial bodies/ACLs.
+        "p225_0059",  # Owner status cardinality helper preserves financial bodies/ACLs.
     }, "Review owned rollback scope at a later schema head"
     peer = await account(ledger, "matching-ddl-peer")
     debit = await write(ledger, "matching-ddl-debit", -1200)
@@ -797,6 +801,10 @@ async def test_matching_index_private_guard_and_owned_ddl_roundtrip_preserve_exi
                     "p238_0053",
                     "p225_0054",
                     "p225_0055",
+                    "p240_0056",
+                    "p241_0057",
+                    "p241_0058",  # Private enrollment restore hook preserves financial bodies/ACLs.
+                    "p225_0059",  # Owner status cardinality helper preserves financial bodies/ACLs.
                 }:
                     db.execute(text(current_collectors.RESTORE_TRANSFER_SQL))
                     db.execute(text(current_collectors.RESTORE_ACL_SQL))

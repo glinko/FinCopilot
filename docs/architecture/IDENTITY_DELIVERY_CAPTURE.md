@@ -120,3 +120,19 @@ runtime stays unchanged. The maintainer subsequently accepted narrow ADR-029
 and P2-39 on 2026-12-12; the documented L1 email-contact exception preserves
 other actions/methods and financial authority. Independent phase acceptance,
 external delivery and deployment remain separate.
+
+### P2-42 owned lifecycle restart
+
+Only the disposable full email lifecycle carrier can exercise issuer
+outage. The private supervisor retains the last two bearer controls in
+memory after inbox cleanup. It rejects expired controls and clears both
+on failure, completion or controller shutdown. The parent verifies the
+exact container, project, nonce, realm and internal network before stop
+and recovery. Browser inputs cannot name a service or request a restart.
+No external mail is sent. See the [source-bound results](../implementation/phase-02/reports/P2-42_REPORT.md).
+
+The owned login hook can seed one dormant session via the issuer's
+session provider for the selected synthetic subject only. It attaches
+no client and issues no token. The subject selector is removed before
+confirmation and during fallback restoration. The normal BFF continues
+to reject offline grants. These test hooks must stay off shared realms.

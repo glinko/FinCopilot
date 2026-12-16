@@ -1,8 +1,13 @@
 # P2-42 — Email registration, verification and recovery with captured delivery
 
-Status: proposed Phase02 step; execution pending. Date: 2026-12-08.
-Source of status: [manifest](implementation.yaml); no completion is claimed.
+Status: **completed, maintainer_accepted** for isolated synthetic email L0/L1.
+Original specification date: 2026-12-08.
+Current status and source-bound outcomes are recorded in the [manifest](implementation.yaml)
+and [execution report](reports/P2-42_REPORT.md).
 Authority: [ADR-026](../../decisions/ADR-026-phase-02-registration-and-tenant-management.md).
+The maintainer approved [ADR-031 option A](../../decisions/ADR-031-sandbox-credential-revocation.md)
+only for the owned isolated synthetic stand. The report records the separate native
+reset, contact, rollback, concurrency and restart observations.
 
 ## Objective and functional requirements
 
@@ -52,8 +57,11 @@ responses, queued work and caches after revocation. Real RLS/constraints and
 concurrency tests cannot be replaced by mocks. Unknown/unavailable is never zero
 or a fabricated successful action. Test only synthetic records and owned resources.
 
-No runtime/shared issuer change, resource/SMTP/DNS exposure, paid service,
-actual external send or real-customer data is authorized by this planning scope.
+Current execution reuses only the separately approved isolated synthetic stand.
+ADR-031 option A permits its bounded version-pinned issuer extension and uncached
+online authorization checks there; it authorizes no permanent installation,
+shared/review issuer adoption or production policy. No public resource/SMTP/DNS
+exposure, paid service, actual external send or real-customer data is authorized.
 Preserve ADR-025 global preference, capture-only delivery and manual operations
 enrollment; later actual delivery/provider/release claims need L2/L3 evidence.
 
@@ -80,8 +88,9 @@ not silently passed, waived or counted as delivered by a fixture.
 ## Deliverables and handoff
 
 Source-bound contracts/code/tests and required generated API/client/runbooks,
-scope/upgrade/recovery/privacy evidence, actual results and `reports/P2-42_REPORT.md`
-when execution begins. No execution report exists yet. A pure UI fake cannot
+scope/upgrade/recovery/privacy evidence and actual outcomes are tracked in
+[reports/P2-42_REPORT.md](reports/P2-42_REPORT.md). Its partial milestones and
+failed native attempts do not close the full recovery/revocation task. A pure UI fake cannot
 close a required real internal integration; missing capability stays blocked.
 
 Review_required: false. Normal implementer-verified step closure follows the
@@ -99,7 +108,10 @@ Own captured email signup/verification/recovery/contact-change and applicable US
 
 Record applicable `STORY-xx-ACn` IDs and actual source-bound evidence in the task report. This planning amendment does not mark a test passed, change task status/dependencies, reopen closed tasks or change P2-11/P2-14.
 
-## P2-39 fixture handoff — 2026-12-12
+## Historical P2-39 fixture handoff — 2026-12-12
+
+The following preserves the earlier fixture observation. Current P2-42 execution
+and remaining proof gaps are tracked separately in the report above.
 
 Owned R6 at `0b51b1320f0ee4a5e1235af8b18687a5165c86e0` observes one username and
 email field, no password/confirmation fields in the configured genuine registration

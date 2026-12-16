@@ -64,6 +64,10 @@ def guard(db, ledger):
         "p238_0053",  # Management-only functions preserve the owned analytics DDL.
         "p225_0054",  # Origin wrappers own none of these analytics/transfer bodies.
         "p225_0055",  # Only the private demo reset leaf changes.
+        "p240_0056",  # Additive public-brand DDL owns no financial function or ACL.
+        "p241_0057",  # Additive enrollment DDL owns no financial function or ACL.
+        "p241_0058",  # Private enrollment restore hook preserves financial bodies/ACLs.
+        "p225_0059",  # Owner status cardinality helper preserves financial bodies/ACLs.
     }
 
 

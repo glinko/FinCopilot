@@ -1,6 +1,7 @@
 """Real PostgreSQL P0-10 activation/reset isolation; no shared database targets."""
 
 import asyncio
+import json
 import re
 import time
 from dataclasses import dataclass, field
@@ -20,7 +21,11 @@ from fincopilot_api.synthetic.generator import generate
 from fincopilot_api.synthetic.service import DemoReceipt, activate, reset
 from fincopilot_api.tenancy import TenantAccessDenied
 from fincopilot_api.workspace_authorization import resolve_scope
-from fincopilot_financial_domain.errors import FinancialAccessDenied, FinancialConflict
+from fincopilot_financial_domain.errors import (
+    FinancialAccessDenied,
+    FinancialConflict,
+    FinancialValidation,
+)
 from fincopilot_financial_domain.models import Allocation
 from fincopilot_financial_domain.money import Money
 from sqlalchemy import text
@@ -43,10 +48,19 @@ class Activations:
 
     async def create(self, actor, value, factory=None):
         factory = factory or self.factory
-        async with tenant_transaction(factory, actor) as context:
-            receipt = await activate(
-                context, value, load_settings().instance_id, "phase0-synthetic-v1"
-            )
+        try:
+            async with tenant_transaction(factory, actor) as context:
+                receipt = await activate(
+                    context, value, load_settings().instance_id, "phase0-synthetic-v1"
+                )
+        except (DBAPIError, FinancialAccessDenied, FinancialConflict, FinancialValidation) as error:
+            try:
+                error.add_note(
+                    "Synthetic activation failed: " + json.dumps(closed_activation_failure(error))
+                )
+            except Exception:
+                pass  # Diagnostics must never replace the actual activation failure.
+            raise
         self.pending[(factory.kw["info"]["tenant_id"], actor.id, receipt.dataset_id)] = (
             factory,
             actor,
@@ -89,6 +103,48 @@ async def counts(factory, actor):
                 "allocation_sets",
             )
         }
+
+
+def closed_activation_failure(error):
+    """Walk suppressed DB errors without reflecting SQL, values or messages."""
+    allowed = {
+        "app.demo_begin",
+        "app.demo_complete",
+        "app.demo_register",
+        "app.finance_connection",
+        "app.finance_account",
+        "app.finance_import",
+        "app.finance_balance",
+        "app.finance_finalize",
+        "app.finance_lock_transaction",
+        "app.privacy_grant",
+        "app.privacy_require_consent",
+        "app.provider_source_origin",
+    }
+    diagnostics = []
+    seen = set()
+    while error is not None and id(error) not in seen and len(seen) < 16:
+        seen.add(id(error))
+        original = getattr(error, "orig", None)
+        state = getattr(original, "sqlstate", None)
+        if isinstance(state, str) and re.fullmatch(r"[A-Z0-9]{5}", state):
+            context = getattr(getattr(original, "diag", None), "context", None)
+            functions = (
+                [
+                    name
+                    for name in re.findall(
+                        r"^PL/pgSQL function ((?:app\.|worker\.)?[a-z_][a-z_0-9]{0,62})\(",
+                        context[:16384],
+                        re.MULTILINE,
+                    )
+                    if name in allowed
+                ][:8]
+                if isinstance(context, str)
+                else []
+            )
+            diagnostics.append({"sqlstate": state, "functions": functions})
+        error = error.__cause__ or error.__context__
+    return diagnostics
 
 
 def safe_sql_failure(stage, error):

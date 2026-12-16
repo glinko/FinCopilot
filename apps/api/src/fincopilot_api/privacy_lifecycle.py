@@ -337,6 +337,10 @@ def replay_authority(engine: Engine, control: PrivacyControl) -> int:
             # Administrative capabilities are not restored as current authority.
             # Explicit protected manual re-enrollment is required after recovery.
             database.execute(text("SELECT app.platform_management_restore_quarantine()"))
+            # Pending admission is equally unable to prove current authority
+            # after restoring its own revoked-state rows. Keep completed local
+            # receipts, but require fresh invitations/approval after recovery.
+            database.execute(text("SELECT app.customer_enrollment_restore_quarantine()"))
             for entry in rows:
                 if entry.seq <= current.seq:
                     continue

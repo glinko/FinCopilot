@@ -473,7 +473,7 @@ tasks:
   report: reports/P2-39_REPORT.md
 - id: P2-40
   name: Published tenant brand entry and bound authentication context
-  status: pending
+  status: completed
   criticality: high
   review_required: false
   dependencies:
@@ -484,7 +484,7 @@ tasks:
   report: reports/P2-40_REPORT.md
 - id: P2-41
   name: Verified customer enrollment, approval and first-run onboarding
-  status: in_progress
+  status: completed
   criticality: critical
   review_required: false
   dependencies:
@@ -496,7 +496,7 @@ tasks:
   report: reports/P2-41_REPORT.md
 - id: P2-42
   name: Email registration, verification and recovery with captured delivery
-  status: pending
+  status: completed
   criticality: high
   review_required: false
   dependencies:
@@ -507,7 +507,7 @@ tasks:
   report: reports/P2-42_REPORT.md
 - id: P2-43
   name: Phone registration, verification and recovery with captured delivery
-  status: pending
+  status: completed
   criticality: critical
   review_required: false
   dependencies:
@@ -518,7 +518,7 @@ tasks:
   report: reports/P2-43_REPORT.md
 - id: P2-44
   name: Social identity broker, linking and recovery contracts
-  status: pending
+  status: completed
   criticality: critical
   review_required: false
   dependencies:
@@ -529,7 +529,7 @@ tasks:
   report: reports/P2-44_REPORT.md
 - id: P2-45
   name: Google sign-in contract and isolated broker integration
-  status: pending
+  status: in_progress
   criticality: high
   review_required: false
   dependencies:
@@ -551,7 +551,7 @@ tasks:
   report: reports/P2-46_REPORT.md
 - id: P2-47
   name: Facebook sign-in contract and isolated broker integration
-  status: pending
+  status: in_progress
   criticality: high
   review_required: false
   dependencies:

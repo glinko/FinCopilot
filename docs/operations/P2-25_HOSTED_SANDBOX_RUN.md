@@ -255,3 +255,63 @@ journal; if it has ended, inspect its exact ownership/cleanup result before
 attempting another fixture. No remote acquisition exists merely because the
 server reached its login-ready phase. Current full-regression/provider limitations
 and the direct-Plaid hold remain unchanged.
+
+## Current bounded import carrier — 2026-12-14
+
+The earlier active-run1/run2 handoffs above are historical. Managed runs5/6/9/11 are finished and cleaned. Run11 at e73f782 completed genuine Plaid Sandbox selection, the callback, backend PLAID origin/inventory verification and14 canonical account metadata records. Its helper page returned500 before any initial/replay import action; transactions/balances and repeated-read stability remain unverified. Exact run directory/containers, private window and owned tunnel are gone; six shared services remain healthy. No active owned hosted fixture remains at this checkpoint. Always inspect the newest private run journal; never resume a deleted run or infer financial import from account discovery.
+
+Prepare one fresh source-pinned fixture under the existing resource lock. Genuine browser registration/login → fixed enroll → UI-created one Owner workspace → durable arm must precede acquisition. Complete preparation first, then perform a fresh normal login as the same canonical actor immediately before opening one Quiltt attempt. The300-second BFF and connector attempt lifetimes are unchanged. An issued attempt is nonce/session-generation bound: re-login is not an attempt-resume mechanism. Unknown acquisition requires owned reconciliation/cleanup before another Profile.
+
+After successful hosted exit, verified PLAID inventory and normal account discovery,
+open **Connections** and explicitly **Check provider status** on the owned source.
+Require an actual current acquisition-enabled observation; unknown/disconnected
+remains closed. Checking reads server-only metadata and never requests a bank
+refresh or substitutes a SQL-written status. Do not use manual `SYNCED` as setup.
+Only then the fixed no-argument `prepare_import` operator command creates one
+immutable UID10001/mode0600 descriptor. Open `/api/__owned/p225/import` in the
+same genuine selected-tenant browser. This page is explicitly an isolated test
+carrier, not the product import UI. Click **Import Sandbox transactions**, execute
+the fixed `execute_import` operator command, then click **Check import status**
+after completion. Inspect actual authorized account/history/balance UI. The first
+completed status establishes the private source fingerprint. Click **Read the same
+Sandbox source again**, execute the fixed command again, and verify the second
+status reports unchanged canonical records and zero newly created transactions.
+No identity/source/run selector is accepted from the browser body. A fresh login
+after completed connection/discovery may re-establish ordinary current access as
+the same actor; it cannot revive an expired connector attempt.
+
+Run 13 reached the authenticated helper and observed 14 balances plus 275
+canonical transactions before a temporary failure. Treat running or incomplete
+history as partial even if the count is nonzero. Require a scheduled receipt
+after each balance commit. Only a completed first run with that receipt can
+establish the comparison baseline. The isolated executor now allows one
+retry inside the same delivery only for an explicit SyncTemporaryFailure.
+It waits the supplied delay, rechecks the descriptor and uses the same
+restricted claim and checkpoint. Failed calls consume the original 20-call
+budget. The 120-second limit and descriptor expiry still apply. This does
+not permit resubmitting an unconfirmed action. Reconcile and clean on failure.
+
+Owner requests use the existing authenticated BFF/current tenant/Origin-CSRF/session-generation and Owner proof for scheduling and balance prepare/fetch/current commit. Transactions use the real restricted fincopilot_worker login and existing canonical execute_page/runtime readers. There is no broker, Celery delivery or hosted-webhook claim from this direct DB executor. The separate mandatory broker regression remains separate evidence. An exact durable fixed-request sync_run fences uncertain acquisition after process loss; recovery is cleanup-only and never reactivates this interface.
+
+The new fixture-only `Caddyfile.quiltt-hosted` overlay routes precisely the
+helper prefix to the existing API on the same8082 web gateway; every other web
+path retains its normal destination. The ordinary product Caddyfile, published
+ports, networks, cookies, Origin/CSRF/session checks and resource limits are
+unchanged. The prior run11 operator briefly forwarded its existing loopback port
+to the owned private API listener8081 to distinguish Next404 from the real helper
+failure; that tunnel is closed and this workaround is not the normal run path.
+The descriptor expires after600seconds and must not be rewritten/extended to
+recover a failed run. Reconcile and clean the exact owned run instead.
+
+The helper is mounted only in this opt-in hosted fixture after native privacy initialization. Default/product routes and environment-file key contracts are unchanged. The independent worker secret stays in private custody; only its principal UUID is added to the recovery metadata, with old three-field metadata still accepted. Cleanup revokes exact configuration/principal, clears owned session escrow and stops the API/private executor before any remote Profile deletion. Failed/unknown cleanup retains the sole SQL/key/journal state. Do not create a replacement Profile, retry unknown mutations, claim bank import from account discovery, or treat fixture HTTPS responses as hosted provider proof.
+
+## Hosted helper permissions and retry boundary
+
+For the isolated Linux checkout use umask 022 for tracked public source
+only, then restore umask 077 before creating private run files or logs.
+The read-only helper bind mount must be readable by API uid/gid 10001.
+The preflight checks ordinary owner, group or other read bits without
+changing permissions. Never apply a recursive permission change to the
+checkout or run directory. Reconcile an interrupted browser attempt
+through the owned cleanup command. Do not extend the session or resubmit
+a request whose outcome is unknown.

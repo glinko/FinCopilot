@@ -1,4 +1,88 @@
-# P1-05 Connector SDK audit
+# Quiltt Connector SDK audit
+
+## Current reviewed pair after managed run 16
+
+Chrome could not open the connector and the isolated controller reported
+zero profile intents. Two independent request headers returned the same
+64,270 bytes from the existing HTTPS URL with CORS enabled. Comparison
+against reviewed revision 56674c6 found a single changed region, the
+40-character embedded revision. The first 32,421 and last 31,809 bytes
+are identical. Roll forward to 9234e73 and retain 56674c6. Remove 6acb63f.
+No change to origins, permissions, callbacks or CSP. Unknown bodies still
+fail before session acquisition. Roll back to the previous pair if needed,
+leaving the connector unavailable for any unreviewed body.
+
+[Chrome verification](QUILTT_SDK_REVISION_DRIFT_RUN16.json) exercised
+the pinned loader surface under the application CSP without credentials
+or a profile. This alone does not certify the bank journey.
+
+## Historical reviewed pair after managed run6
+
+The actual isolated Chrome run at15b4b0f rejected a third public SDK body before
+any Profile intent (count0). Native Console reports a computed SHA384 matching
+the newly fetched normal-TLS/no-redirect body. Byte comparison against the
+previously reviewed64270-byte body proves only the40-byte embedded revision
+changed; the32421-byte prefix and31809-byte suffix are identical. Storage/debug/
+callback/CSP behavior is unchanged. [Exact comparison](QUILTT_SDK_REVISION_DRIFT_RUN6.json).
+
+The loader keeps exactly two reviewed SRI values: previous6acb63f and current
+56674c6. The oldest a26818b revision is removed, rather than expanding an
+unbounded allowlist. Any other unreviewed body still fails before acquisition;
+there is no unpinned fallback, public redistribution, CSP or lifetime change.
+The actual owned run cleanup returned clean; its private Chrome window and
+exact loopback tunnel are closed. Actual connected-bank/import evidence is
+still pending against the updated pair. Earlier audit entries below retain
+their own historical body and browser evidence.
+
+## Exact reviewed revision allowlist — 2026-12-14
+
+Actual full Chrome loading at107fc53 then received a second64270-byte vendor
+revision. SRI correctly refused it before a provider request: the owned carrier
+reported0Profile intents. Its explicit cleanup returned clean, removed the owned
+directory/containers and closed the test browser; no banking/import result exists.
+
+Both fresh standard and Chrome-like User-Agent requests reproduce that same new
+body/ETag. A byte-exact comparison proves the only difference is the40-byte
+embedded `revision` value at offset32421; prefix32421 and suffix31809 are identical.
+This is evidence of content drift, not proven user-agent-dependent delivery.
+[Closed comparison evidence](QUILTT_SDK_REVISION_DRIFT_2026-12-14.json).
+
+The loader now supplies only the two reviewed SHA384 hashes in one standards-based
+SRI attribute. Any third unreviewed body still fails before token/Profile
+acquisition. No unpinned fallback, cache-busting claim of immutability, dependency
+change, CSP weakening or local redistribution is introduced. Official
+[HTML documentation](https://www.quiltt.dev/connector/sdk/html) and the
+[React loader](https://github.com/quiltt/quiltt-sdks/blob/main/packages/react/src/hooks/useQuilttConnector.ts)
+use the floating v1 asset; no supported immutable revision URL was established.
+
+Second exact SRI: `sha384-QUVRIhQO0GTJ05DXdd2DNiB1phVAtXtkjV1qSvUlOc9D8QzTIhzEBpWUG0D2MWm3`.
+Second SHA256: `f0b19dc5716f1006c1685616cfd88bf87c95c2e6e8e3645cff7d9e05916d71cb`.
+Actual full managed connect/import/cleanup remains pending against this candidate.
+
+## First current-asset refresh — 2026-12-14
+
+During P2-25 continuation the official mutable v1 SDK no longer matched the old
+P1-05 SRI value. The existing guard correctly refused loading before token/Profile
+acquisition. The same fixed HTTPS URL was fetched with normal certificate checks,
+no redirects and verified CORS; the64270-byte public script was statically reviewed
+and pinned again. No SDK API, dependency, iframe/debug restriction, callback
+validation or fallback behavior was changed.
+
+Current browser SRI: `sha384-QqVfRvzvZMR+bMprYKiyeTPtoWrZYcckN+MUqXAQivbPuIdphr2oQR5a5kNJZijf`.
+Public asset SHA256: `ce5872dd7edb854576ee98f83cda51b24654dc366f239d0491d842a648d23c43`.
+
+Actual Windows Chromium loaded these precise SRI bytes: authenticate/connect/
+resetConnector are functions. The exact application's current CSP was applied to
+an owned local smoke document; both SDK beacon attempts were blocked by connect-src,
+with zero API/Auth responses or Profile/session-management calls. No token,
+connector flow or test Profile was created by this smoke. Static inspection found
+no localStorage/sessionStorage/indexedDB/document.cookie references. Existing SDK
+and panel tests:23passed. This proves asset/surface/CSP compatibility only; a real
+hosted Plaid-through-Quiltt connection/import/cleanup is still pending. The existing
+P1-05/P1-07 storage, token, callback and revocation contracts below remain in force.
+
+## Historical P1-05 audit (previous asset)
+
 
 Authority: accepted ADR-018 (maintainer option1 against169071b). The application
 uses the documented low-level [JavaScript API](https://www.quiltt.dev/connector/javascript)

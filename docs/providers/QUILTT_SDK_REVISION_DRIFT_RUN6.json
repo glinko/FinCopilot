@@ -1,0 +1,26 @@
+{
+  "bytes": 64270,
+  "identical_prefix_bytes": 32421,
+  "identical_suffix_bytes": 31809,
+  "only_changed_bytes": 40,
+  "only_change": "embedded_vendor_revision",
+  "previous_revision": "6acb63f8a449a4fff0d225bf970ddbefccb61175",
+  "current_revision": "56674c6c32da7d3e3b8f59b3eadb52215a270d27",
+  "previous_sha256": "f0b19dc5716f1006c1685616cfd88bf87c95c2e6e8e3645cff7d9e05916d71cb",
+  "current_sha256": "9da1cc1c2b40a6add43f5d64b5af423720fd128477898f92140f5db8f809cbd2",
+  "current_sha384_sri": "sha384-CB+0iIUwylBPgHm6jKxWO5KzKuqD5VBLmmHT4LKuL1WvCv7cODVc/UsdL9Xr868E",
+  "normal_tls": true,
+  "redirects_followed": false,
+  "browser_computed_hash_matches_fetched_body": true,
+  "source_of_full_browser_failure": "15b4b0ffbc05dbbf3f911dcc0ee8b11ecca47671",
+  "profile_intents": 0,
+  "closure": {
+    "owned_run_cleanup": "clean",
+    "browser_closed": true,
+    "exact_owned_tunnel_closed": true,
+    "run_directory_absent": true,
+    "owned_containers_absent": true,
+    "shared_six_services_healthy": true
+  },
+  "acceptance": "asset_revision_comparison_only; managed_connection_unverified"
+}

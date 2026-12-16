@@ -9,6 +9,7 @@ import os
 import re
 import secrets
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -113,6 +114,9 @@ def python_checks() -> None:
             "pytest",
             "-q",
             "tests/repository/test_quiltt_hosted_carrier.py",
+            "tests/repository/test_quiltt_hosted_import.py",
+            "tests/repository/test_quiltt_hosted_import_carrier.py",
+            "tests/repository/test_keycloak_revocation.py",
         ]
     )
     report = ROOT / "artifacts/ci-unit.xml"
@@ -201,6 +205,129 @@ def build_images() -> None:
             run([sys.executable, "scripts/verify-api-native.py"])
 
 
+def security_image_summary(value: object) -> dict:
+    """Project untrusted scanner JSON into a small public diagnostic vocabulary."""
+    severities = ("Critical", "High", "Medium", "Low", "Negligible", "Unknown")
+    if not isinstance(value, dict) or not isinstance(value.get("matches"), list):
+        raise ValueError("Invalid image summary")
+    matches = value["matches"]
+    if len(matches) > 10000:
+        raise ValueError("Invalid image summary")
+    counts = dict.fromkeys(severities, 0)
+    findings = {}
+    package_pattern = r"(?:@[a-z0-9][a-z0-9._-]{0,63}/)?[A-Za-z0-9][A-Za-z0-9+._-]{0,127}"
+    version_pattern = r"[0-9]{1,9}(?:[.:][A-Za-z0-9.+:~_-]{1,86})?(?:[-+~][A-Za-z0-9.+:~_-]{1,32})?"
+    for match in matches:
+        if not isinstance(match, dict) or not isinstance(match.get("vulnerability"), dict):
+            raise ValueError("Invalid image summary")
+        vulnerability = match["vulnerability"]
+        severity = vulnerability.get("severity")
+        if not isinstance(severity, str) or severity not in counts:
+            raise ValueError("Invalid image summary")
+        counts[severity] += 1
+        if severity not in ("Critical", "High"):
+            continue
+        artifact, fix = match.get("artifact"), vulnerability.get("fix")
+        if not isinstance(artifact, dict) or not isinstance(fix, dict):
+            raise ValueError("Invalid image summary")
+        cve, package, installed = (
+            vulnerability.get("id"),
+            artifact.get("name"),
+            artifact.get("version"),
+        )
+        versions = fix.get("versions")
+        if (
+            not isinstance(cve, str)
+            or re.fullmatch(r"CVE-(?:1999|20[0-9]{2})-[0-9]{4,10}", cve) is None
+            or not isinstance(package, str)
+            or re.fullmatch(package_pattern, package) is None
+            or re.match(
+                r"(?:gh[pousr]_|github_pat_|sk[-_]|xox[baprs]-|AKIA|ASIA|AIza|eyJ)",
+                package,
+                re.IGNORECASE,
+            )
+            or re.fullmatch(r"[a-fA-F0-9]{32,}", package)
+            or not isinstance(installed, str)
+            or len(installed) > 96
+            or re.fullmatch(version_pattern, installed) is None
+            or not isinstance(versions, list)
+            or len(versions) > 10
+            or any(
+                not isinstance(item, str)
+                or len(item) > 96
+                or re.fullmatch(version_pattern, item) is None
+                for item in versions
+            )
+        ):
+            raise ValueError("Invalid image summary")
+        key = (severity, cve, package, installed, tuple(sorted(set(versions))))
+        findings[key] = findings.get(key, 0) + 1
+    ordered = sorted(findings)
+    return {
+        "severity_counts": counts,
+        "findings": [
+            {
+                "severity": key[0],
+                "cve": key[1],
+                "package": key[2],
+                "installed_version": key[3],
+                "fixed_versions": list(key[4]),
+                "matches": findings[key],
+            }
+            for key in ordered[:100]
+        ],
+        "omitted_findings": max(0, len(ordered) - 100),
+    }
+
+
+def read_security_image_report(report: Path) -> object:
+    if not hasattr(os, "O_NOFOLLOW") or not hasattr(os, "getuid"):
+        raise ValueError("Private image report unavailable")
+    descriptor = os.open(report, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    try:
+        info = os.fstat(descriptor)
+        if (
+            not stat.S_ISREG(info.st_mode)
+            or info.st_uid != os.getuid()
+            or stat.S_IMODE(info.st_mode) != 0o600
+            or info.st_nlink != 1
+            or not 0 < info.st_size <= 16 * 1024**2
+        ):
+            raise ValueError("Private image report unavailable")
+        with os.fdopen(descriptor, "rb", closefd=False) as stream:
+            payload = stream.read(16 * 1024**2 + 1)
+        if len(payload) > 16 * 1024**2:
+            raise ValueError("Private image report unavailable")
+
+        def unique_object(pairs):
+            value = {}
+            for key, item in pairs:
+                if key in value:
+                    raise ValueError("Private image report unavailable")
+                value[key] = item
+            return value
+
+        return json.loads(payload, object_pairs_hook=unique_object)
+    finally:
+        os.close(descriptor)
+
+
+def emit_security_image_summary(report: Path, stage: str) -> bool:
+    if stage not in ("api-image", "web-image"):
+        return False
+    try:
+        summary = security_image_summary(read_security_image_report(report))
+        print(
+            "SECURITY_IMAGE_SUMMARY " + json.dumps({"stage": stage, **summary}, sort_keys=True),
+            flush=True,
+        )
+    except Exception:
+        # Diagnostics are best effort. Never reflect malformed content or replace
+        # the original scanner failure with a parsing/permission/logging error.
+        return False
+    return True
+
+
 def scan(
     arguments: list[str],
     *,
@@ -208,15 +335,19 @@ def scan(
     report: Path | None = None,
     root: Path = ROOT,
     stage: str = "security",
+    image_report: Path | None = None,
 ) -> None:
     # Scanner diagnostics may contain detected values. Never echo raw output or
-    # publish reports as workflow artifacts; the exit code is sufficient for CI.
+    # publish reports as workflow artifacts. Only image scans opt into the closed
+    # field projection, never raw stdout/stderr or secret-detector reports.
     result = subprocess.run(arguments, cwd=root, capture_output=True, timeout=900)
     if report is not None:
         descriptor = os.open(report, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
         with os.fdopen(descriptor, "wb") as stream:
             stream.write(result.stdout)
     if result.returncode != expected:
+        if image_report is not None:
+            emit_security_image_summary(image_report, stage)
         raise RuntimeError(
             f"Security check {stage} failed (exit {result.returncode}); inspect restricted local reports, never paste detected values"
         )
@@ -472,6 +603,7 @@ def security_checks() -> None:
                     "cyclonedx-json=" + str(destination / f"{kind}-inventory.json"),
                 ],
                 stage=f"{kind}-image",
+                image_report=destination / f"{kind}.json",
             )
             verify_inventory(destination / f"{kind}-inventory.json", kind)
         finally:

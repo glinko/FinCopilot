@@ -48,6 +48,8 @@ class PytestEvidence(unittest.TestCase):
             required = GUARD.REBUILD_DIAGNOSTIC_IDENTITIES
         if profile == "backend-quiltt-origin":
             required = GUARD.QUILTT_ORIGIN_IDENTITIES
+        if profile == "backend-entry-checks":
+            required = GUARD.ENTRY_IDENTITIES
         prefix = (
             "tests.backend.unit.test_fixture"
             if profile == "unit"
@@ -194,7 +196,7 @@ class PytestEvidence(unittest.TestCase):
     def test_quiltt_origin_profile_requires_all_real_sql_cases_with_no_omissions(self):
         profile = "backend-quiltt-origin"
         self.write(self.fixture(profile))
-        self.assertEqual(GUARD.validate(self.report, profile), (34, 0))
+        self.assertEqual(GUARD.validate(self.report, profile), (39, 0))
         with self.assertRaises(ValueError):
             GUARD.validate(self.report, "backend-current")
         for kind in ("missing", "substituted", "skipped", "failed"):
@@ -216,6 +218,47 @@ class PytestEvidence(unittest.TestCase):
                 self.write(suite)
                 with self.assertRaises(ValueError):
                     GUARD.validate(self.report, profile)
+
+    def test_entry_subset_requires_every_exact_case_and_cannot_claim_full_evidence(self):
+        profile = "backend-entry-checks"
+        self.write(self.fixture(profile))
+        self.assertEqual(GUARD.validate(self.report, profile), (46, 0))
+        with self.assertRaises(ValueError):
+            GUARD.validate(self.report, "backend-current")
+        for mode in ("missing", "extra", "renamed", "skipped", "failure"):
+            with self.subTest(mode=mode):
+                suite = self.fixture(profile)
+                if mode == "missing":
+                    suite.remove(suite[-1])
+                elif mode == "extra":
+                    ET.SubElement(
+                        suite,
+                        "testcase",
+                        classname="tests.backend.integration.test_public_brand",
+                        name="test_other",
+                    )
+                elif mode == "renamed":
+                    suite[0].set("name", "test_other")
+                else:
+                    ET.SubElement(suite[0], "skipped" if mode == "skipped" else "failure")
+                    suite.set("skipped" if mode == "skipped" else "failures", "1")
+                suite.set("tests", str(len(suite)))
+                self.write(suite)
+                with self.assertRaises(ValueError):
+                    GUARD.validate(self.report, profile)
+
+    def test_entry_cases_cannot_be_omitted_from_complete_backend_or_workers(self):
+        for profile in ("backend-current", "workers"):
+            for missing in GUARD.ENTRY_IDENTITIES:
+                with self.subTest(profile=profile, missing=missing):
+                    suite = self.fixture(profile)
+                    for row in list(suite):
+                        if (row.get("classname"), row.get("name")) == missing:
+                            suite.remove(row)
+                    suite.set("tests", str(len(suite)))
+                    self.write(suite)
+                    with self.assertRaisesRegex(ValueError, "Required invariant evidence missing"):
+                        GUARD.validate(self.report, profile)
 
     def test_presentation_cases_cannot_be_omitted_from_full_profile(self):
         self.assertEqual(len(GUARD.PRESENTATION_IDENTITIES), 5)

@@ -13,9 +13,13 @@ import secrets
 import sys
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from types import SimpleNamespace
 from uuid import UUID, uuid4
 
 import httpx2 as httpx
+from fincopilot_api import (
+    customer_enrollment as enrollment,
+)
 from fincopilot_api import (
     finance,
     insight_rules,
@@ -47,13 +51,266 @@ from fincopilot_financial_domain.models import (
     SourceFacts,
 )
 from fincopilot_financial_domain.money import Money
+from pydantic import SecretStr
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import async_sessionmaker
+from test_customer_enrollment import admin as enrollment_admin
+from test_customer_enrollment import admit as enrollment_admit
+from test_customer_enrollment import join as enrollment_join
+from test_customer_enrollment import publish as enrollment_publish
 
 ROOT = Path("/tmp/privacy-restore")
 CONTROL = ROOT / "control.json"
 STATE = ROOT / "state.json"
+
+
+def admission_fixture(engine, factory, state, record):
+    owner = Principal(id=UUID(state["owner"]), email=None)
+    customer = Principal(id=UUID(record["user"]), email=None)
+    return SimpleNamespace(
+        migration_engine=engine,
+        factory=factory,
+        users=(owner, owner, customer),
+        tenants=(UUID(record["tenant"]),),
+    )
+
+
+def admission_service(state):
+    # Independent random key stays only in the existing private fixture state,
+    # outside the SQL dump. No raw invitation/action URL is written to that file.
+    return enrollment.EnrollmentService(
+        SecretStr(state["master_key"]), UUID(state["run_id"]), "http://localhost:13000"
+    )
+
+
+async def admission_binding(factory, record):
+    from fincopilot_api.public_brand import resolve_auth_binding
+
+    async with session_scope(factory) as session, session.begin():
+        return await resolve_auth_binding(
+            session, "qa-" + UUID(record["tenant"]).hex, "username_password", "login"
+        )
+
+
+def completed_admission_snapshot(engine, record):
+    with engine.connect() as db:
+        return [
+            db.scalar(text(query), {"tenant": UUID(record["tenant"]), "user": UUID(record["user"])})
+            for query in (
+                "SELECT to_jsonb(e) FROM app.customer_enrollments e WHERE tenant_id=:tenant AND user_id=:user",
+                "SELECT to_jsonb(m) FROM app.tenant_memberships m WHERE tenant_id=:tenant AND user_id=:user",
+                "SELECT to_jsonb(w) FROM app.workspaces w JOIN app.customer_enrollments e ON e.workspace_id=w.id WHERE e.tenant_id=:tenant AND e.user_id=:user",
+            )
+        ]
+
+
+async def prepare_admission(engine, factory, owner):
+    state = {
+        "owner": str(owner.id),
+        "master_key": secrets.token_hex(32),
+        "run_id": str(uuid4()),
+        "records": {},
+    }
+    svc = admission_service(state)
+    for kind, mode in (
+        ("invitation", "invite_only"),
+        ("approval", "approval_required"),
+        ("completed", "open_customer"),
+    ):
+        tenant, customer = uuid4(), uuid4()
+        record = {"tenant": str(tenant), "user": str(customer)}
+        with engine.begin() as db:
+            db.execute(
+                text(
+                    "INSERT INTO app.users(id,oidc_issuer,oidc_subject) VALUES(:user,:issuer,:subject)"
+                ),
+                {
+                    "user": customer,
+                    "issuer": load_settings().oidc_issuer,
+                    "subject": "tenant-" + customer.hex,
+                },
+            )
+            db.execute(
+                text(
+                    "INSERT INTO app.tenants(id,slug,display_name) VALUES(:tenant,:slug,'Synthetic restored admission')"
+                ),
+                {"tenant": tenant, "slug": "qa-" + tenant.hex},
+            )
+            db.execute(
+                text(
+                    "INSERT INTO app.tenant_settings(tenant_id,display_name) VALUES(:tenant,'Synthetic restored admission')"
+                ),
+                {"tenant": tenant},
+            )
+            db.execute(
+                text(
+                    "INSERT INTO app.tenant_memberships(tenant_id,user_id,role) VALUES(:tenant,:user,'tenant_admin')"
+                ),
+                {"tenant": tenant, "user": owner.id},
+            )
+        fixture = admission_fixture(engine, factory, state, record)
+        binding = await enrollment_publish(fixture, mode)
+        request = enrollment_join()
+        if kind == "invitation":
+            async with enrollment_admin(fixture) as (context, _):
+                issued = await svc.issue_invitation(
+                    context,
+                    enrollment.InvitationIssue(
+                        request_id=uuid4(), recipient=SecretStr("customer@example.invalid")
+                    ),
+                )
+            record.update(invitation_id=str(issued.invitation_id), revision=issued.revision)
+        else:
+            result = await enrollment_admit(fixture, svc, binding, request)
+            if kind == "approval":
+                assert result.state == "pending"
+                async with enrollment_admin(fixture) as (context, _):
+                    result = await enrollment.review(
+                        context,
+                        UUID(record["user"]),
+                        enrollment.ReviewDecision(
+                            request_id=uuid4(),
+                            expected_revision=result.revision,
+                            decision="approve",
+                        ),
+                    )
+                assert result.state == "approved"
+                request = request.model_copy(update={"expected_revision": result.revision})
+            else:
+                assert result.state == "completed"
+                record["receipt"] = result.model_dump(mode="json")
+                record["snapshot"] = completed_admission_snapshot(engine, record)
+                assert all(item is not None for item in record["snapshot"])
+            record.update(request=request.model_dump(mode="json"), revision=result.revision)
+        state["records"][kind] = record
+    return state
+
+
+async def revoke_admission_before_restore(engine, factory, state):
+    # These changes happen AFTER the host's real pg_dump, in the old live DB.
+    for kind in ("invitation", "approval"):
+        record = state["records"][kind]
+        fixture = admission_fixture(engine, factory, state, record)
+        async with enrollment_admin(fixture) as (context, _):
+            if kind == "invitation":
+                result = await enrollment.revoke_invitation(
+                    context,
+                    UUID(record["invitation_id"]),
+                    enrollment.InvitationRevoke(
+                        request_id=uuid4(), expected_revision=record["revision"]
+                    ),
+                )
+            else:
+                result = await enrollment.review(
+                    context,
+                    UUID(record["user"]),
+                    enrollment.ReviewDecision(
+                        request_id=uuid4(), expected_revision=record["revision"], decision="revoke"
+                    ),
+                )
+        assert result.state == "revoked" and result.revision == record["revision"] + 1
+
+
+def restored_admission_capability(engine, state):
+    # Read only this actual restored owned row. The original capability is
+    # decrypted privately in memory, never copied to STATE, stdout or a report.
+    record = state["records"]["invitation"]
+    with engine.connect() as db:
+        pending = db.execute(
+            text(
+                "SELECT state,revision,ciphertext,expires_at>clock_timestamp() FROM app.customer_invitations WHERE id=:id"
+            ),
+            {"id": UUID(record["invitation_id"])},
+        ).one()
+        approved = state["records"]["approval"]
+        row = db.execute(
+            text(
+                "SELECT state,revision,expires_at>clock_timestamp() FROM app.customer_enrollments WHERE tenant_id=:tenant AND user_id=:user"
+            ),
+            {"tenant": UUID(approved["tenant"]), "user": UUID(approved["user"])},
+        ).one()
+    assert (
+        pending[0] == "pending"
+        and pending[1] == record["revision"]
+        and pending[2] is not None
+        and pending[3] is True
+    )
+    assert tuple(row) == ("approved", approved["revision"], True)
+    svc = admission_service(state)
+    recipient, content = svc._open(
+        UUID(record["tenant"]), UUID(record["invitation_id"]), pending[2]
+    )
+    assert recipient.get_secret_value() == "customer@example.invalid"
+    prefix = "http://localhost:13000/join/qa-" + UUID(record["tenant"]).hex + "#invitation="
+    assert content.get_secret_value().startswith(prefix)
+    token = content.get_secret_value().removeprefix(prefix)
+    assert re.fullmatch(r"[a-f0-9]{64}", token)
+    return SecretStr(token)
+
+
+async def verify_restored_admission(engine, factory, state, token):
+    svc = admission_service(state)
+    for kind in ("invitation", "approval"):
+        record = state["records"][kind]
+        fixture = admission_fixture(engine, factory, state, record)
+        binding = await admission_binding(factory, record)
+        request = (
+            enrollment_join(invitation_token=token)
+            if kind == "invitation"
+            else enrollment.JoinRequest.model_validate(record["request"])
+        )
+        try:
+            await enrollment_admit(fixture, svc, binding, request)
+        except DBAPIError as error:
+            assert error.orig.sqlstate == ("42501" if kind == "invitation" else "40001")
+        else:
+            raise AssertionError("Old full-dump admission authority remained usable")
+        with engine.connect() as db:
+            assert (
+                db.scalar(
+                    text(
+                        "SELECT count(*) FROM app.tenant_memberships WHERE tenant_id=:tenant AND user_id=:user"
+                    ),
+                    {"tenant": UUID(record["tenant"]), "user": UUID(record["user"])},
+                )
+                == 0
+            )
+            assert (
+                db.scalar(
+                    text(
+                        "SELECT count(*) FROM app.workspaces WHERE tenant_id=:tenant AND owner_user_id=:user"
+                    ),
+                    {"tenant": UUID(record["tenant"]), "user": UUID(record["user"])},
+                )
+                == 0
+            )
+            if kind == "invitation":
+                row = db.execute(
+                    text(
+                        "SELECT state,revision,ciphertext FROM app.customer_invitations WHERE id=:id"
+                    ),
+                    {"id": UUID(record["invitation_id"])},
+                ).one()
+                assert tuple(row) == ("revoked", record["revision"] + 1, None)
+            else:
+                row = db.execute(
+                    text(
+                        "SELECT state,revision FROM app.customer_enrollments WHERE tenant_id=:tenant AND user_id=:user"
+                    ),
+                    {"tenant": UUID(record["tenant"]), "user": UUID(record["user"])},
+                ).one()
+                assert tuple(row) == ("revoked", record["revision"] + 1)
+    record = state["records"]["completed"]
+    assert completed_admission_snapshot(engine, record) == record["snapshot"]
+    result = await enrollment_admit(
+        admission_fixture(engine, factory, state, record),
+        svc,
+        await admission_binding(factory, record),
+        enrollment.JoinRequest.model_validate(record["request"]),
+    )
+    assert result.model_dump(mode="json") == record["receipt"]
 
 
 def operator(target):
@@ -440,6 +697,7 @@ async def prepare(engine):
                     "principal": str(principal),
                     "delete": str(uuid4()),
                     "records": records,
+                    "enrollment": await prepare_admission(engine, factory, owner),
                 }
             )
         )
@@ -573,6 +831,7 @@ async def suppress(engine):
         db_engine, expire_on_commit=False, info={"privacy_control_file": CONTROL}
     )
     try:
+        await revoke_admission_before_restore(engine, factory, state["enrollment"])
         async with verified_tenant_transaction(
             factory, Principal(id=UUID(state["actor"]), email=None), UUID(state["tenant"])
         ) as context:
@@ -636,6 +895,11 @@ async def verify(engine):
     db_engine = create_database(settings)
     factory = async_sessionmaker(db_engine, expire_on_commit=False)
     try:
+        admission_token = restored_admission_capability(engine, state["enrollment"])
+        assert (
+            completed_admission_snapshot(engine, state["enrollment"]["records"]["completed"])
+            == state["enrollment"]["records"]["completed"]["snapshot"]
+        )
         with engine.connect() as db:
             for record in state["records"]:
                 assert (
@@ -741,6 +1005,7 @@ async def verify(engine):
         finally:
             guarded.dispose()
         assert await asyncio.to_thread(replay_authority, engine, load_control(CONTROL)) == 2
+        await verify_restored_admission(engine, factory, state["enrollment"], admission_token)
         with engine.connect() as db:
             assert (
                 db.scalar(
@@ -806,6 +1071,7 @@ async def verify(engine):
             assert db.scalar(text("SELECT seq FROM app.privacy_authority")) == 2
         # Same-head replay cannot keep live staff authority or recreate erasure.
         assert await asyncio.to_thread(replay_authority, engine, load_control(CONTROL)) == 2
+        await verify_restored_admission(engine, factory, state["enrollment"], admission_token)
         with engine.connect() as db:
             assert (
                 db.scalar(

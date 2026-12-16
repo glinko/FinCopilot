@@ -16,12 +16,17 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 def main():
     payload = json.loads(sys.stdin.read(4097))
+    broker = payload.pop("owned_broker", False)
+    assert type(broker) is bool
+    social = payload.pop("social", None)
+    assert social is None or (broker and social in ("google", "facebook"))
     assert set(payload) == {"instance_id", "password"}
     assert re.fullmatch(r"[a-f0-9]{32}", payload["instance_id"])
     assert re.fullmatch(r"[a-f0-9]{64}", payload["password"])
     settings = load_settings()
     assert settings.app_env == "development" and settings.data_mode == "synthetic"
     assert settings.instance_id == payload["instance_id"]
+    assert settings.sandbox_social is (social is not None)
     base = "http://keycloak:8080"
     realm = "/admin/realms/fincopilot-dev"
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
@@ -60,14 +65,58 @@ def main():
     handlers = {row["id"] for row in authenticators}
     required = {row["alias"] for row in actions}
     assert {"google", "facebook", "oidc"} <= factories
-    assert {"VERIFY_EMAIL", "UPDATE_PASSWORD"} <= required
+    if broker:
+        assert settings.sandbox_credential_revocation and not settings.sandbox_phone
+        assert current["attributes"]["fincopilot.broker.instance"] == settings.instance_id
+        assert current.get("browserFlow") == "owned-browser" and "fincopilot-broker" in handlers
+        assert len(configured) == 1
+        provider = configured[0]
+        alias = "owned-" + (social or "oidc")
+        factory = "fincopilot-facebook" if social == "facebook" else "oidc"
+        assert provider["alias"] == alias and provider["providerId"] == factory
+        if social:
+            assert current["attributes"]["fincopilot.broker.alias"] == alias
+            cfg = provider["config"]
+            public = "http://localhost:18080/" + alias
+            private = "http://social:8888/" + alias
+            assert cfg["authorizationUrl"] == public + "/authorize"
+            assert cfg["tokenUrl"] == private + "/token" and cfg["clientId"] == alias
+            assert cfg["clientAuthMethod"] == "client_secret_basic" and cfg["pkceEnabled"] == "true"
+            assert cfg["storeTokenInSession"] == "false"
+            if social == "google":
+                assert cfg["sendIdTokenOnLogout"] == "false"
+                assert cfg["issuer"] == public and cfg["jwksUrl"] == private + "/certs"
+                assert cfg["useJwksUrl"] == cfg["validateSignature"] == "true"
+                assert cfg["disableNonce"] == "false" and cfg["disableUserInfo"] == "true"
+                assert cfg["defaultScope"] == "openid email" and cfg["prompt"] == "login"
+            else:
+                assert cfg["defaultScope"] == "email" and "issuer" not in cfg
+        assert provider["enabled"] is True and provider.get("storeToken", False) is False
+        assert provider.get("trustEmail", False) is False
+        assert provider["firstBrokerLoginFlowAlias"] == "owned-first-broker"
+        if not social:
+            assert provider["config"]["issuer"] == "http://localhost:18080/realms/owned-upstream"
+            assert provider["config"]["validateSignature"] == "true"
+        assert provider["config"]["pkceMethod"] == "S256"
+        assert not any(a["alias"] == "idp_link" and a["enabled"] for a in actions)
+    else:
+        assert {"VERIFY_EMAIL", "UPDATE_PASSWORD"} <= required
     assert {
         "reset-credential-email",
         "reset-password",
         "auth-username-password-form",
     } <= handlers
-    assert isinstance(configured, list) and not configured
-    assert not current.get("smtpServer") and current.get("resetPasswordAllowed") is False
+    assert isinstance(configured, list) and (broker or not configured)
+    expected_reset = (
+        settings.sandbox_credential_revocation and not settings.sandbox_phone and not broker
+    )
+    if settings.sandbox_phone:
+        assert current.get("browserFlow") == "owned-phone"
+        assert "fincopilot-phone" in handlers
+        assert current.get("registrationAllowed") is False
+    assert type(expected_reset) is bool
+    actual_reset = current.get("resetPasswordAllowed")
+    assert not current.get("smtpServer") and actual_reset is expected_reset
     assert current.get("registrationEmailAsUsername", False) is False
     result = {
         "scope": "owned-L1-installed-catalog-only",
@@ -76,7 +125,7 @@ def main():
         "normal_email_action_handler": True,
         "normal_password_reset_handler": True,
         "smtp_configured": False,
-        "reset_password_enabled": False,
+        "reset_password_enabled": actual_reset,
         "google_factory_present": "google" in factories,
         "facebook_factory_present": "facebook" in factories,
         "apple_factory_present": "apple" in factories,
@@ -86,6 +135,13 @@ def main():
         "configured_external_identity_providers": 0,
         "actual_external_delivery_or_provider_login_verified": False,
     }
+    if broker:
+        result.update(
+            owned_broker=True,
+            legacy_username_configuration_compatible=False,
+            normal_email_action_handler=False,
+            normal_password_reset_handler=False,
+        )
     print(json.dumps(result, sort_keys=True))
 
 

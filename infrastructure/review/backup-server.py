@@ -46,7 +46,7 @@ def install(public_key: str) -> dict[str, object]:
     data.mkdir(mode=0o700,exist_ok=True)
     os.chown(data,account.pw_uid,account.pw_gid)
     KEYS.parent.mkdir(mode=0o755,exist_ok=True)
-    KEYS.write_text("# "+MARKER+"\nrestrict,from=\"192.168.88.57\" "+public_key+"\n")
+    KEYS.write_text("# "+MARKER+"\nrestrict,from=\"192.168.88.56\" "+public_key+"\n")
     # Public key must be readable during sshd's user-context authorized-key check.
     KEYS.chmod(0o644)
     candidate = ("# "+MARKER+"\nMatch User "+USER+"\n"
@@ -71,7 +71,7 @@ def install(public_key: str) -> dict[str, object]:
                 CONFIG.write_bytes(old)
             raise
     effective = subprocess.check_output(["sshd","-T","-C",
-        "user="+USER+",host=review,addr=192.168.88.57"],text=True)
+        "user="+USER+",host=review,addr=192.168.88.56"],text=True)
     if "forcecommand internal-sftp" not in effective or "chrootdirectory "+str(BASE) not in effective:
         raise ValueError("Effective confinement not verified")
     return {"configured":True,"user":USER,"storage":"BackupDir","shell_access":False,

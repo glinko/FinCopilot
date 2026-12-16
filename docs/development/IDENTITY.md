@@ -230,3 +230,36 @@ provider/data-use authority.
 ADR-026 places registration/enrollment and captured delivery in Phase02 P2-38–47/51. Inspect actual issuer/verifier/broker compatibility before configuration. No shared issuer change or external SMTP/SMS/OAuth setup is authorized by planning; the English registration/mock plans define evidence levels and later providers.
 
 See [ADR-026](../decisions/ADR-026-phase-02-registration-and-tenant-management.md). Implementation and release gates remain separate.
+
+## Isolated social login checks (P2-45 and P2-47)
+
+[ADR-034](../decisions/ADR-034-isolated-social-brokers.md) applies only to
+the owned disposable Linux verifier. With the P2-44 dependencies installed,
+run these separately in a dedicated verification checkout. The machine lock,
+disk and ownership checks of the existing verifier still apply.
+
+```sh
+uv run --frozen --no-sync python scripts/verify-tenant-identity.py --broker-lifecycle
+uv run --frozen --no-sync python scripts/verify-tenant-identity.py --social-google
+uv run --frozen --no-sync python scripts/verify-tenant-identity.py --social-facebook
+```
+
+Each social run selects exactly one fixed local provider. The private HTTP
+fixture has no published port. Only its authorization form is routed through
+the private browser gateway. Keycloak uses the private network for its client
+requests. Run credentials are generated locally. Never enter hosted credentials
+or point this fixture at a shared issuer. The social test stack selects
+identity-brokering-api:v2 and disables session token storage. Google also
+disables sending the ID token on logout. See the pinned
+[session setting](https://github.com/keycloak/keycloak/blob/26.8.2/server-spi/src/main/java/org/keycloak/models/IdentityProviderModel.java)
+and [OIDC session handling](https://github.com/keycloak/keycloak/blob/26.8.2/services/src/main/java/org/keycloak/broker/oidc/OIDCIdentityProvider.java).
+
+Only the owned API receives FINCOPILOT_SANDBOX_SOCIAL. A tenant-bound login
+requires fc_local_password in the signed ID token to match the current
+transaction nonce. The local password action alone sets that note. No public
+brand method, financial identity, schema, client contract or hosted issuer
+changes. The second browser run uses P2-41 synthetic tenants and explicit
+customer confirmation. Check BROKER_VERIFIED for the selected provider,
+issuer_storage_verified, method_denied and explicit_join, then verify cleanup.
+Treat any missing evidence as incomplete. Teardown uses the existing disposable
+project ownership guard. No separate migration or shared rollback is needed.

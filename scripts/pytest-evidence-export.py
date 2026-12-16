@@ -26,6 +26,7 @@ PROFILES = frozenset(
         "backend-contributions",
         "backend-rebuilds",
         "backend-quiltt-origin",
+        "backend-entry-checks",
     }
 )
 MAX_XML = 16 * 1024 * 1024

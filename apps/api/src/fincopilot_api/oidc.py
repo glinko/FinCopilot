@@ -4,6 +4,7 @@ import asyncio
 import base64
 import hashlib
 import hmac
+import json
 import re
 import time
 from dataclasses import dataclass
@@ -189,6 +190,16 @@ class OIDC:
                 or claims["exp"] - claims["iat"] > 315
             ):
                 raise AuthenticationFailure
+            # A run-specific issuer marker, never a local contact or tenant grant.
+            if "fc_phone" in claims or (self.settings.sandbox_phone and audience == API_AUDIENCE):
+                proof = claims.get("fc_phone")
+                if (
+                    not self.settings.sandbox_phone
+                    or not isinstance(proof, str)
+                    or not re.fullmatch(r"[a-f0-9]{32}\.[a-f0-9]{64}", proof)
+                    or not hmac.compare_digest(proof[:32], self.settings.instance_id)
+                ):
+                    raise AuthenticationFailure
             return claims
         except jwt.PyJWTError:
             # No library exception names/text or claim values enter telemetry.
@@ -197,6 +208,64 @@ class OIDC:
         except Exception:
             emit_current("identity", "auth_rejected")
             raise AuthenticationFailure from None
+
+    async def introspect(self, token: str, claims: dict[str, Any]) -> None:
+        """Uncached issuer session check; never replace signed token validation."""
+        try:
+            async with asyncio.timeout(2.0):
+                async with self.http.stream(
+                    "POST",
+                    self.settings.internal_issuer + "/protocol/openid-connect/token/introspect",
+                    auth=httpx.BasicAuth(
+                        CLIENT_ID, self.settings.oidc_client_secret.get_secret_value()
+                    ),
+                    data={"token": token, "token_type_hint": "access_token"},
+                    headers={"accept": "application/json"},
+                ) as response:
+                    if (
+                        response.status_code != 200
+                        or response.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+                        != "application/json"
+                    ):
+                        raise ProviderUnavailable
+                    content = bytearray()
+                    async for chunk in response.aiter_bytes():
+                        content.extend(chunk)
+                        if len(content) > 16384:
+                            raise ProviderUnavailable
+
+            def unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+                result: dict[str, Any] = {}
+                for key, value in pairs:
+                    if key in result:
+                        raise ValueError
+                    result[key] = value
+                return result
+
+            def invalid_constant(value: str) -> None:
+                raise ValueError
+
+            value = json.loads(content, object_pairs_hook=unique, parse_constant=invalid_constant)
+            if not isinstance(value, dict) or type(value.get("active")) is not bool:
+                raise ProviderUnavailable
+        except Exception:
+            raise ProviderUnavailable from None
+        if value["active"] is not True:
+            raise AuthenticationFailure
+        expected = {key: claims.get(key) for key in ("iss", "sub", "jti", "exp", "iat", "aud")}
+        if (
+            any(
+                type(value.get(key)) is not type(item) or value.get(key) != item
+                for key, item in expected.items()
+            )
+            or value.get("client_id") != CLIENT_ID
+            or value.get("azp") != CLIENT_ID
+            or type(value.get("exp")) is not int
+            or value["exp"] <= time.time()
+            or CLIENT_ID
+            not in (claims["aud"] if isinstance(claims["aud"], list) else [claims["aud"]])
+        ):
+            raise AuthenticationFailure
 
     async def access(self, token: str) -> AccessIdentity:
         claims = await self.decode(token, API_AUDIENCE)
@@ -207,7 +276,13 @@ class OIDC:
         if not isinstance(token_id, str) or not 1 <= len(token_id) <= 128:
             emit_current("identity", "auth_rejected")
             raise AuthenticationFailure
-        email = claims.get("email") if claims.get("email_verified") is True else None
+        if self.settings.sandbox_credential_revocation:
+            await self.introspect(token, claims)
+        email = (
+            claims.get("email")
+            if not self.settings.sandbox_phone and claims.get("email_verified") is True
+            else None
+        )
         if email is not None and (
             not isinstance(email, str) or len(email) > 254 or "@" not in email
         ):
@@ -222,6 +297,7 @@ class OIDC:
         identity: AccessIdentity,
         *,
         authenticated_after: int | None = None,
+        require_local_password: bool = False,
     ) -> None:
         claims = await self.decode(token, CLIENT_ID)
         if (
@@ -230,6 +306,17 @@ class OIDC:
             or not hmac.compare_digest(claims["nonce"], nonce)
         ):
             raise AuthenticationFailure
+        if require_local_password:
+            # Only the local password action writes this transaction-specific note.
+            # An earlier password login in the same issuer session cannot satisfy it.
+            proof = claims.get("fc_local_password")
+            if (
+                not isinstance(proof, str)
+                or not proof.isascii()
+                or not proof
+                or not hmac.compare_digest(proof, nonce)
+            ):
+                raise AuthenticationFailure
         if ("azp" in claims and claims["azp"] != CLIENT_ID) or (
             isinstance(claims["aud"], list)
             and len(claims["aud"]) > 1
@@ -265,7 +352,7 @@ class OIDC:
         async with AsyncOAuth2Client(
             client_id=CLIENT_ID,
             redirect_uri=self.settings.app_origin + "/api/auth/callback",
-            scope="openid email",
+            scope="openid" if self.settings.sandbox_phone else "openid email",
             code_challenge_method="S256",
             trust_env=False,
         ) as client:

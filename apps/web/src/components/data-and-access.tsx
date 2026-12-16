@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useWorkspaces } from "./workspace-provider";
+import { AnalysisPermissionChoice } from "./analysis-permission-choice";
 import { tenantQueryKey } from "@/lib/tenant-controller";
 import {
   analysisAccess,
@@ -39,7 +40,7 @@ export function DataAndAccess() {
 }
 
 function AccessDetails() {
-  const { tenantScope, isCurrent } = useWorkspaces();
+  const { tenantScope, isCurrent, items = [], hasMore, more } = useWorkspaces();
   const [access, setAccess] = useState<Awaited<
     ReturnType<typeof analysisAccess>
   > | null>(null);
@@ -234,6 +235,38 @@ function AccessDetails() {
               No human review agreement is recorded for you in this
               organization. Membership does not create one.
             </p>
+          )}
+          <AnalysisPermissionChoice
+            key={JSON.stringify([
+              access.document.document_id,
+              access.document.document_version,
+              access.document.document_digest,
+              access.authority.agreement?.revision ?? 0,
+              items.map((item) => [
+                item.id,
+                item.tenant_id,
+                item.role,
+                item.version,
+              ]),
+            ])}
+            scope={tenantScope}
+            document={access.document}
+            agreement={agreement ?? null}
+            workspaces={items}
+            isCurrent={isCurrent}
+            onRecorded={() => void load()}
+            onUnknown={() => {
+              clear();
+              setStatus("error");
+              setMessage(
+                "Your decision could not be confirmed. Refresh access information before making another decision.",
+              );
+            }}
+          />
+          {hasMore && (
+            <button type="button" onClick={() => void more()}>
+              Load more owned workspaces
+            </button>
           )}
           <h3>Source review rights</h3>
           {rights ? (

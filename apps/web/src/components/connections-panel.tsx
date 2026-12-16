@@ -435,7 +435,8 @@ function ConnectionCard({ initial, index }: { initial: View; index: number }) {
         .
       </p>
       <div className="demo-controls">
-        {view.provider === "mock" && (
+        {(view.provider === "mock" ||
+          (view.provider === "quiltt" && view.repair_available)) && (
           <button
             disabled={working || !!attempt}
             onClick={() => void run("check")}

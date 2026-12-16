@@ -31,6 +31,93 @@ S = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(S)
 
 
+def closed_parent_failure(error):
+    """Closed exception type/source locations; never messages, values or raw paths."""
+    classes = {
+        AssertionError: "AssertionError",
+        AttributeError: "AttributeError",
+        BrokenPipeError: "BrokenPipeError",
+        ConnectionError: "ConnectionError",
+        FileNotFoundError: "FileNotFoundError",
+        ImportError: "ImportError",
+        IndexError: "IndexError",
+        KeyError: "KeyError",
+        ModuleNotFoundError: "ModuleNotFoundError",
+        NameError: "NameError",
+        OSError: "OSError",
+        PermissionError: "PermissionError",
+        RuntimeError: "RuntimeError",
+        TimeoutError: "TimeoutError",
+        TypeError: "TypeError",
+        UnboundLocalError: "UnboundLocalError",
+        ValueError: "ValueError",
+        json.JSONDecodeError: "JSONDecodeError",
+        subprocess.CalledProcessError: "CalledProcessError",
+        subprocess.TimeoutExpired: "TimeoutExpired",
+    }
+    filenames = (
+        "verify-tenant-identity.py",
+        "dev-stack.py",
+        "quiltt-hosted-fixture.py",
+        "quiltt-hosted-import-carrier.py",
+        "quiltt-hosted-import.py",
+        "identity-capture-harness.py",
+        "identity-revocation-leases.py",
+        "credential-revocation-fixture.py",
+        "identity-issuer-restart.py",
+        "identity-contact-membership.py",
+        "identity-contact-proof.py",
+        "customer-enrollment-bridge.py",
+        "probe-identity-provider.py",
+    )
+    known = {
+        os.path.normcase(os.path.abspath(S.ROOT / "scripts" / name)): name for name in filenames
+    }
+    locations = []
+    trace = BaseException.__getattribute__(error, "__traceback__")
+    for _ in range(64):
+        if trace is None:
+            break
+        # Compare exact repository-local source paths without opening/reading them.
+        name = known.get(os.path.normcase(os.path.abspath(trace.tb_frame.f_code.co_filename)))
+        line = trace.tb_lineno
+        if name is not None and type(line) is int and 1 <= line <= 100000:
+            location = [name, line]
+            if location not in locations:
+                locations.append(location)
+                locations = locations[-8:]
+        trace = trace.tb_next
+    return {
+        "event": "identity_parent_failed",
+        "exception_type": classes.get(type(error), "Other"),
+        "locations": locations,
+    }
+
+
+def print_parent_failure(error):
+    try:
+        print(json.dumps(closed_parent_failure(error), sort_keys=True), flush=True)
+    except Exception:
+        pass  # Best-effort diagnostics can never turn a failed operation into success.
+
+
+def start_identity_services(compose):
+    """Wait for the isolated issuer before starting its API/browser dependants."""
+    compose("up", "-d", "--wait", "--wait-timeout", "240", "keycloak", timeout=270)
+    compose(
+        "up",
+        "--no-deps",
+        "-d",
+        "--wait",
+        "--wait-timeout",
+        "240",
+        "api",
+        "web",
+        "gateway",
+        timeout=270,
+    )
+
+
 def write_realm_fixture(private, realm):
     """A private host directory protects a file readable by Keycloak's UID.
 
@@ -144,12 +231,15 @@ def build_review_image(kind, values):
     tag = "fincopilot-" + kind + "-tenant-test:dev"
     ids = S.docker("image", "ls", "-q", tag, values=values).split()
     if ids:
-        image = json.loads(
-            S.docker("image", "inspect", "--platform", "linux/amd64", tag, values=values)
-        )[0]
-        if (image.get("Config", {}).get("Labels") or {}).get(
-            "cv.fincopilot.review-source"
-        ) == digest:
+        image = json.loads(S.docker("image", "inspect", tag, values=values))[0]
+        # Docker28.0/API1.48 cannot inspect with --platform. Verify the
+        # returned platform explicitly before trusting the source label.
+        if (
+            image.get("Os") == "linux"
+            and image.get("Architecture") == "amd64"
+            and ((image.get("Config") or {}).get("Labels") or {}).get("cv.fincopilot.review-source")
+            == digest
+        ):
             print(
                 "Reused " + kind + " review image: production source fingerprint matches.",
                 flush=True,
@@ -251,11 +341,477 @@ def validated_capture_summary(value):
     return value
 
 
+def closed_browser_failure(stderr, returncode):
+    """Project structural Node failure evidence without rendering its message."""
+    if type(stderr) is not str or len(stderr) > 524288:
+        return {"category": "diagnostic_unavailable"}
+    names = (
+        "tenant-identity",
+        "identity-capture",
+        "identity-failure",
+        "credential-revocation",
+        "contact-revocation",
+        "revocation-rollback",
+        "customer-enrollment",
+        "public-brand",
+    )
+    locations = re.findall(r"[/\\](" + "|".join(names) + r")\.mjs:([0-9]{1,6}):[0-9]{1,6}", stderr)
+    return {
+        "category": "browser_process_failed",
+        "exit_code": returncode if type(returncode) is int and -255 <= returncode <= 255 else None,
+        "error_types": sorted(
+            set(
+                re.findall(
+                    r"(?m)^(SyntaxError|TypeError|ReferenceError|TimeoutError|RangeError|Error):",
+                    stderr,
+                )
+            )
+        ),
+        "node_codes": sorted(
+            {
+                code
+                for code in ("ERR_MODULE_NOT_FOUND", "ERR_ASSERTION", "ERR_UNHANDLED_REJECTION")
+                if code in stderr
+            }
+        ),
+        "locations": [[name + ".mjs", int(line)] for name, line in dict.fromkeys(locations)][:6],
+    }
+
+
+def validated_customer_enrollment_summary(value):
+    booleans = {
+        "passed",
+        "closed_denied",
+        "open_customer_join",
+        "invitation_captured",
+        "capture_alone_unenrolled",
+        "invitation_prefetch_unconsumed",
+        "approval_requires_customer_confirmation",
+        "exactly_once_workspace",
+        "customer_admin_denied",
+        "existing_member_not_rejoined",
+        "browser_get_without_origin",
+        "financial_isolation",
+        "fixture_cleanup",
+    }
+    try:
+        assert type(value) is dict and set(value) == booleans | {
+            "scope",
+            "automatic_financial_grants",
+            "external_delivery_verified",
+        }
+        assert all(value[name] is True for name in booleans)
+        assert value["scope"] == "owned-L1-customer-enrollment"
+        assert (
+            type(value["automatic_financial_grants"]) is int
+            and value["automatic_financial_grants"] == 0
+        )
+        assert value["external_delivery_verified"] is False
+    except Exception:
+        raise S.StackError("Missing or unsafe customer enrollment evidence") from None
+    return value
+
+
+def read_customer_enrollment_milestone(path):
+    """Read only the closed proof in this fresh owned diagnostic directory."""
+    try:
+        path = Path(path)
+        parent = path.parent
+        assert os.name == "posix" and path.is_absolute() and path.name == "customer-enrollment.json"
+        directory = parent.lstat()
+        assert parent.resolve() == parent and stat.S_ISDIR(directory.st_mode)
+        assert directory.st_uid == os.geteuid() and stat.S_IMODE(directory.st_mode) == 0o700
+        descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        try:
+            before = os.fstat(descriptor)
+            assert stat.S_ISREG(before.st_mode) and before.st_uid == os.geteuid()
+            assert stat.S_IMODE(before.st_mode) == 0o600 and before.st_nlink == 1
+            assert 0 < before.st_size <= 16384
+            raw = os.read(descriptor, 16385)
+            after = os.fstat(descriptor)
+            assert len(raw) == before.st_size and len(raw) <= 16384
+            assert (
+                before.st_ino,
+                before.st_size,
+                before.st_mtime_ns,
+                before.st_mode,
+                before.st_uid,
+                before.st_nlink,
+            ) == (
+                after.st_ino,
+                after.st_size,
+                after.st_mtime_ns,
+                after.st_mode,
+                after.st_uid,
+                after.st_nlink,
+            )
+        finally:
+            os.close(descriptor)
+
+        def pairs(rows):
+            output = {}
+            for name, item in rows:
+                assert name not in output
+                output[name] = item
+            return output
+
+        def invalid_constant(_value):
+            raise ValueError("Invalid milestone")
+
+        return validated_customer_enrollment_summary(
+            json.loads(
+                raw.decode("utf-8", errors="strict"),
+                object_pairs_hook=pairs,
+                parse_constant=invalid_constant,
+            )
+        )
+    except FileNotFoundError:
+        raise
+    except Exception:
+        raise S.StackError("Customer enrollment milestone unavailable") from None
+
+
+def validated_lease_summary(value):
+    booleans = {
+        "passed",
+        "prechange_lease_issued",
+        "prechange_bearer_valid",
+        "pending_native_code_held",
+        "old_bearers_rejected",
+        "unexpired_authority",
+        "concurrent_refresh_issued",
+    }
+    try:
+        assert type(value) is dict and set(value) == booleans | {
+            "scope",
+            "refresh_outcome",
+            "pending_code_outcome",
+            "pending",
+        }
+        assert all(value[name] is True for name in booleans)
+        assert value["scope"] == "owned-L1-old-refresh-and-pending-code-subset"
+        assert value["refresh_outcome"] in {"invalid_grant", "issued_api_denied"}
+        assert value["pending_code_outcome"] in {"invalid_grant", "issued_api_denied"}
+        assert value["pending"] == ["CR-06-concurrent", "CR-07", "CR-08", "CR-10", "CR-12-complete"]
+    except Exception:
+        raise S.StackError("Missing or unsafe old credential lease evidence") from None
+    return value
+
+
+def validated_offline_summary(value):
+    booleans = {
+        "passed",
+        "offline_grant_denied",
+        "no_token_redemption",
+        "same_identity",
+        "scope_only_change",
+    }
+    try:
+        assert type(value) is dict and set(value) == booleans | {"scope", "denial", "pending"}
+        assert all(value[name] is True for name in booleans)
+        assert value["scope"] == "owned-L1-offline-grant-denial-subset"
+        assert value["denial"] in {"invalid_scope_callback", "invalid_scope_response"}
+        assert value["pending"] == [
+            "CR-07-restart",
+            "CR-07-existing-offline-authority",
+            "CR-06",
+            "CR-08",
+            "CR-10",
+            "CR-12-complete",
+        ]
+    except Exception:
+        raise S.StackError("Missing or unsafe offline grant denial evidence") from None
+    return value
+
+
+def validated_password_revocation_summary(value):
+    booleans = {
+        "two_independent_sso",
+        "old_cookies_rejected",
+        "old_bearers_rejected",
+        "old_sso_rejected",
+        "initiating_cookie_rejected",
+        "logout_unchecked",
+        "unrelated_subject_valid",
+        "fresh_same_identity",
+        "old_password_rejected",
+        "reset_replay_denied",
+    }
+    try:
+        assert isinstance(value, dict) and set(value) == booleans | {
+            "passed",
+            "scope",
+            "callback",
+            "native_reset_status",
+            "pending",
+            "old_authority_leases",
+            "offline_grant_denial",
+        }
+        assert value["passed"] is True and all(value[name] is True for name in booleans)
+        assert value["scope"] == "owned-L1-password-revocation-subset"
+        validated_lease_summary(value["old_authority_leases"])
+        validated_offline_summary(value["offline_grant_denial"])
+        assert value["callback"] in {"dropped", "not_issued"}
+        assert type(value["native_reset_status"]) is int and value["native_reset_status"] in {
+            200,
+            302,
+            303,
+        }
+        assert value["pending"] == [
+            "CR-03",
+            "CR-04-complete",
+            "CR-05",
+            "CR-06",
+            "CR-07",
+            "CR-08",
+            "CR-10",
+            "CR-12-complete",
+        ]
+    except Exception:
+        raise S.StackError("Missing or unsafe password revocation subset evidence") from None
+    return value
+
+
+def validated_contact_revocation_summary(value):
+    booleans = {
+        "fresh_native_reauthentication",
+        "captured_new_contact_action",
+        "pending_old_contact_unchanged",
+        "abandoned_form_unchanged",
+        "pending_new_contact_login_denied",
+        "pending_old_login_requires_confirmation",
+        "after_remove_contact_rolled_back",
+        "existing_membership_preserved",
+        "dormant_session_removed",
+        "concurrent_protected_request_checked",
+        "concurrent_old_sso_denied",
+        "tampered_action_denied",
+        "old_cookies_rejected",
+        "old_bearers_rejected",
+        "old_sso_rejected",
+        "initiating_sso_rejected",
+        "logout_unchecked",
+        "fresh_verified_new_contact",
+        "immutable_identity_preserved",
+        "old_contact_login_denied",
+        "stable_username_login",
+        "replay_denied",
+        "unrelated_subject_valid",
+    }
+    try:
+        assert isinstance(value, dict) and set(value) == booleans | {
+            "passed",
+            "scope",
+            "callback",
+            "native_submit_status",
+            "old_contact_notice",
+            "memberships",
+            "pending",
+        }
+        assert value["passed"] is True and all(value[name] is True for name in booleans)
+        assert value["scope"] == "owned-L1-contact-revocation-subset"
+        assert value["callback"] in {"dropped", "not_issued"}
+        assert type(value["native_submit_status"]) is int and value["native_submit_status"] in {
+            200,
+            302,
+            303,
+        }
+        assert value["old_contact_notice"] == "verified_old_contact_notice"
+        assert type(value["memberships"]) is int and value["memberships"] == 0
+        assert value["pending"] == [
+            "CR-03-complete",
+            "CR-04-complete",
+            "CR-05",
+            "CR-06",
+            "CR-07",
+            "CR-08",
+            "CR-10",
+            "CR-12-complete",
+        ]
+    except Exception:
+        raise S.StackError("Missing or unsafe contact revocation subset evidence") from None
+    return value
+
+
+def validated_rollback_summary(value):
+    booleans = {
+        "passed",
+        "native_policy_rejected",
+        "before_remove_rolled_back",
+        "after_remove_rolled_back",
+        "native_hook_deltas",
+        "stable_identity",
+        "unrelated_subject_valid",
+        "fault_disabled",
+    }
+    try:
+        assert isinstance(value, dict) and set(value) == booleans | {"scope", "pending"}
+        assert all(value[name] is True for name in booleans)
+        assert value["scope"] == "owned-L1-native-password-rollback-subset"
+        assert value["pending"] == [
+            "CR-03",
+            "CR-04-complete",
+            "CR-06",
+            "CR-07",
+            "CR-08",
+            "CR-10",
+            "CR-12-complete",
+        ]
+    except Exception:
+        raise S.StackError("Missing or unsafe native rollback subset evidence") from None
+    return value
+
+
+def validated_customer_enrollment_probe(value):
+    """Email signup and P2-41 only; recovery/revocation remain explicitly unexecuted."""
+    booleans = {
+        "passed",
+        "email_verified",
+        "password_set_after_verification",
+        "signup_password_login",
+        "immutable_identity_preserved",
+    }
+    try:
+        assert type(value) is dict and set(value) == booleans | {
+            "scope",
+            "enrollment",
+            "automatic_memberships",
+            "external_delivery_verified",
+            "recovery",
+            "revocation",
+            "pending",
+        }
+        assert all(value[name] is True for name in booleans)
+        assert value["scope"] == "owned-L1-email-signup-and-customer-enrollment"
+        assert value["enrollment"] == "verified-owned-fixture"
+        assert type(value["automatic_memberships"]) is int and value["automatic_memberships"] == 0
+        assert value["external_delivery_verified"] is False
+        assert value["recovery"] == value["revocation"] == "not_executed"
+        assert type(value["pending"]) is list and value["pending"] == [
+            "P2-42-credential-recovery-and-revocation"
+        ]
+    except Exception:
+        raise S.StackError("Missing or unsafe customer enrollment probe evidence") from None
+    return value
+
+
+def validate_action_expiry(value):
+    names = {
+        "passed",
+        "reset_expired",
+        "contact_expired",
+        "cross_purpose_rejected",
+        "previous_contact_verified",
+        "identity_preserved",
+    }
+    if type(value) is not dict or set(value) != names or not all(v is True for v in value.values()):
+        raise S.StackError("Incomplete owned action expiry evidence")
+
+
+def validated_email_lifecycle_summary(value):
+    """Native identity probe only; pending task criteria cannot become passes."""
+    booleans = {
+        "passed",
+        "email_verified",
+        "password_set_after_verification",
+        "signup_password_login",
+        "new_password_login",
+        "old_password_rejected",
+        "immutable_identity_preserved",
+        "reset_replay_denied",
+    }
+    try:
+        assert isinstance(value, dict) and set(value) == booleans | {
+            "scope",
+            "automatic_memberships",
+            "external_delivery_verified",
+            "contact_change",
+            "all_old_sessions",
+            "enrollment",
+            "credential_revocation",
+            "contact_revocation",
+            "credential_rollback",
+        }
+        assert all(value[name] is True for name in booleans)
+        assert value["scope"] == "owned-L1-email-password-probe"
+        assert type(value["automatic_memberships"]) is int and value["automatic_memberships"] == 0
+        assert value["external_delivery_verified"] is False
+        assert value["contact_change"] == "verified-contact-subset"
+        assert value["all_old_sessions"] == "verified-password-and-contact-subsets"
+        assert value["enrollment"] == "verified-owned-fixture"
+        validated_password_revocation_summary(value["credential_revocation"])
+        validated_contact_revocation_summary(value["contact_revocation"])
+        validated_rollback_summary(value["credential_rollback"])
+    except Exception:
+        raise S.StackError("Missing or unsafe native email lifecycle probe evidence") from None
+    return value
+
+
+def browser_suite_timeout(capture_delivery, email_lifecycle, customer_enrollment_only):
+    # Only the combined recovery, rollback and contact suite includes all
+    # sequential issuer checks. Individual browser, SQL and issuer limits stay fixed.
+    if email_lifecycle and not customer_enrollment_only:
+        return 900
+    return 600 if capture_delivery else 360
+
+
+def configure_email_lifecycle_realm(realm):
+    """Keep the pinned native email-before-password order in this owned fixture."""
+    realm["resetPasswordAllowed"] = True
+    realm["passwordPolicy"] = "length(12)"
+    realm["requiredActions"] = [
+        {
+            "alias": action,
+            "providerId": action,
+            "name": title,
+            "enabled": True,
+            "defaultAction": False,
+            "priority": priority,
+        }
+        for action, title, priority in (
+            ("VERIFY_EMAIL", "Verify Email", 50),
+            ("UPDATE_PASSWORD", "Update Password", 57),
+            ("UPDATE_EMAIL", "Update Email", 70),
+        )
+    ]
+
+
 def issuer_logging_environment(capture_delivery=False):
     """The private capture fixture suppresses contact-bearing issuer event details."""
     if type(capture_delivery) is not bool:
         raise S.StackError("Invalid owned identity logging mode")
-    return {"KC_LOG_LEVEL": "INFO,org.keycloak.events:OFF"} if capture_delivery else {}
+    return (
+        {"KC_LOG_LEVEL": "INFO,org.keycloak.events:OFF,org.keycloak.services:OFF"}
+        if capture_delivery
+        else {}
+    )
+
+
+def preflight_credential_revocation(capture, capture_module):
+    """Reject an unowned issuer or stale extension before exposing browser controls."""
+    try:
+        capture._guard()
+        # Observe directly. Do not arm cleanup or disarm a pre-existing fault.
+        observed = capture_module.revocation_policy_receipt(
+            capture._admin("revocation_policy", mode="observe")
+        )
+        if (
+            observed["fault_mode"] is not None
+            or observed["before_remove_faults"] != 0
+            or observed["after_remove_faults"] != 0
+        ):
+            raise ValueError
+        lease = capture._admin("lease_policy")
+        if (
+            type(lease) is not dict
+            or set(lease) != {"ok", "access_code_lifespan"}
+            or lease["ok"] is not True
+            or type(lease["access_code_lifespan"]) is not int
+            or not 3 <= lease["access_code_lifespan"] <= 86400
+        ):
+            raise ValueError
+    except Exception:
+        raise S.StackError("Owned revocation issuer preflight failed") from None
 
 
 def hosted_module():
@@ -267,12 +823,22 @@ def hosted_module():
     return value
 
 
+def hosted_import_module():
+    definition = importlib.util.spec_from_file_location(
+        "quiltt_hosted_import_carrier", Path(__file__).with_name("quiltt-hosted-import-carrier.py")
+    )
+    value = importlib.util.module_from_spec(definition)
+    definition.loader.exec_module(value)
+    return value
+
+
 def hosted_command(value):
     if (
         not isinstance(value, dict)
         or set(value) != {"op"}
         or type(value["op"]) is not str
-        or value["op"] not in {"enroll", "arm", "status", "cleanup", "abort"}
+        or value["op"]
+        not in {"enroll", "arm", "status", "cleanup", "abort", "prepare_import", "execute_import"}
     ):
         raise S.StackError("Invalid hosted fixture command")
     return value["op"]
@@ -371,6 +937,7 @@ class HostedControl:
         self.configuration_id = str(UUID(configuration_id))
         self.configuration = None
         self.actor = self.workspace = None
+        self.imports = None
 
     def db(self, statement):
         self.ownership()
@@ -527,8 +1094,29 @@ class HostedControl:
             + self.configuration_id
             + "' AND status<>'revoked';SELECT 'true'::jsonb;"
         )
+        if self.imports is not None:
+            self.imports.revoke()
         rows = self.projection()
+        unresolved_query = (
+            "SELECT to_jsonb(count(*)) FROM app.sandbox_connector_sessions s JOIN app.sandbox_connector_attempts a ON a.id=s.attempt_id WHERE a.configuration_id='"
+            + self.configuration_id
+            + "' AND (s.cleanup_outcome IS NULL OR s.ciphertext IS NOT NULL);"
+        )
+
+        def remaining_sessions():
+            count = self.db(unresolved_query)
+            if type(count) is not int or count < 0:
+                raise S.StackError("Owned hosted session cleanup cannot be verified")
+            return count
+
+        uncertain = False
+        try:
+            unresolved = remaining_sessions()
+        except Exception:
+            unresolved, uncertain = None, True
         for _ in range(3):
+            if uncertain or unresolved == 0:
+                break
             try:
                 self.compose(
                     "exec",
@@ -540,18 +1128,25 @@ class HostedControl:
                     stdin=json.dumps({"nonce": self.nonce}),
                     timeout=25,
                 )
+                unresolved = remaining_sessions()
             except Exception:
-                return {"phase": "cleanup_pending", "cleanup": "pending"}
-            unresolved = self.db(
-                "SELECT to_jsonb(count(*)) FROM app.sandbox_connector_sessions s JOIN app.sandbox_connector_attempts a ON a.id=s.attempt_id WHERE a.configuration_id='"
-                + self.configuration_id
-                + "' AND (s.cleanup_outcome IS NULL OR s.ciphertext IS NOT NULL);"
-            )
-            if type(unresolved) is not int:
-                raise S.StackError("Owned hosted session cleanup cannot be verified")
+                uncertain = True
+                break
             if unresolved == 0:
                 break
             time.sleep(1)
+        # No synchronous private executor or API acquisition may survive into
+        # upstream deletion. Failed stop retains the sole recovery state.
+        try:
+            self.compose("stop", "--timeout", "15", "api", timeout=45)
+        except Exception:
+            raise S.StackError("Owned hosted API shutdown unavailable") from None
+        try:
+            unresolved = remaining_sessions()
+        except Exception:
+            return {"phase": "cleanup_pending", "cleanup": "pending"}
+        if uncertain or unresolved != 0:
+            return {"phase": "cleanup_pending", "cleanup": "pending"}
         result = self.fixture.cleanup(
             self.module.ProfileCleanupPort(
                 self.configuration["provider"]["api_key"], self.configuration["environment_id"]
@@ -572,6 +1167,12 @@ class HostedControl:
             return self.arm()
         if operation == "status":
             return self.status()
+        if operation in {"prepare_import", "execute_import"}:
+            if self.imports is None:
+                raise S.StackError("Owned hosted import unavailable")
+            return (
+                self.imports.prepare() if operation == "prepare_import" else self.imports.execute()
+            )
         if self.fixture.teardown_safe:
             return {"phase": "cleanup_complete", "cleanup": "clean"}
         return self.cleanup()
@@ -642,10 +1243,10 @@ def hosted_recover(run_directory):
         raise S.StackError("Owned hosted recovery directory denied")
     private = fixture.directory
     runtime = module.read_private(private / "runtime.private.json")
-    if (
-        set(runtime) != {"subject", "configuration_id", "project"}
-        or runtime["project"] != "fincopilot-p225-" + fixture.nonce[:12]
-    ):
+    import_tools = hosted_import_module()
+    try:
+        import_tools.runtime_metadata(runtime, "fincopilot-p225-" + fixture.nonce[:12])
+    except Exception:
         raise S.StackError("Owned hosted recovery metadata denied")
     values = {}
     env_path = private / "synthetic.env"
@@ -713,6 +1314,10 @@ def hosted_recover(run_directory):
         runtime["configuration_id"],
     )
     control.configuration = fixture.operator_configuration()
+    if "worker_principal_id" in runtime:
+        control.imports = import_tools.ImportControl(
+            control, S.ROOT, worker_principal_id=runtime["worker_principal_id"]
+        )
     try:
         # Stop inbound requests first. Start only SQL, disable acquisition durably,
         # then allow the cleanup-only API process to access retained session escrow.
@@ -723,6 +1328,8 @@ def hosted_recover(run_directory):
             + control.configuration_id
             + "' AND status<>'revoked';SELECT 'true'::jsonb;"
         )
+        if control.imports is not None:
+            control.imports.revoke()
         config = module.read_private(private / "compose.json")
         config["services"]["api"]["environment"]["FINCOPILOT_HOSTED_PRIVACY_REQUIRED"] = "1"
         temporary = private / "compose-recovery.private.json"
@@ -749,7 +1356,137 @@ def hosted_recover(run_directory):
     hosted_dispose(fixture)
 
 
-def main(capture_delivery=False, hosted_run_dir=None):
+def verify_broker_storage(compose, realm, upstream, social=None):
+    """Read aggregate outcomes from the nonce-owned disposable databases only."""
+
+    def check(database, role, query):
+        result = compose(
+            "exec",
+            "-T",
+            "postgres",
+            "psql",
+            "-U",
+            role,
+            "-d",
+            database,
+            "-XAtq",
+            "-v",
+            "ON_ERROR_STOP=1",
+            stdin="BEGIN READ ONLY; " + query + "; ROLLBACK;",
+        )
+        if result.strip() != "t":
+            raise S.StackError("Broker persistence invariant failed")
+
+    alias = {None: "owned-oidc", "google": "owned-google", "facebook": "owned-facebook"}[social]
+    ids = {u["username"]: str(UUID(u["id"])) for u in realm["users"]}
+    for u in upstream["users"]:
+        if social and not re.fullmatch("[0-9]{19}", u["id"]):
+            raise S.StackError("Unexpected synthetic subject")
+        ids[u["username"]] = u["id"] if social else str(UUID(u["id"]))
+    check(
+        "keycloak_dev",
+        "keycloak_dev",
+        f"""
+        SELECT count(*)=2 AND count(token)=0 AND count(distinct federated_user_id)=2
+          AND count(*) FILTER (WHERE user_id='{ids["locked"]}' AND federated_user_id='{ids["only"]}')=1
+          AND count(*) FILTER (WHERE user_id IN ('{ids["local"]}','{ids["other"]}')
+                                   AND federated_user_id='{ids["minimal"]}')=1
+        FROM federated_identity WHERE identity_provider='{alias}'
+    """,
+    )
+    check(
+        "fincopilot_demo",
+        "fincopilot_migrator",
+        f"""
+        SELECT count(distinct u.id)=3 AND count(m.user_id)=0
+          AND bool_and(u.oidc_issuer='http://localhost:18080/realms/fincopilot-dev')
+          AND bool_and(u.oidc_subject IN ('{ids["local"]}','{ids["other"]}','{ids["locked"]}'))
+        FROM app.users u LEFT JOIN app.tenant_memberships m ON m.user_id=u.id
+        WHERE u.oidc_subject IN ('{"','".join(ids.values())}')
+    """,
+    )
+
+
+def broker_browser(
+    ports, passwords, social=None, actors=None, admission=None, admission_actor=None
+):
+    result = subprocess.run(
+        ["node", "apps/web/tests/tenant-identity.mjs"],
+        cwd=S.ROOT,
+        input=json.dumps(
+            {
+                "broker_lifecycle": True,
+                **({"social": social, "actors": actors} if social else {}),
+                **(
+                    {"admission": admission, "admissionActor": admission_actor}
+                    if admission is not None
+                    else {}
+                ),
+                "web": "http://" + ports[0],
+                "idp": "http://" + ports[1],
+                "passwords": passwords,
+            }
+        ),
+        text=True,
+        capture_output=True,
+        timeout=420,
+    )
+    if result.returncode:
+        match = re.search(
+            r"failed at: (broker [a-z -]{1,96}) last HTTP ([0-9]{1,3})", result.stderr
+        )
+        print("BROKER_FAILURE", match.groups() if match else "browser", flush=True)
+        raise S.StackError("Broker browser failed")
+    expected = set(
+        "passed local_login same_email_unlinked cancellation_denied wrong_proof_denied missing_email_linked old_sessions_denied conflict_denied unlink_verified last_method_preserved stable_identity automatic_membership_absent race_one_winner stale_unlink_denied".split()
+    )
+    if admission is not None:
+        expected = {"passed", "method_denied", "explicit_join"}
+    proof = json.loads(result.stdout)
+    if (
+        type(proof) is not dict
+        or set(proof) != expected
+        or not all(x is True for x in proof.values())
+    ):
+        raise S.StackError("Incomplete broker proof")
+    return proof
+
+
+def main(
+    capture_delivery=False,
+    hosted_run_dir=None,
+    email_lifecycle=False,
+    customer_enrollment_only=False,
+    action_expiry=False,
+    phone_lifecycle=False,
+    broker_lifecycle=False,
+    social=None,
+):
+    if social is not None:
+        if social not in ("google", "facebook") or broker_lifecycle is not False:
+            raise S.StackError("Select one owned provider")
+        broker_lifecycle = True
+    if (
+        any(
+            type(value) is not bool
+            for value in (capture_delivery, email_lifecycle, customer_enrollment_only)
+        )
+        or sum((capture_delivery, email_lifecycle, customer_enrollment_only)) > 1
+    ):
+        raise S.StackError("Select only one owned identity capture mode")
+    if type(action_expiry) is not bool or (action_expiry and not email_lifecycle):
+        raise S.StackError("Action expiry requires isolated email lifecycle")
+    email_lifecycle = email_lifecycle or customer_enrollment_only
+    capture_delivery = capture_delivery or email_lifecycle
+    if type(phone_lifecycle) is not bool or (
+        phone_lifecycle and (capture_delivery or hosted_run_dir is not None)
+    ):
+        raise S.StackError("Phone verification requires its own disposable run")
+    if type(broker_lifecycle) is not bool or (
+        broker_lifecycle and (capture_delivery or phone_lifecycle or hosted_run_dir is not None)
+    ):
+        raise S.StackError("Broker verification requires a separate disposable run")
+    email_lifecycle = email_lifecycle or phone_lifecycle or broker_lifecycle
     if capture_delivery and hosted_run_dir is not None:
         raise S.StackError("Hosted provider and identity capture are separate fixture modes")
     fixture = module = None
@@ -776,6 +1513,9 @@ def main(capture_delivery=False, hosted_run_dir=None):
     if shutil.disk_usage("/").free < 2 * 1024**3:
         raise S.StackError("Insufficient compact-VM disk headroom for isolated identity review.")
     nonce = fixture.nonce if fixture else secrets.token_hex(16)
+    import_tools = hosted_import_module() if fixture else None
+    worker_password = secrets.token_hex(32) if fixture else None
+    worker_principal_id = str(uuid4()) if fixture else None
     project = ("fincopilot-p225-" if fixture else "fincopilot-p005-") + nonce[:12]
     values = {
         "APP_ENV": "development",
@@ -915,6 +1655,8 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
         realm["users"][0]["id"] = subject
         realm["users"][0]["credentials"][0]["value"] = values["FINCOPILOT_DEMO_PASSWORD"]
         realm["registrationAllowed"] = True
+        if email_lifecycle:
+            configure_email_lifecycle_realm(realm)
         realm["clients"] = [
             {"clientId": "fincopilot-api", "enabled": True, "bearerOnly": True},
             {
@@ -953,6 +1695,97 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
                 ],
             },
         ]
+        if email_lifecycle:
+            realm["id"] = "fc-" + nonce
+            realm.setdefault("attributes", {})["fincopilot.capture.instance"] = nonce
+            realm["clients"][1]["protocolMappers"].append(
+                {
+                    "name": "owned-revocation-bff-audience",
+                    "protocol": "openid-connect",
+                    "protocolMapper": "oidc-audience-mapper",
+                    "consentRequired": False,
+                    "config": {
+                        "included.client.audience": "fincopilot-bff",
+                        "id.token.claim": "false",
+                        "access.token.claim": "true",
+                        "introspection.token.claim": "true",
+                    },
+                }
+            )
+            api["environment"]["FINCOPILOT_SANDBOX_CREDENTIAL_REVOCATION"] = "true"
+        if phone_lifecycle:
+            delivery_key = secrets.token_hex(32)
+            api["environment"]["FINCOPILOT_SANDBOX_PHONE"] = "true"
+            realm["attributes"]["fincopilot.phone.instance"] = nonce
+            realm.update(
+                registrationAllowed=False,
+                resetPasswordAllowed=False,
+                verifyEmail=False,
+                loginWithEmailAllowed=False,
+                users=[],
+                browserFlow="owned-phone",
+                authenticationFlows=[
+                    {
+                        "alias": "owned-phone",
+                        "providerId": "basic-flow",
+                        "topLevel": True,
+                        "builtIn": False,
+                        "authenticationExecutions": [
+                            {
+                                "authenticator": "fincopilot-phone",
+                                "authenticatorFlow": False,
+                                "requirement": "REQUIRED",
+                                "priority": 10,
+                                "userSetupAllowed": False,
+                            }
+                        ],
+                    }
+                ],
+            )
+            realm["clients"][1]["protocolMappers"].append(
+                {
+                    "name": "owned-phone-proof",
+                    "protocol": "openid-connect",
+                    "protocolMapper": "oidc-usersessionmodel-note-mapper",
+                    "consentRequired": False,
+                    "config": {
+                        "user.session.note": "fc_phone",
+                        "claim.name": "fc_phone",
+                        "jsonType.label": "String",
+                        "access.token.claim": "true",
+                        "id.token.claim": "false",
+                    },
+                }
+            )
+        if broker_lifecycle:
+            spec = importlib.util.spec_from_file_location(
+                "owned_broker", S.ROOT / "scripts/identity-broker-fixture.py"
+            )
+            broker = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(broker)
+            passwords = {actor: secrets.token_hex(32) for actor in broker.ACTORS}
+            broker_secret = secrets.token_hex(32)
+            upstream = broker.configure(realm, nonce, passwords, broker_secret)
+            actors = {}
+            if social:
+                spec = importlib.util.spec_from_file_location(
+                    "social_fixture", S.ROOT / f"scripts/owned-{social}.py"
+                )
+                module_social = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(module_social)
+                broker.social_fixture(realm, upstream, social, module_social.SUBJECTS)
+                actors = {
+                    name: secrets.token_hex(32)
+                    for name in sorted(set(module_social.SUBJECTS) | {"cancel"})
+                }
+                services["social"] = broker.private_service(
+                    common, S.ROOT, api["image"], social, broker_secret, actors
+                )
+                api["environment"]["FINCOPILOT_SANDBOX_SOCIAL"] = "true"
+            else:
+                upstream_dir = private / "upstream"
+                upstream_dir.mkdir(mode=0o700)
+                upstream_file = write_realm_fixture(upstream_dir, upstream)
         realm_file = write_realm_fixture(private, realm)
         services["keycloak"] = {
             **common,
@@ -961,7 +1794,9 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
             "cpus": 1.0,
             "command": ["start-dev", "--import-realm"],
             "environment": {
-                **issuer_logging_environment(capture_delivery),
+                **issuer_logging_environment(
+                    capture_delivery or phone_lifecycle or broker_lifecycle
+                ),
                 "KC_DB": "postgres",
                 "KC_DB_URL": "jdbc:postgresql://postgres:5432/keycloak_dev",
                 "KC_DB_USERNAME": "keycloak_dev",
@@ -987,6 +1822,52 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
                 "retries": 40,
             },
         }
+        if email_lifecycle:
+            services["keycloak"]["image"] = "fincopilot-keycloak-revocation-test:dev"
+            if not customer_enrollment_only and not phone_lifecycle and not broker_lifecycle:
+                services["keycloak"]["environment"][
+                    "KC_SPI_EVENTS_LISTENER__FINCOPILOT_CREDENTIAL_REVOCATION__REFRESH_OVERLAP"
+                ] = nonce
+            services["keycloak"]["environment"].update(
+                {
+                    "KC_SPI_EVENTS_LISTENER__FINCOPILOT_CREDENTIAL_REVOCATION__ENVIRONMENT": "synthetic-owned",
+                    "KC_SPI_EVENTS_LISTENER__FINCOPILOT_CREDENTIAL_REVOCATION__INSTANCE_ID": nonce,
+                    "KC_SPI_EVENTS_LISTENER__FINCOPILOT_CREDENTIAL_REVOCATION__REALM_ID": "fc-"
+                    + nonce,
+                    "KC_SPI_EVENTS_LISTENER__FINCOPILOT_CONTACT_NOTICE__ENVIRONMENT": "synthetic-owned",
+                    "KC_SPI_EVENTS_LISTENER__FINCOPILOT_CONTACT_NOTICE__INSTANCE_ID": nonce,
+                    "KC_SPI_EVENTS_LISTENER__FINCOPILOT_CONTACT_NOTICE__REALM_ID": "fc-" + nonce,
+                }
+            )
+        if phone_lifecycle:
+            services["keycloak"]["healthcheck"]["retries"] = 46
+            services["keycloak"]["environment"].update(
+                {
+                    "KC_SPI_AUTHENTICATOR__FINCOPILOT_PHONE__ENVIRONMENT": "synthetic-owned",
+                    "KC_SPI_AUTHENTICATOR__FINCOPILOT_PHONE__INSTANCE_ID": nonce,
+                    "KC_SPI_AUTHENTICATOR__FINCOPILOT_PHONE__DELIVERY_KEY": delivery_key,
+                    "KC_SPI_AUTHENTICATOR__FINCOPILOT_PHONE__INDEX_KEY": secrets.token_hex(32),
+                    "KC_SPI_AUTHENTICATOR__FINCOPILOT_PHONE__RECOVERY_KEY": secrets.token_hex(32),
+                }
+            )
+        if broker_lifecycle:
+            issuer = services["keycloak"]
+            if social:
+                issuer["environment"]["FC_SOCIAL_PROVIDER"] = social
+                # V1 always retains upstream tokens even when storeToken is false.
+                issuer["environment"]["KC_FEATURES"] = "identity-brokering-api:v2"
+            else:
+                issuer["volumes"].append(
+                    str(upstream_file) + ":/opt/keycloak/data/import/owned-upstream-realm.json:ro"
+                )
+            issuer["healthcheck"]["retries"] = 46
+            issuer["environment"].update(
+                {
+                    "KC_SPI_AUTHENTICATOR__FINCOPILOT_BROKER__ENVIRONMENT": "synthetic-owned",
+                    "KC_SPI_AUTHENTICATOR__FINCOPILOT_BROKER__INSTANCE_ID": nonce,
+                    "KC_LOG_LEVEL": "WARN,org.keycloak.events:OFF,org.keycloak.services:OFF,org.keycloak.broker:OFF",
+                }
+            )
         services["web"] = {
             **common,
             "image": "fincopilot-web-tenant-test:dev",
@@ -1005,6 +1886,13 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
                 "retries": 20,
             },
         }
+        gateway_file = S.ROOT / "infrastructure/compose/Caddyfile"
+        if social:
+            gateway_source = broker.social_gateway(gateway_file.read_text(), social)
+            gateway_file = private / "Caddyfile"
+            with gateway_file.open("x") as stream:
+                stream.write(gateway_source)
+                os.fchmod(stream.fileno(), 0o644)
         services["gateway"] = {
             **common,
             "image": "docker.io/library/caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0",
@@ -1017,9 +1905,7 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
                 "/data:uid=1000,gid=1000,size=1m",
                 "/config:uid=1000,gid=1000,size=1m",
             ],
-            "volumes": [
-                str(S.ROOT / "infrastructure/compose/Caddyfile") + ":/etc/caddy/Caddyfile:ro"
-            ],
+            "volumes": [str(gateway_file) + ":/etc/caddy/Caddyfile:ro"],
         }
         config = {
             "services": services,
@@ -1038,6 +1924,8 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
             if result.returncode:
                 raise S.StackError("Owned hosted private storage preparation unavailable")
             hosted_service_configuration(services, fixture)
+            import_tools.create_storage(fixture)
+            import_tools.mount(services, fixture, S.ROOT)
         compose_file = private / "compose.json"
         compose_file.write_text(json.dumps(config))
         compose_file.chmod(0o600)
@@ -1061,20 +1949,27 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
             ids = S.docker(
                 "ps", "-aq", "--filter", "label=com.docker.compose.project=" + project
             ).split()
-            if ids:
-                for item in json.loads(S.docker("inspect", *ids)):
-                    if item["Config"]["Labels"].get("cv.fincopilot.test-run") != nonce:
-                        raise S.StackError(
-                            "Refused: isolated identity container ownership mismatch."
-                        )
+            inspected = json.loads(S.docker("inspect", *ids)) if ids else []
+            for item in inspected:
+                if item["Config"]["Labels"].get("cv.fincopilot.test-run") != nonce:
+                    raise S.StackError("Refused: isolated identity container ownership mismatch.")
             names = S.docker("network", "ls", "--format", "{{.Name}}").splitlines()
-            for suffix in ("private", "loopback"):
-                if project + "_" + suffix in names:
-                    network = json.loads(S.docker("network", "inspect", project + "_" + suffix))[0]
-                    if network["Labels"].get("cv.fincopilot.test-run") != nonce or network[
-                        "Internal"
-                    ] != (suffix == "private"):
+            expected = {
+                project + "_" + suffix: suffix == "private"
+                for suffix in ("private", "loopback")
+                if project + "_" + suffix in names
+            }
+            if expected:
+                networks = json.loads(S.docker("network", "inspect", *expected))
+                if len(networks) != len(expected) or {n["Name"] for n in networks} != set(expected):
+                    raise S.StackError("Refused: isolated identity networks unavailable.")
+                for network in networks:
+                    if (
+                        network["Labels"].get("cv.fincopilot.test-run") != nonce
+                        or network["Internal"] != expected[network["Name"]]
+                    ):
                         raise S.StackError("Refused: isolated identity network ownership mismatch.")
+            return [item for item in inspected if item["State"]["Running"]]
 
         if S.docker("ps", "-aq", "--filter", "label=com.docker.compose.project=" + project).strip():
             raise S.StackError("Refused: isolated identity project already exists.")
@@ -1084,7 +1979,31 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
         )
         build_review_image("api", values)
         build_review_image("web", values)
+        if email_lifecycle:
+            # Serialized by this script's existing compact-VM verification lock.
+            S.docker(
+                "build",
+                "--platform",
+                "linux/amd64",
+                "--file",
+                "infrastructure/keycloak-revocation/Dockerfile",
+                "--tag",
+                "fincopilot-keycloak-revocation-test:dev",
+                ".",
+                values=values,
+                timeout=1200,
+            )
+            policy_image = json.loads(
+                S.docker("image", "inspect", "fincopilot-keycloak-revocation-test:dev")
+            )[0]
+            if (
+                policy_image["Config"]["Labels"].get("cv.fincopilot.identity-policy")
+                != "owned-credential-revocation-v1"
+                or policy_image["Config"]["Labels"].get("cv.fincopilot.issuer-version") != "26.8.2"
+            ):
+                raise S.StackError("Owned revocation issuer image attestation failed")
         capture = hosted = None
+        enrollment_milestone_path = None
         try:
             if capture_delivery:
                 spec = importlib.util.spec_from_file_location(
@@ -1118,7 +2037,29 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
                     env_file=env_file,
                     docker=S.docker,
                     ownership=ownership,
+                    email_lifecycle=email_lifecycle,
                 )
+            if (capture_delivery and email_lifecycle) or social:
+                enrollment_run = str(uuid4()) if social else capture._run
+                enrollment_api = config["services"]["api"]
+                enrollment_api["environment"].update(
+                    {
+                        "FINCOPILOT_CUSTOMER_ENROLLMENT_CONTROL_FILE": "/tmp/customer-enrollment-native/control.json",
+                        "FINCOPILOT_ENROLLMENT_FIXTURE_RUN": enrollment_run,
+                    }
+                )
+                startup = enrollment_api["command"][2]
+                marker = "os.execvp('fincopilot-api',['fincopilot-api','serve'])"
+                if startup.count(marker) != 1:
+                    raise S.StackError("Owned enrollment startup source changed")
+                prepare = """enrollment=Path('/tmp/customer-enrollment-native');enrollment.mkdir(mode=0o700)
+enrollment_control=enrollment/'control.json'
+enrollment_control.write_text(json.dumps({'app_env':'development','data_mode':'synthetic','instance_id':os.environ['FINCOPILOT_INSTANCE_ID'],'run_id':os.environ['FINCOPILOT_ENROLLMENT_FIXTURE_RUN'],'master_key':secrets.token_hex(32)}))
+enrollment_control.chmod(0o600)
+"""
+                enrollment_api["command"][2] = startup.replace(marker, prepare + marker)
+                compose_file.write_text(json.dumps(config))
+                compose_file.chmod(0o600)
             print(
                 "Starting disposable PG/Redis/Keycloak with synthetic credentials.",
                 flush=True,
@@ -1134,6 +2075,8 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
                     "redis",
                     timeout=120,
                 )
+                if fixture:
+                    import_tools.create_worker_role(compose, ownership, nonce, worker_password)
                 compose("run", "--rm", "--no-deps", "migrate", timeout=60)
                 if fixture:
 
@@ -1157,20 +2100,20 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
                             "subject": subject,
                             "configuration_id": hosted.configuration_id,
                             "project": project,
+                            "worker_principal_id": worker_principal_id,
                         },
                     )
-                compose(
-                    "up",
-                    "-d",
-                    "--wait",
-                    "--wait-timeout",
-                    "240",
-                    "keycloak",
-                    "api",
-                    "web",
-                    "gateway",
-                    timeout=270,
-                )
+                    hosted.imports = import_tools.ImportControl(
+                        hosted,
+                        S.ROOT,
+                        worker_principal_id=worker_principal_id,
+                        worker_password=worker_password,
+                    )
+                    hosted.imports.enroll()
+                    worker_password = None
+                if social:
+                    compose("up", "-d", "--no-deps", "social")
+                start_identity_services(compose)
             except S.StackError:
                 print_startup_diagnostics(project, nonce)
                 raise
@@ -1185,7 +2128,12 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
                     "-c",
                     probe_source,
                     stdin=json.dumps(
-                        {"instance_id": nonce, "password": values["KEYCLOAK_ADMIN_PASSWORD"]}
+                        {
+                            "instance_id": nonce,
+                            "password": values["KEYCLOAK_ADMIN_PASSWORD"],
+                            **({"owned_broker": True} if broker_lifecycle else {}),
+                            **({"social": social} if social else {}),
+                        }
                     ),
                     timeout=40,
                 )
@@ -1203,6 +2151,133 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
                 for p in ports
             ):
                 raise S.StackError("Refused: invalid isolated identity loopback binding.")
+            if broker_lifecycle:
+                if catalog.get("owned_broker") is not True:
+                    raise S.StackError("Missing broker attestation")
+                proof = broker_browser(ports, passwords, social, actors)
+                ownership()
+                verify_broker_storage(compose, realm, upstream, social)
+                proof["issuer_storage_verified"] = True
+                if social:
+                    spec = importlib.util.spec_from_file_location(
+                        "social_admission", S.ROOT / "scripts/customer-enrollment-control.py"
+                    )
+                    control = importlib.util.module_from_spec(spec)
+                    spec.loader.exec_module(control)
+                    ids = {u["username"]: str(UUID(u["id"])) for u in realm["users"]}
+                    winner = compose(
+                        "exec",
+                        "-T",
+                        "postgres",
+                        "psql",
+                        "-U",
+                        "keycloak_dev",
+                        "-d",
+                        "keycloak_dev",
+                        "-XAtq",
+                        "-v",
+                        "ON_ERROR_STOP=1",
+                        stdin=f"BEGIN READ ONLY; SELECT user_id FROM federated_identity WHERE identity_provider='owned-{social}' AND federated_user_id='{module_social.SUBJECTS['minimal']}'; ROLLBACK;",
+                    ).strip()
+                    if winner not in (ids["local"], ids["other"]):
+                        raise S.StackError("Unknown race winner")
+                    operator = dict(
+                        nonce=nonce,
+                        run_id=enrollment_run,
+                        admin_subject=ids["other"],
+                        customer_subject=ids["local"],
+                        compose=compose,
+                    )
+                    ownership()
+                    admission = control.operate("begin", **operator)
+                    actor = "minimal" if winner == ids["local"] else "upstream"
+                    joined = broker_browser(ports, passwords, social, actors, admission, actor)
+                    ownership()
+                    # No delivery bridge runs in this mode. Confirm that no invitation
+                    # or private custody exists before authorizing P2-41 teardown.
+                    opened = next(
+                        str(UUID(t["id"]))
+                        for t in admission["tenants"]
+                        if t["mode"] == "open_customer"
+                    )
+                    receipt = compose(
+                        "exec",
+                        "-T",
+                        "postgres",
+                        "psql",
+                        "-U",
+                        "fincopilot_migrator",
+                        "-d",
+                        "fincopilot_demo",
+                        "-XAtq",
+                        "-v",
+                        "ON_ERROR_STOP=1",
+                        stdin=f"""BEGIN READ ONLY;
+                        SELECT NOT EXISTS(SELECT 1 FROM app.customer_invitations)
+                          AND count(*)=1 AND bool_and(m.tenant_id='{opened}'::uuid
+                            AND m.role='tenant_user' AND m.status='active'
+                            AND e.state='completed' AND e.workspace_id IS NOT NULL)
+                        FROM app.users u JOIN app.tenant_memberships m ON m.user_id=u.id
+                        JOIN app.customer_enrollments e ON (e.tenant_id,e.user_id)=(m.tenant_id,m.user_id)
+                        WHERE u.oidc_issuer='http://localhost:18080/realms/fincopilot-dev'
+                          AND u.oidc_subject='{ids["local"]}';
+                        ROLLBACK;""",
+                    )
+                    if receipt.strip() != "t":
+                        raise S.StackError("Owned social enrollment receipt unavailable")
+                    control.operate("end", custody_closed=True, **operator)
+                    proof.update(joined)
+                    proof["provider"] = social
+                checked = ("api", "keycloak", "web", "gateway") + (("social",) if social else ())
+                for service in checked:
+                    logs = compose("logs", "--no-color", "--tail", "2000", service)
+                    if (
+                        len(logs) > 2000000
+                        or any(
+                            value in logs
+                            for value in [
+                                *passwords.values(),
+                                *actors.values(),
+                                broker_secret,
+                                "same@owned.invalid",
+                            ]
+                        )
+                        or re.search(
+                            r"\beyJ[\w-]+\.[\w-]+\.[\w-]+|(?:password|code|client_secret|access_token)=[^ &\s]+",
+                            logs,
+                        )
+                    ):
+                        raise S.StackError("Private broker log check failed")
+                print("BROKER_VERIFIED " + json.dumps(proof, sort_keys=True), flush=True)
+                return
+            if phone_lifecycle:
+                if catalog.get("phone_or_sms_verifier_catalogue_present") is not True:
+                    raise S.StackError("Owned phone verifier missing")
+                spec = importlib.util.spec_from_file_location(
+                    "phone_harness", S.ROOT / "scripts/identity-phone-harness.py"
+                )
+                phone = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(phone)
+                image_ids = {
+                    item["Image"]
+                    for item in ownership()
+                    if item["Config"]["Labels"]["com.docker.compose.service"] == "api"
+                }
+                if len(image_ids) != 1 or image_ids != {
+                    json.loads(S.docker("image", "inspect", api["image"]))[0]["Id"]
+                }:
+                    raise S.StackError("Owned phone API mismatch")
+                phone.run_phone(
+                    S.ROOT,
+                    project,
+                    nonce,
+                    private,
+                    ports,
+                    delivery_key,
+                    image_ids.pop(),
+                    project + "_private",
+                )
+                return
             if hosted:
                 hosted_loop(
                     hosted,
@@ -1243,6 +2318,21 @@ if cmd['op']=='presentation_available':
  assert type(cmd.get('enabled')) is bool
  enabled='true' if cmd['enabled'] else 'false'
  compose('exec','-T','postgres','psql','-U','fincopilot_admin','-d','fincopilot_demo','-X','-v','ON_ERROR_STOP=1',stdin='SELECT app.presentation_set_availability('+enabled+');')
+elif cmd['op']=='public_brand':
+ assert set(cmd)=={'op','phase'} and cmd['phase'] in ('enroll','suspend_second','restore_second','restore')
+ # Fixed nonce-owned fixture tenants and genuine issuer subject only. Never
+ # accept caller IDs, grant financial rights or modify the shared review realm.
+ actor="(SELECT id FROM app.users WHERE oidc_issuer='http://localhost:18080/realms/fincopilot-dev' AND oidc_subject='"+SUBJECT+"')"
+ tenants="SELECT id FROM app.tenants WHERE slug IN('fincopilot','harbor-review') ORDER BY slug"
+ sql=""
+ if cmd['phase']=='enroll':
+  sql="SELECT app.platform_management_enroll(jsonb_build_object('user_id',"+actor+",'capability','configuration_publish','scope_kind','tenant','tenant_id',id,'expected_revision',0)) FROM ("+tenants+") fixture_tenants;"
+ elif cmd['phase'] in ('suspend_second','restore_second'):
+  status='suspended' if cmd['phase']=='suspend_second' else 'active'
+  sql="UPDATE app.tenants SET status='"+status+"',version=version+1 WHERE slug='harbor-review' AND status<>'"+status+"';"
+ else:
+  sql="SELECT app.platform_management_revoke(jsonb_build_object('grant_id',id,'expected_revision',revision)) FROM app.platform_management_grants WHERE user_id="+actor+" AND capability='configuration_publish' AND scope_kind='tenant' AND tenant_id IN("+tenants+") AND status='active';"
+ compose('exec','-T','postgres','psql','-U','fincopilot_migrator','-d','fincopilot_demo','-X','-v','ON_ERROR_STOP=1',stdin=sql)
 elif cmd['op'] in ('management_enroll','management_revoke'):
  # Protected operator fixture only, bound to this run's actual OIDC principal.
  actor="(SELECT id FROM app.users WHERE oidc_issuer='http://localhost:18080/realms/fincopilot-dev' AND oidc_subject='"+SUBJECT+"')"
@@ -1335,19 +2425,115 @@ print('ok')
                 "registration_password": secrets.token_hex(32),
                 "username": "tenant-review-" + secrets.token_hex(8),
                 "diagnostic_path": str(diagnostic_dir / "unified.json"),
+                "public_brand": not capture_delivery,
             }
+            if email_lifecycle and not customer_enrollment_only:
+                preflight_credential_revocation(capture, capture_module)
             if capture is not None:
                 payload["capture_control"] = str(capture.start_supervisor())
-            result = subprocess.run(
-                ["node", "apps/web/tests/tenant-identity.mjs"],
-                cwd=S.ROOT,
-                input=json.dumps(payload),
-                text=True,
-                capture_output=True,
-                # Additional real Business/Unified activation and presentation
-                # cutover/parity flows; SQL and per-request deadlines stay fixed.
-                timeout=600 if capture_delivery else 360,
+            if email_lifecycle:
+                bridge_spec = importlib.util.spec_from_file_location(
+                    "enrollment_bridge", S.ROOT / "scripts/customer-enrollment-bridge.py"
+                )
+                bridge_module = importlib.util.module_from_spec(bridge_spec)
+                bridge_spec.loader.exec_module(bridge_module)
+                payload["enrollment_control"] = str(
+                    bridge_module.write_bridge(
+                        private=private,
+                        root=S.ROOT,
+                        project=project,
+                        nonce=nonce,
+                        run_id=capture._run,
+                        admin_subject=subject,
+                        api_image_id=image["Id"],
+                        api_fingerprint=fingerprint,
+                        env_file=env_file,
+                        compose_file=compose_file,
+                        capture_control=Path(payload["capture_control"]),
+                    )
+                )
+                payload["enrollment_run_id"] = capture._run
+                enrollment_milestone_path = diagnostic_dir / "customer-enrollment.json"
+                payload["enrollment_evidence_path"] = str(enrollment_milestone_path)
+                payload["email_lifecycle"] = True
+                if customer_enrollment_only:
+                    payload["customer_enrollment_only"] = True
+                payload["recovery_password"] = secrets.token_hex(32)
+
+            def browser_run(options, seconds):
+                return subprocess.run(
+                    ["node", "apps/web/tests/tenant-identity.mjs"],
+                    cwd=S.ROOT,
+                    input=json.dumps(options),
+                    text=True,
+                    capture_output=True,
+                    timeout=seconds,
+                )
+
+            budget = browser_suite_timeout(
+                capture_delivery, email_lifecycle, customer_enrollment_only
             )
+            lifecycle = {}
+            restart = None
+            if email_lifecycle and not customer_enrollment_only:
+                started = time.monotonic()
+                result = browser_run(
+                    {**payload, "lifecycle_only": True, "action_expiry": action_expiry}, budget
+                )
+                remaining = budget - (time.monotonic() - started)
+                if result.returncode == 0:
+                    lifecycle = json.loads(result.stdout)
+                    if (
+                        set(lifecycle) != {"identity_capture", "customer_enrollment"}
+                        or remaining <= 0
+                    ):
+                        raise S.StackError("Incomplete isolated lifecycle stage")
+                    if action_expiry:
+                        validate_action_expiry(lifecycle["identity_capture"])
+                        customer = validated_customer_enrollment_summary(
+                            lifecycle["customer_enrollment"]
+                        )
+                        if not (
+                            capture.cleanup_verified
+                            and capture.logs_verified
+                            and read_customer_enrollment_milestone(enrollment_milestone_path)
+                            == customer
+                        ):
+                            raise S.StackError("Action expiry cleanup or enrollment missing")
+                        print(
+                            "IDENTITY_ACTION_EXPIRY "
+                            + json.dumps(lifecycle["identity_capture"], sort_keys=True),
+                            flush=True,
+                        )
+                        return
+                    validated_email_lifecycle_summary(lifecycle["identity_capture"])
+                    validated_customer_enrollment_summary(lifecycle["customer_enrollment"])
+                    if capture.refresh_overlap() != "MATCHED":
+                        raise S.StackError("Missing issuer-confirmed password refresh overlap")
+                    print("IDENTITY_RESTART checking old and current session", flush=True)
+                    restart = capture.verify_restart()
+                    preflight_credential_revocation(capture, capture_module)
+                    print("IDENTITY_RESTART verified, running tenant regression", flush=True)
+                    result = browser_run(
+                        {
+                            k: v
+                            for k, v in payload.items()
+                            if k
+                            in {
+                                "web",
+                                "idp",
+                                "control",
+                                "password",
+                                "registration_password",
+                                "username",
+                                "diagnostic_path",
+                                "public_brand",
+                            }
+                        },
+                        remaining,
+                    )
+            else:
+                result = browser_run(payload, budget)
             if result.returncode:
                 # Closed diagnostic categories and static SQL function names;
                 # never persist/print raw PostgreSQL logs, statements or values.
@@ -1404,23 +2590,66 @@ print('ok')
                             + "."
                         )
                     raise S.StackError(message)
+                print(
+                    "ISOLATED_BROWSER_FAILURE "
+                    + json.dumps(
+                        closed_browser_failure(result.stderr, result.returncode), sort_keys=True
+                    ),
+                    flush=True,
+                )
                 raise S.StackError(
                     "Isolated hosted identity browser check failed; sensitive output suppressed."
                 )
             summary = json.loads(result.stdout)
+            if lifecycle.keys() & summary.keys():
+                raise S.StackError("Unexpected duplicate lifecycle result")
+            summary.update(lifecycle)
             if not summary.get("passed"):
                 raise S.StackError("Incomplete hosted identity evidence.")
+            if email_lifecycle:
+                customer_proof = validated_customer_enrollment_summary(
+                    summary.get("customer_enrollment")
+                )
+                if read_customer_enrollment_milestone(enrollment_milestone_path) != customer_proof:
+                    raise S.StackError("Customer enrollment evidence changed")
             if capture_delivery:
                 if not capture.cleanup_verified or not capture.logs_verified:
                     raise S.StackError("Missing owned capture cleanup/secret-log verification")
                 evidence = {
-                    **validated_capture_summary(summary.get("identity_capture")),
+                    **(
+                        validated_customer_enrollment_probe(summary.get("identity_capture"))
+                        if customer_enrollment_only
+                        else validated_email_lifecycle_summary(summary.get("identity_capture"))
+                        if email_lifecycle
+                        else validated_capture_summary(summary.get("identity_capture"))
+                    ),
                     "secret_log_leak_detected": False,
                 }
-                proof = diagnostic_dir / "identity-capture.json"
+                if email_lifecycle and not customer_enrollment_only:
+                    if restart is None:
+                        raise S.StackError("Missing restart evidence")
+                    evidence["issuer_refresh_overlap"] = True
+                    evidence["issuer_restart"] = restart
+                proof = diagnostic_dir / (
+                    "customer-enrollment-probe.json"
+                    if customer_enrollment_only
+                    else "email-lifecycle-probe.json"
+                    if email_lifecycle
+                    else "identity-capture.json"
+                )
                 proof.write_text(json.dumps(evidence, sort_keys=True))
                 proof.chmod(0o600)
-                print("IDENTITY_CAPTURE " + json.dumps(evidence, sort_keys=True), flush=True)
+                print(
+                    (
+                        "CUSTOMER_ENROLLMENT_PROBE "
+                        if customer_enrollment_only
+                        else "EMAIL_LIFECYCLE_PROBE "
+                        if email_lifecycle
+                        else "IDENTITY_CAPTURE "
+                    )
+                    + json.dumps(evidence, sort_keys=True),
+                    flush=True,
+                )
             print(
                 "PASS actual isolated Keycloak OIDC/PKCE, registration, immutable principal and no automatic enrollment.",
                 flush=True,
@@ -1462,6 +2691,28 @@ print('ok')
             )
             if summary.get("platform_management") is not True:
                 raise S.StackError("Missing actual separate manual management authority evidence")
+            if not capture_delivery:
+                expected_brand_fields = {
+                    "passed",
+                    "two_public_brands",
+                    "public_projection_safe",
+                    "write_guards",
+                    "closed_registration_existing_login",
+                    "unavailable_entries",
+                    "stale_callback_rejected",
+                    "membership_inventory_unchanged",
+                    "no_automatic_join_request",
+                    "saved_presentation_preserved",
+                    "cleanup_verified",
+                }
+                brand_evidence = summary.get("public_brand")
+                if (
+                    not isinstance(brand_evidence, dict)
+                    or set(brand_evidence) != expected_brand_fields
+                    or any(value is not True for value in brand_evidence.values())
+                ):
+                    raise S.StackError("Missing actual published-brand browser evidence")
+                print("PUBLIC_BRAND " + json.dumps(brand_evidence, sort_keys=True), flush=True)
             print(
                 "PASS actual current management grant without financial selection, no role inference, exact capability and revocation denial.",
                 flush=True,
@@ -1483,7 +2734,42 @@ print('ok')
         finally:
             original_failure = sys.exc_info()[0] is not None
             capture_cleanup_failed = False
+            customer_milestone = None
+            customer_milestone_invalid = False
             if capture is not None:
+                if email_lifecycle and original_failure:
+                    try:
+                        print(
+                            "IDENTITY_REFRESH_OVERLAP " + capture.refresh_overlap(),
+                            capture._refresh_stage,
+                            flush=True,
+                        )
+                    except Exception:
+                        print("IDENTITY_REFRESH_OVERLAP unavailable", flush=True)
+                    try:
+                        print(
+                            "IDENTITY_LEASE_FINISH_DIAGNOSTIC "
+                            + json.dumps(capture.lease_finish_diagnostic(), sort_keys=True),
+                            flush=True,
+                        )
+                    except Exception:
+                        print("IDENTITY_LEASE_FINISH_DIAGNOSTIC unavailable", flush=True)
+                    try:
+                        print(
+                            "IDENTITY_NOTICE_DIAGNOSTIC " + json.dumps(capture.notice_diagnostic()),
+                            flush=True,
+                        )
+                    except Exception:
+                        print("IDENTITY_NOTICE_DIAGNOSTIC unavailable", flush=True)
+                    try:
+                        diagnostic = capture.revocation_diagnostic()
+                        print(
+                            "IDENTITY_REVOCATION_DIAGNOSTIC "
+                            + json.dumps(diagnostic, sort_keys=True),
+                            flush=True,
+                        )
+                    except Exception:
+                        print("IDENTITY_REVOCATION_DIAGNOSTIC unavailable", flush=True)
                 try:
                     capture.close()
                 except Exception:
@@ -1498,6 +2784,15 @@ print('ok')
                     + json.dumps(capture.log_findings(), sort_keys=True),
                     flush=True,
                 )
+                if enrollment_milestone_path is not None and os.path.lexists(
+                    enrollment_milestone_path
+                ):
+                    try:
+                        customer_milestone = read_customer_enrollment_milestone(
+                            enrollment_milestone_path
+                        )
+                    except Exception:
+                        customer_milestone_invalid = True
             if fixture and not fixture.teardown_safe:
                 try:
                     hosted.cleanup()
@@ -1525,6 +2820,28 @@ print('ok')
                 "Removed only disposable identity resources; shared realm/users/DB/runtime untouched.",
                 flush=True,
             )
+            if (
+                customer_milestone is not None
+                and not capture_cleanup_failed
+                and capture is not None
+            ):
+                lifecycle = capture.lifecycle_proof()
+                if lifecycle["cleanup_verified"] is True and lifecycle["logs_verified"] is True:
+                    print(
+                        "CUSTOMER_ENROLLMENT_MILESTONE "
+                        + json.dumps(
+                            {
+                                "evidence": customer_milestone,
+                                "whole_identity_run_passed": not original_failure,
+                            },
+                            sort_keys=True,
+                        ),
+                        flush=True,
+                    )
+            if customer_milestone_invalid:
+                print("CUSTOMER_ENROLLMENT_MILESTONE unavailable", flush=True)
+                if not original_failure:
+                    raise S.StackError("Customer enrollment milestone unavailable")
             if capture_cleanup_failed and not original_failure:
                 raise S.StackError("Owned identity capture cleanup could not be verified")
 
@@ -1537,6 +2854,16 @@ if __name__ == "__main__":
         help="Approved private capture fixture; no external delivery",
     )
     parser.add_argument(
+        "--email-lifecycle",
+        action="store_true",
+        help="Owned capture-only email/password/reset probe; remaining P2-42 criteria stay pending",
+    )
+    parser.add_argument(
+        "--customer-enrollment",
+        action="store_true",
+        help="Owned P2-41 verified email/signup and customer enrollment only; not credential recovery or revocation proof",
+    )
+    parser.add_argument(
         "--quiltt-hosted-run-dir",
         type=Path,
         help="Owned prepared private Quiltt carrier directory; interactive operator pipe",
@@ -1546,7 +2873,41 @@ if __name__ == "__main__":
         type=Path,
         help="Cleanup only an exact retained owned Quiltt carrier",
     )
+    parser.add_argument(
+        "--email-action-expiry",
+        action="store_true",
+        help="Isolated native expired reset/contact actions only, separate from the full lifecycle",
+    )
+    parser.add_argument(
+        "--phone-lifecycle", action="store_true", help="Disposable synthetic phone verifier only"
+    )
+    parser.add_argument(
+        "--broker-lifecycle", action="store_true", help="Owned internal OIDC broker only"
+    )
+    parser.add_argument("--social-google", dest="social", action="store_const", const="google")
+    parser.add_argument("--social-facebook", dest="social", action="store_const", const="facebook")
     arguments = parser.parse_args()
+    if arguments.social and len(sys.argv) != 2:
+        parser.error("Select social verification alone")
+    if arguments.broker_lifecycle and len(sys.argv) != 2:
+        parser.error("Select broker verification alone")
+    if arguments.phone_lifecycle and len(sys.argv) != 2:
+        parser.error("Select phone verification alone")
+    if arguments.email_action_expiry and (
+        arguments.customer_enrollment
+        or arguments.capture_delivery
+        or arguments.email_lifecycle
+        or arguments.quiltt_hosted_run_dir
+        or arguments.quiltt_hosted_cleanup
+    ):
+        parser.error("Select action expiry alone")
+    if arguments.customer_enrollment and (
+        arguments.capture_delivery
+        or arguments.email_lifecycle
+        or arguments.quiltt_hosted_run_dir is not None
+        or arguments.quiltt_hosted_cleanup is not None
+    ):
+        parser.error("--customer-enrollment is an exclusive owned fixture mode")
     try:
         import fcntl
 
@@ -1557,18 +2918,34 @@ if __name__ == "__main__":
                 raise S.StackError(
                     "Another verification run owns the compact-VM resource lock."
                 ) from None
-            if arguments.quiltt_hosted_cleanup:
-                if arguments.capture_delivery or arguments.quiltt_hosted_run_dir:
+            if arguments.social:
+                main(social=arguments.social)
+            elif arguments.broker_lifecycle:
+                main(broker_lifecycle=True)
+            elif arguments.phone_lifecycle:
+                main(phone_lifecycle=True)
+            elif arguments.email_action_expiry:
+                main(email_lifecycle=True, action_expiry=True)
+            elif arguments.quiltt_hosted_cleanup:
+                if (
+                    arguments.capture_delivery
+                    or arguments.email_lifecycle
+                    or arguments.customer_enrollment
+                    or arguments.quiltt_hosted_run_dir
+                ):
                     raise S.StackError("Hosted cleanup is an exclusive fixture operation")
                 hosted_recover(arguments.quiltt_hosted_cleanup)
             else:
                 main(
                     capture_delivery=arguments.capture_delivery,
                     hosted_run_dir=arguments.quiltt_hosted_run_dir,
+                    email_lifecycle=arguments.email_lifecycle,
+                    customer_enrollment_only=arguments.customer_enrollment,
                 )
     except S.StackError as error:
         raise SystemExit(str(error)) from None
-    except Exception:
+    except Exception as error:
+        print_parent_failure(error)
         raise SystemExit(
             "Isolated identity verification failed; credentials/diagnostics suppressed."
         ) from None

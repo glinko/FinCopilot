@@ -277,6 +277,7 @@ selection, native checks and remaining operator-only limitation.
 | `make test-browser` | Historical hosted identity/shell harness; revise for CR tenant integration before cutover |
 | `python3 scripts/verify-tenant-frontend.py` | Isolated synthetic tenant UI preview; no shared deployment or DB changes |
 | `python3 scripts/verify-tenant-identity.py` | Actual isolated Keycloak/PG/Redis/API/web tenant-session review; no shared realm/data changes |
+| `python3 scripts/verify-tenant-identity.py --customer-enrollment` | Owned captured email/password signup plus explicit customer admission and baseline regression; recovery/revocation remain unexecuted |
 | `make seed PROFILE=... MONTHS=... SEED=... REFERENCE_DATE=... SESSION_FILE=... CONSENT_VERSION=phase0-synthetic-v1`, `make reset-demo DATASET_ID=... SESSION_FILE=...` | Explicit synthetic processing consent and authenticated owned activation/reset; [privacy transition](docs/development/PRIVACY.md) / [dataset runbook](docs/development/SYNTHETIC_DATA.md) |
 
 | `make test-security` | Linux full unit + isolated PostgreSQL + real broker/worker security regressions; [privacy test guide](docs/development/PRIVACY.md) |
@@ -420,6 +421,12 @@ expense contributions. It adds no HTTP route or active cache. The
 [versioned metric catalog](docs/architecture/FINANCIAL_METRIC_CATALOG.md) and
 `tests/evaluation/phase2_metric_golden_v1.json` pin definitions and independent
 reference amounts; later steps implement actual dashboard/forecast algorithms.
+Run `python scripts/verify-backend.py --isolated-only --entry-checks` for the
+focused published-entry/customer-enrollment SQL checks. Its strict
+`backend-entry-checks` evidence contains exactly35 current cases with no skips;
+it is a diagnostic subset and does not replace complete regression/upgrade checks.
+The same35 identities are mandatory in the complete backend/worker profiles.
+
 Run `python scripts/verify-backend.py --isolated-only --task-checks` for the exact
 synthetic scope/regression profile on the established isolated test environment.
 `--migration-checks` separately selects clean, recovery and privacy-restore checks.

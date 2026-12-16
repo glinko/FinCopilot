@@ -373,3 +373,37 @@ def test_callback_recovery_never_creates_principal_or_session(settings, monkeypa
     store.consume.assert_awaited_once()
     principal.assert_not_awaited()
     store.create.assert_not_awaited()
+
+
+@pytest.mark.parametrize("verified", [False, "true", True])
+async def test_phone_claim_alone_cannot_authorize_email_enrollment(settings, signing, verified):
+    from uuid import uuid4
+
+    from fincopilot_api.customer_enrollment import EnrollmentUnavailable
+    from fincopilot_api.identity import Principal
+    from test_customer_enrollment_contracts import Session, binding, service
+
+    oidc = OIDC(settings, provider(settings, signing, []))
+    try:
+        # Standard OIDC hints do not establish the issuer's recovery assurance
+        # or prove possession of a separately supplied email.
+        number = "+12025550123"
+        access = token(
+            signing,
+            settings,
+            phone_number=number,
+            phone_number_verified=verified,
+            email="unverified@example.invalid",
+            email_verified=False,
+        )
+        identity = await oidc.access(access)
+        assert identity.subject == "synthetic-subject"
+        assert identity.email is None and number not in repr(identity)
+        database = Session()
+        principal = Principal(id=uuid4(), email="cached@example.invalid")
+        with pytest.raises(EnrollmentUnavailable):
+            await service().status(database, principal, identity, binding())
+        database.execute.assert_not_called()
+        database.scalar.assert_not_called()
+    finally:
+        await oidc.close()

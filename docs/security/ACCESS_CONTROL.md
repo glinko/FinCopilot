@@ -475,3 +475,41 @@ Restored management grants are quarantined before admission even at an equal pri
 Private capture uses a random run capability and exact current actor/tenant/recipient/purpose/attempt/browser-generation binding. SMTP credentials and immutable registered aliases are separate; tenant/platform/operations roles and loopback access grant no inbox read. Every read, delayed completion and revocation rechecks scope/currentness. Capture authority never grants identity verification, membership, source consent or financial access.
 
 Implementation preparation and current evidence: [capture contract](../architecture/IDENTITY_DELIVERY_CAPTURE.md) and [P2-39 report](../implementation/phase-02/reports/P2-39_REPORT.md). Actual protocol launch requires the scoped resource decision; code or L0 checks alone are not L1/provider/release proof.
+# Published entry and explicit customer admission candidate (2026-12-14)
+
+P2-40/41 implementation is in progress; no shared-runtime activation or completed
+L1 claim follows from this section. Public slug/brand projection and private
+encrypted browser auth intent confer no membership. The callback/continuation
+recheck tenant lifecycle and publication/policy revisions. Only actual ordinary
+membership can select a tenant; existing-member login remains possible under
+closed enrollment. Publication requires separate exact configuration_publish
+authority, not inferred tenant administration or financial rights.
+
+Explicit customer joining requires current signed verified contact from the OIDC
+identity, canonical issuer/subject, current intent/policy, Origin/CSRF/generation
+and current terms/privacy descriptors. Cached Principal.email is not fresh proof.
+Customer-only invitation/approval/open admission atomically creates tenant_user
+and the actor's own empty workspace; deactivated membership is not reactivated.
+Financial source rights, bank consent and the separate human financial-analysis
+agreement remain independent. Current tenant administrators can review only their
+selected tenant's customer requests, never issue staff/platform/owner privileges.
+See the [enrollment runbook](../operations/CUSTOMER_ENROLLMENT_RUNBOOK.md) and
+source-bound task reports for activation, custody and unverified limits.
+
+
+
+## ADR-031 isolated credential revocation candidate
+
+Only the approved owned development fixture opts into
+`sandbox_credential_revocation`; its default is false and review configuration
+rejects it. The pinned issuer extension removes the exact affected user's
+regular/offline/current and pending authority before mutation commit. The [isolated native results](../implementation/phase-02/reports/P2-42_REPORT.md)
+cover password and contact changes, rollback, existing membership,
+dormant session removal and restart over the same database. Enabled API
+requests retain signature/audience/local revocation checks plus uncached,
+strictly bounded standard issuer introspection; protected browser transactions
+repeat the check before commit. Inactive/mismatched authority is401; issuer
+failure is503 with no cached/offline fallback. New signed verified contact is
+required for admission; cached contact never supplies verification. This
+candidate has not been installed on the permanent portal or accepted for a
+shared/production issuer. See ADR-031 and P2-42 report for exact current proof.

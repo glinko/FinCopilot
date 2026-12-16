@@ -24,6 +24,7 @@ CHECKS = frozenset(
         "identity",
         "python",
         "system_ssl",
+        "system_libc",
         "sqlite",
         "psycopg",
         "pillow",
@@ -231,6 +232,36 @@ def check_links():
     }
 
 
+def system_libc():
+    mapped = set()
+    for line in Path("/proc/self/maps").read_text().splitlines():
+        parts = line.split(maxsplit=5)
+        if len(parts) == 6 and parts[5].startswith("/"):
+            path = Path(parts[5]).resolve()
+            if path.name == "libc.so.6":
+                mapped.add(path)
+    require(len(mapped) == 1)
+    path = mapped.pop()
+    require(path.is_relative_to(Path("/usr/lib")))
+    owner = subprocess.check_output(["dpkg-query", "-S", str(path)], text=True, timeout=5)
+    require(owner.partition(": ")[0].split(":")[0] == "libc6")
+    packages = {}
+    for package in ("libc6", "libc-bin"):
+        version = subprocess.check_output(
+            ["dpkg-query", "-W", "-f=${Version}", package], text=True, timeout=5
+        )
+        require(version == "2.41-12+deb13u6")
+        packages[package] = version
+    library = ctypes.CDLL(None)
+    version = library.gnu_get_libc_version
+    version.argtypes = []
+    version.restype = ctypes.c_char_p
+    value = version().decode("ascii")
+    require(value == "2.41")
+    return {"provenance": "debian_system_libc", "version": value,
+            "path": str(path), "packages": packages}
+
+
 def system_psycopg_libraries():
     require(importlib.util.find_spec("psycopg_binary") is None)
     site = Path("/opt/venv/lib/python3.12/site-packages")
@@ -359,6 +390,8 @@ def main():
     require(platform.python_version() == "3.12.16")
     CHECK = "system_ssl"
     require(ssl.OPENSSL_VERSION.startswith("OpenSSL 3.5.10 "))
+    CHECK = "system_libc"
+    libc = system_libc()
     CHECK = "sqlite"
     require(sqlite3.sqlite_version == "3.46.1")
     CHECK = "psycopg"
@@ -380,6 +413,7 @@ def main():
         "gid": os.getgid(),
         "python": platform.python_version(),
         "system_openssl": ssl.OPENSSL_VERSION,
+        "system_libc": libc,
         "sqlite": sqlite3.sqlite_version,
         "psycopg_pq": psycopg.pq.version(),
         "psycopg_implementation": psycopg.pq.__impl__,

@@ -1,0 +1,21 @@
+{
+  "bytes": 64270,
+  "identical_prefix_bytes": 32421,
+  "identical_suffix_bytes": 31809,
+  "only_changed_bytes": 40,
+  "only_change": "embedded_vendor_revision",
+  "previous_revision": "a26818b7e459749fec9c9f4d3f11ab5a40f15221",
+  "current_revision": "6acb63f8a449a4fff0d225bf970ddbefccb61175",
+  "previous_sha256": "ce5872dd7edb854576ee98f83cda51b24654dc366f239d0491d842a648d23c43",
+  "current_sha256": "f0b19dc5716f1006c1685616cfd88bf87c95c2e6e8e3645cff7d9e05916d71cb",
+  "normal_tls": true,
+  "both_current_user_agents_same_bytes": true,
+  "profile_intents": 0,
+  "closure": {
+    "owned_run_cleanup": "clean",
+    "run_directory_absent": true,
+    "browser_closed": true
+  },
+  "source_of_full_browser_failure": "107fc53cc838a8997e5dc35277fd8192c1f732b1",
+  "acceptance": "asset_revision_comparison_only; managed_connection_unverified"
+}

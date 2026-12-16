@@ -26,7 +26,8 @@ export type QuilttSdk = {
 };
 const URL = "https://cdn.quiltt.io/v1/connector.js";
 export const SDK_INTEGRITY =
-  "sha384-gS5nKxQhfTK14W0YOofQNkEcUFXEpZjpUmsx7XjWkv9s5MEg8vLj4eg4UgsGqbpO";
+  "sha384-CB+0iIUwylBPgHm6jKxWO5KzKuqD5VBLmmHT4LKuL1WvCv7cODVc/UsdL9Xr868E " +
+  "sha384-KY2K7ha/GC7/VP1AZ1SLDSmkW3maRrcLVvKDgHB2+9+VITGVvj+ygvv4sQsNeDva";
 let pending: Promise<QuilttSdk> | null = null;
 let activeLaunch: symbol | null = null;
 

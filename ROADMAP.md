@@ -1,21 +1,22 @@
 # Financial Copilot — Development Roadmap
 
-Latest verified local checkpoint — 2026-12-16: Phase2/P2-44,32closed/17pending/
-3in_progress of52 on source `eb45d5bceae508a729f99aef715db2341ce1b325`.
-P2-42/P2-43/P2-44 acceptance is isolated synthetic scope, not shared activation;
-P2-25/P2-45/P2-47 remain incomplete. [Prepared metadata and exact diff](docs/implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-16.md)
-pass local source/model checks. Publication/live verification is blocked by review
-VM access; neither today's live source nor reader freshness is asserted. Public
-routes return200. Main manifests and the last verified29closure receipt are retained.
+Current local milestone: [P2-44](docs/implementation/phase-02/reports/P2-44_REPORT.md) is maintainer-accepted for the isolated broker. The maintainer also accepted P2-42 and P2-43.
+[Integration preparation for P2-45–47](docs/implementation/phase-02/SOCIAL_INTEGRATION_PREPARATION.md) continues with parallel internal Google and Facebook tests. [Apple compatibility review](docs/architecture/APPLE_ADAPTER_COMPATIBILITY.md) completed without installing an adapter.
+[P2-43](docs/implementation/phase-02/reports/P2-43_REPORT.md) passed isolated phone signup, recovery, key rotation and session revocation checks.
+[Native recovery and session revocation](docs/implementation/phase-02/reports/P2-42_REPORT.md)
+passed on the isolated issuer. Phase 2 has 32 completed, 17 pending and three
+in progress out of 52 listed steps. Direct Plaid remains deferred in P2-25.
+Mandatory completion percentage remains unset. Load testing, external mail,
+phase acceptance and publication are separate.
 
-Last verified published review — 2026-12-15: `review-p225-progress-d1e522d`, source
+The [December 16 audit](docs/implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-16.md) preceded the [verified review deployment](docs/implementation/review-environment/reports/ROADMAP_PUBLICATION_EB45D5B.md) of `eb45d5bc`. Access was restored and the published checkpoint reached P2-44.
+
+Historical published review — 2026-12-15: `review-p225-progress-d1e522d`, source
 `d1e522dc3110efcb4ecf69f88bdae3f70d8c195c`, recorded schema `p225_0059`.
 The [working-branch receipt](docs/implementation/review-environment/P2-25_P2-42_PROGRESS_D1E522D.md)
 and [audit](docs/implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-15.md)
 confirm Phase2/P2-41,29closed/21pending/2in_progress of52. P2-40/P2-41 have recorded
-closures on that source; P2-25/P2-42 do not. Runtime/local branch and older main
-implementation remain distinct; this documentation update merges no development.
-The current valid projection is preserved, with mandatory denominator/percentage null.
+closures on that source; P2-25/P2-42 do not.
 
 Historical published review — 2026-12-14: `review-p225-progress-6fe9385`, source
 `6fe93859637fe62d3754878f75714205868a6651`, schema `p225_0055`. Main now includes
@@ -574,3 +575,28 @@ Origin-pinned configuration/receipts/discovery/readers and UI are implemented at
 b339797; current regression and remaining actual evidence are tracked in the
 [report](docs/implementation/phase-02/reports/P2-25_REPORT.md). P2-25 stays in_progress,
 accepted tasks/counts unchanged. Load remains deferred; no runtime deployment.
+
+## 2026-12-14 — published tenant entry verified
+
+P2-40 is completed as implementer_verified at659a201 under the approved L0/L1 scope: two public brands, bound authentication intent, current policy/write guards and saved CLASSIC/MODERN journeys pass actual SQL and hosted browser checks. [Evidence and criterion map](docs/implementation/phase-02/reports/P2-40_REPORT.md). P2-25/P2-41/P2-42 remain in progress; their provider/admission/recovery requirements are not inferred from this closure. Overall CI still fails its unchanged image-security gate; load testing remains deferred. No permanent deployment or phase acceptance is implied.
+
+Current source checkpoint — P2-41 is completed as `implementer_verified` within
+its approved internal L0/L1 scope. Current v2 document/SQL/API and all46 native
+entry cases pass at `f6be3e3`; CI67 passes quality (2,839 Python/624 frontend),
+restricted PostgreSQL (876passed/81 broker-only skips), real broker/worker
+(957passed) and ordinary hosted browser, including customer Refuse → fresh state
+→ Accept → withdrawal. At `70d2988`, all12 genuine admission milestone fields
+and protected0058 dump/restore/revocation replay pass. P2-41 runtime equivalence
+through the current integration was checked; its
+[12-criterion closure map](docs/implementation/phase-02/reports/P2-41_REPORT.md)
+preserves earlier failed/partial evidence. The enclosing P2-42 recovery run still
+fails at pre-change lease preparation; no recovery pass is inferred.
+
+Phase2 now has29completed/21pending/2in_progress of52 listed tasks; P2-25 actual
+banking/import and P2-42 full recovery remain in progress. The mandatory
+denominator/percentage stays unapproved/null and load remains deferred. CI67
+security/aggregate retains its original failure: its historical invented-JWT
+finding was classified and exact-fingerprint maintenance at `15b4b0f` passed a
+fresh293-ref Gitleaks scan with zero findings and unchanged canary self-tests.
+That is no fresh image audit or green overall CI. Independent phase acceptance,
+production/provider activation and deployment remain separate.

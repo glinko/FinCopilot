@@ -197,3 +197,9 @@ bypass, clean/nonempty compatibility and actual issuer/BFF/browser behavior.
 Contract-only selection/readiness checks are labeled L0. Missing method support
 stays explicit; a fake verified flag, static realm fixture or green unit suite
 cannot establish a working phone/Apple or hosted registration method.
+
+## P2-41 admission recovery and customer agreement completion
+
+The compatible P2-41 continuation reuses the existing staff-analysis document, authority and customer decision API for explicit accept/refuse controls with owned workspace/date/field scope and current document/CAS binding. Registration discloses identified tenant-admin/specialist account/transaction review; accepting enrollment terms is not analysis authorization. Defaults are empty, later accounts are excluded, stale decisions are discarded and an unknown write is reconciled by a fresh read. Source/provider rights and staff roles stay independent.
+
+The0058 private recovery hook runs in protected offline privacy authority replay, including equal journal heads. It quarantines restored unfinished invitations/approvals, clears encrypted outbox contents and advances CAS without changing completed receipts/memberships/financial facts. A SQL dump cannot attest that restored pending authority remained unrevoked; a new deliberate protected reconciliation is required. Native row-snapshot replay and the actual full-dump restore carrier have separate evidence, recorded in P2-41's report. No new public recovery writer, identity key or production retention policy is introduced.

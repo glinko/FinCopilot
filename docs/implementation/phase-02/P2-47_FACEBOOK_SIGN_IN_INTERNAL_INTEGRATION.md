@@ -1,6 +1,7 @@
 # P2-47 — Facebook sign-in contract and isolated broker integration
 
-Status: proposed Phase02 step; execution pending. Date: 2026-12-08.
+Status: in progress. See [internal test evidence](reports/P2-47_REPORT.md). Original plan dated 2026-12-08.
+[Integration preparation and test cases](SOCIAL_INTEGRATION_PREPARATION.md) are available.
 Source of status: [manifest](implementation.yaml); no completion is claimed.
 Authority: [ADR-026](../../decisions/ADR-026-phase-02-registration-and-tenant-management.md).
 
@@ -78,7 +79,7 @@ not silently passed, waived or counted as delivered by a fixture.
 
 Source-bound contracts/code/tests and required generated API/client/runbooks,
 scope/upgrade/recovery/privacy evidence, actual results and `reports/P2-47_REPORT.md`
-when execution begins. No execution report exists yet. A pure UI fake cannot
+when execution begins. Internal checks are recorded separately from hosted evidence. A pure UI fake cannot
 close a required real internal integration; missing capability stays blocked.
 
 Review_required: false. Normal implementer-verified step closure follows the

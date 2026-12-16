@@ -192,7 +192,7 @@ def test_no_changed_configuration_is_not_a_successful_arm():
 
 def test_cleanup_requires_actual_sql_session_zero_then_exact_profile_absence():
     value = control()
-    value.db = Mock(side_effect=[True, 0, [], 0])
+    value.db = Mock(side_effect=[True, 0, [], 0, 0])
     assert value.cleanup() == {"phase": "cleanup_complete", "cleanup": "clean"}
     value.fixture.cleanup.assert_called_once_with(
         value.module.ProfileCleanupPort.return_value,
@@ -205,10 +205,18 @@ def test_cleanup_requires_actual_sql_session_zero_then_exact_profile_absence():
 
 def test_session_cleanup_failure_does_not_allow_profile_delete_or_absence_claim():
     value = control()
-    value.db = Mock(side_effect=[True, 0, []])
-    value.compose.side_effect = ["", RuntimeError("private")]
+    value.db = Mock(side_effect=[True, 0, [], 1, 0])
+
+    def compose(*args, **_kwargs):
+        if args[0] == "exec":
+            raise RuntimeError("private")
+        return ""
+
+    value.compose.side_effect = compose
     assert value.cleanup()["cleanup"] == "pending"
     value.fixture.cleanup.assert_not_called()
+    value.module.ProfileCleanupPort.assert_not_called()
+    assert value.compose.call_args.args == ("stop", "--timeout", "15", "api")
 
 
 def test_failed_sql_projection_cannot_be_translated_into_no_profile():

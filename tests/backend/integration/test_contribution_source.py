@@ -33,7 +33,8 @@ def guard(db, ledger):
     database_guard(db, ledger)
     assert (
         db.scalar(text("SELECT version_num FROM app.alembic_version"))
-        in {"p225_0054", "p225_0055"}  # Origin/reset changes preserve the0049 source primitive.
+        # Origin/reset/brand/enrollment DDL preserves the0049 source primitive.
+        in {"p225_0054", "p225_0055", "p240_0056", "p241_0057", "p241_0058", "p225_0059"}
     )
 
 
