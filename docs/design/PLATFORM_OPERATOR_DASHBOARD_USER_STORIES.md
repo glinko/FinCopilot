@@ -346,7 +346,7 @@
 
 ## 10. Предлагаемые срезы и связь с проверками
 
-Это последовательность реализации согласованного продукта, а не новый backlog manifest. **OPD-17–25 — accepted_product**. [OPD-17 и OPD-18 проходят проверку на изолированном стенде](../implementation/phase-02/reports/P2-48_REPORT.md). Для OPD-19–25 нужны P2-35 и P2-36; OPD-01–16 — draft / not implemented. [Acceptance record](OPERATOR_STORIES_17_25_ACCEPTANCE.md) задаёт условия поэтапного handoff.
+Это последовательность реализации согласованного продукта, а не новый backlog manifest. **OPD-17–25 — accepted_product**. [OPD-17 и OPD-18 проходят проверку на изолированном стенде](../implementation/phase-02/reports/P2-48_REPORT.md). Для OPD-19–21 уточняются правила P2-36. [OPD-22–25 проверяются на синтетических данных](../implementation/phase-02/reports/P2-35_REPORT.md). OPD-01–16 — draft / not implemented. [Acceptance record](OPERATOR_STORIES_17_25_ACCEPTANCE.md) задаёт условия поэтапного handoff.
 
 | Срез | Истории | Основа / проверки |
 |---|---|---|

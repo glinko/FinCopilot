@@ -22,10 +22,10 @@ Maintainer после публикации историй 17–25 с предл�
 | OPD-19 | Eligible ответственный, «Взять себе», назначение/снятие и история | accepted_product | not implemented |
 | OPD-20 | «В работе» отдельно от фактического устранения причины | accepted_product | not implemented |
 | OPD-21 | Личное отложенное напоминание без сокрытия unresolved/critical finding | accepted_product | not implemented |
-| OPD-22 | Tenant client counts/growth с определениями и отдельной aggregate authority | accepted_product | not implemented |
-| OPD-23 | Explicit account-designation shares, denominator/dedup и small-group защита | accepted_product | not implemented |
-| OPD-24 | Activity/onboarding/connected-client/connect-outcome/freshness aggregates | accepted_product | not implemented |
-| OPD-25 | Privacy/quality states, защищённый collector и понятный lifecycle | accepted_product | not implemented |
+| OPD-22 | Tenant client counts/growth с определениями и отдельной aggregate authority | accepted_product | [Синтетическая проверка](../implementation/phase-02/reports/P2-35_REPORT.md) |
+| OPD-23 | Explicit account-designation shares, denominator/dedup и small-group защита | accepted_product | [Синтетическая проверка](../implementation/phase-02/reports/P2-35_REPORT.md) |
+| OPD-24 | Activity/onboarding/connected-client/connect-outcome/freshness aggregates | accepted_product | [Синтетическая проверка](../implementation/phase-02/reports/P2-35_REPORT.md) |
+| OPD-25 | Privacy/quality states, защищённый collector и понятный lifecycle | accepted_product | [Синтетическая проверка](../implementation/phase-02/reports/P2-35_REPORT.md) |
 
 Критерии в canonical stories синхронизированы с последним согласованным chat draft, без удаления финансовых/access/privacy инвариантов. Предложения фиксируют UX-поведение; pixel layout, названия внутренних классов, storage schema и библиотека UI не замораживаются. Дополнительные метрики вне OPD-22–25, включая необязательный feature-adoption research, не становятся принятыми автоматически.
 

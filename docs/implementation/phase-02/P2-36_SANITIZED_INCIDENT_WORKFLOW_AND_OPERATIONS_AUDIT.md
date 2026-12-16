@@ -1,6 +1,6 @@
 # P2-36 — Sanitized incident workflow and operations audit
 
-Status: proposed task; execution pending. Phase: 2. Criticality: high.
+Status: [in progress](reports/P2-36_REPORT.md). Phase: 2. Criticality: high.
 Source of status: [manifest](implementation.yaml); this static specification is not completion evidence.
 
 ## Objective and functional requirements

@@ -1,6 +1,6 @@
 # Protected tenant statistics — Phase2 delivery plan
 
-Date: 2026-12-09. Product authority: accepted [OPD-22–25](../../design/OPERATOR_STORIES_17_25_ACCEPTANCE.md), including all 16 criteria. Source fingerprints: [inputs](USER_STORY_SOURCE_INPUTS.json). Current implementation is not claimed. Historical Phase1 placement is replaced by existing P2 tasks; no new manifest tasks or automatic data collector activation.
+Date: 2026-12-09. Product authority: accepted [OPD-22–25](../../design/OPERATOR_STORIES_17_25_ACCEPTANCE.md), including all 16 criteria. Source fingerprints: [inputs](USER_STORY_SOURCE_INPUTS.json). See [P2-35](reports/P2-35_REPORT.md) for current synthetic implementation evidence. Historical Phase1 placement is replaced by existing P2 tasks; no new manifest tasks or automatic data collector activation.
 
 ## Metric contracts
 
@@ -39,3 +39,14 @@ Platform operators and Statistics Analysts receive separately authorized aggrega
 | STAT-04 | Purpose/source rights, retention, revocation/deletion/restore enforced by isolated collector; environments separate, telemetry minimized, no external analytics auto-enable | P2-35/21/22; P2-24/51 |
 
 These cases supplement the unchanged accepted OPD text; they are test obligations, not observed passes. Customer accounts, financial amounts, income/expense distributions or new metrics beyond the accepted scope are not silently added to operator telemetry.
+
+## Fixed synthetic-v1 release, authorized 2026-12-16
+
+Only the protected, explicitly permitted mock cohort can contribute. This release supports understanding organization growth, account designation coverage and onboarding or connection quality. No real collection, inference of customer status from staff roles, product tracking or provider access is enabled. The [runbook](../../operations/PLATFORM_REGISTRY.md) defines release, retirement, revocation and recovery.
+
+- Count distinct eligible customer keys at the UTC observation boundary and 30 and 60 days before it. Compare membership at adjacent boundaries for arrivals and departures. A person with both roles needs an explicit customer observation. Staff-only records, administrators without customer eligibility, unaccepted invitations and test identities are excluded.
+- Active means a recorded synthetic sign-in within seven or thirty days, inclusive of the seven-day group in the longer window. Onboarding completion and connected status use the current customer denominator. No completion event does not establish abandonment.
+- Connection outcomes use the last observed attempt per current customer over 30 days, counting success, error or cancellation once. Fresh means a recorded sync within 24 hours among connected customers. Sync recency says nothing about complete history.
+- Personal, business, mixed and unknown are explicit current designations per unique eligible canonical account. Include unknown in the denominator. No percentages for empty denominators. Round shown shares independently to one decimal place.
+- Exact repeated observations deduplicate. Conflicting snapshots for the same client, contradictory or shared canonical references and nonempty groups smaller than ten suppress the entire release. Check combined profiles across all boundaries, activity, onboarding, connection outcomes, freshness and per-designation account counts. This intentionally conservative test policy is not a general anonymity guarantee.
+- No values are returned for partial, suppressed, unknown, stale or unavailable releases. No hidden total, alternate query, second snapshot or separate export is offered. Only the aggregate and a permanent one-release marker within this temporary database survive collection. No source keys are persisted in the projection.

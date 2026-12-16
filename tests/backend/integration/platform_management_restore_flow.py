@@ -25,6 +25,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker
 
 ROOT = Path("/tmp/p238-management-restore")
 USER = UUID("23800000-0000-4000-8000-000000000001")
+STATS_TENANT = UUID("23500000-0000-4000-8000-000000000002")
 SCOPE = {"capability": "registry_read", "scope_kind": "platform", "tenant_id": None}
 STAGES = {"prepare", "revoke", "restored", "verify"}
 
@@ -78,6 +79,63 @@ def observed(owner, identifier):
     return {"grant_id": str(row[0]), "revision": row[2], "status": row[3]}
 
 
+def prepare_statistics(db):
+    db.execute(
+        text(
+            "INSERT INTO app.tenants(id,slug,display_name) VALUES(:t,'qa-restore-235','Synthetic restore')"
+        ),
+        {"t": STATS_TENANT},
+    )
+    db.scalar(
+        text("SELECT app.operations_enroll(CAST(:value AS jsonb))"),
+        {
+            "value": json.dumps(
+                {
+                    "user_id": str(USER),
+                    "capability": "statistics_read",
+                    "scope_kind": "tenant",
+                    "tenant_id": str(STATS_TENANT),
+                    "expected_revision": 0,
+                }
+            )
+        },
+    )
+    rows = [
+        dict(
+            client=str(UUID(int=n)),
+            kind="customer",
+            permitted=True,
+            prior=True,
+            previous=True,
+            current=True,
+            activity="week",
+            onboarded=True,
+            sync="fresh",
+            outcome="success",
+            accounts=[],
+        )
+        for n in range(1, 11)
+    ]
+    db.execute(
+        text(
+            "SELECT app.publish_synthetic_statistics(:t,clock_timestamp(),'complete',CAST(:rows AS jsonb))"
+        ),
+        {"t": STATS_TENANT, "rows": json.dumps(rows)},
+    )
+
+
+def assert_statistics(db, status):
+    observed = db.execute(
+        text("""
+        SELECT g.status,s.metrics IS NOT NULL,s.as_of IS NOT NULL
+        FROM app.operations_grants g JOIN app.synthetic_statistics s ON s.tenant_id=g.tenant_id
+        WHERE g.user_id=:u AND g.tenant_id=:t AND g.capability='statistics_read'
+        """),
+        {"u": USER, "t": STATS_TENANT},
+    ).one()
+    assert tuple(observed) == (status, status == "active", status == "active")
+
+
 async def main(stage):
     assert stage in STAGES
     settings, migration = load_settings(), load_migration_settings()
@@ -118,6 +176,8 @@ async def main(stage):
                     text("SELECT app.platform_management_enroll(CAST(:value AS jsonb))"),
                     {"value": json.dumps({"user_id": str(USER), **SCOPE, "expected_revision": 0})},
                 )
+                prepare_statistics(db)
+                assert_statistics(db, "active")
             assert grant["revision"] == 1 and grant["status"] == "active"
             assert await current(factory) == {"grant_id": grant["grant_id"], **SCOPE, "revision": 1}
             write_record("before", {"instance_id": settings.instance_id, **grant})
@@ -136,6 +196,13 @@ async def main(stage):
                         )
                     },
                 )
+                db.execute(
+                    text(
+                        "SELECT app.operations_revoke(jsonb_build_object('grant_id',id,'expected_revision',revision)) FROM app.operations_grants WHERE tenant_id=:t AND user_id=:u AND capability='statistics_read'"
+                    ),
+                    {"u": USER, "t": STATS_TENANT},
+                )
+                assert_statistics(db, "revoked")
             assert grant == {"grant_id": before["grant_id"], "revision": 2, "status": "revoked"}
             assert observed(owner, before["grant_id"]) == grant
             try:
@@ -153,10 +220,14 @@ async def main(stage):
             assert observed(owner, before["grant_id"]) == {
                 key: before[key] for key in ("grant_id", "revision", "status")
             }
+            with owner.connect() as db:
+                assert_statistics(db, "active")
             proof = await current(factory)
             assert proof == {"grant_id": before["grant_id"], **SCOPE, "revision": 1}
             write_record("restored", {"instance_id": settings.instance_id, **proof})
         else:
+            with owner.connect() as db:
+                assert_statistics(db, "quarantined")
             before, latest, restored = (
                 read_record(name) for name in ("before", "latest", "restored")
             )
