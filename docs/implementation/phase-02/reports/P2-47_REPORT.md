@@ -1,6 +1,6 @@
 # P2-47 — Facebook internal sign-in
 
-Status: completed, implementer_verified for isolated L0/L1. See the final verification below.
+Status: completed, maintainer_accepted on 2026-12-16 after implementer verification for isolated L0/L1 at 90870f06. See the final verification below.
 
 Initial record 2026-12-16 · in_progress · codex/p2-25-plaid-integration · p225-plaid worktree.
 Clean source baseline 804b8f4c. The maintainer requested concurrent

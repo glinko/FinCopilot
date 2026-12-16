@@ -516,12 +516,12 @@
     },
     "P2-45": {
       "accepted": true,
-      "evidence": "implementer-verified-p2-45-isolated-google-l0-l1",
+      "evidence": "maintainer-accepted-p2-45-isolated-google-l0-l1",
       "revision": "90870f069f8e35aab46140eca02e7d52d7a12578"
     },
     "P2-47": {
       "accepted": true,
-      "evidence": "implementer-verified-p2-47-isolated-facebook-l0-l1",
+      "evidence": "maintainer-accepted-p2-47-isolated-facebook-l0-l1",
       "revision": "90870f069f8e35aab46140eca02e7d52d7a12578"
     }
   },
