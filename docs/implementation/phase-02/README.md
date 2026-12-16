@@ -1,6 +1,7 @@
 # Phase 02 — Core Dashboard and Financial Analytics
 
-[P2-44](reports/P2-44_REPORT.md) is complete (implementer_verified) on the isolated broker.
+[P2-44](reports/P2-44_REPORT.md) is maintainer-accepted on the isolated broker.
+[Google, Apple and Facebook integration preparation](SOCIAL_INTEGRATION_PREPARATION.md) covers P2-45–47. All three implementation steps remain pending.
 P2-43 is maintainer-accepted under the approved [phone verifier and recovery contract](../../decisions/ADR-032-sandbox-phone-verification.md).
 [Verification](reports/P2-43_REPORT.md) covers signup, challenge limits, key rotation, contact replacement and session revocation on the isolated issuer.
 The maintainer accepted **P2-42** on the isolated synthetic issuer. [Recovery, revocation and expiry evidence](reports/P2-42_REPORT.md)

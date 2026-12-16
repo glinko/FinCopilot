@@ -1,6 +1,7 @@
 # Financial Copilot — Development Roadmap
 
-Current local milestone: [P2-44](docs/implementation/phase-02/reports/P2-44_REPORT.md) is implementer-verified for the isolated broker. The maintainer accepted P2-42 and P2-43.
+Current local milestone: [P2-44](docs/implementation/phase-02/reports/P2-44_REPORT.md) is maintainer-accepted for the isolated broker. The maintainer also accepted P2-42 and P2-43.
+[Integration preparation for P2-45–47](docs/implementation/phase-02/SOCIAL_INTEGRATION_PREPARATION.md) identifies Google as the next internal implementation.
 [P2-43](docs/implementation/phase-02/reports/P2-43_REPORT.md) passed isolated phone signup, recovery, key rotation and session revocation checks.
 [Native recovery and session revocation](docs/implementation/phase-02/reports/P2-42_REPORT.md)
 passed on the isolated issuer. Phase 2 has 32 completed, 19 pending and one

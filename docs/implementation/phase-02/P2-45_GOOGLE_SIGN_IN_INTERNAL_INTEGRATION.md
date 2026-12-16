@@ -1,6 +1,7 @@
 # P2-45 — Google sign-in contract and isolated broker integration
 
-Status: proposed Phase02 step; execution pending. Date: 2026-12-08.
+Status: execution pending. Original plan dated 2026-12-08.
+[Integration preparation and test cases](SOCIAL_INTEGRATION_PREPARATION.md) are available.
 Source of status: [manifest](implementation.yaml); no completion is claimed.
 Authority: [ADR-026](../../decisions/ADR-026-phase-02-registration-and-tenant-management.md).
 

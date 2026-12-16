@@ -511,7 +511,7 @@
     },
     "P2-44": {
       "accepted": true,
-      "evidence": "implementer-verified-p2-44-isolated-broker-l0-l1",
+      "evidence": "maintainer-accepted-p2-44-isolated-broker-l0-l1",
       "revision": "460d9931470a63e277106b394af484ffaa2e2bbe"
     }
   },
@@ -1134,6 +1134,7 @@
     }
   ],
   "changelog": [
+    "2026-12-15: P2-44 accepted for the isolated broker. Internal Google, Apple and Facebook integration plans reviewed. No external login activated.",
     "2026-12-15: Maintainer accepted P2-43. P2-44 verified with a private upstream and isolated account linking. No portal change.",
     "2026-12-15: P2-42 accepted by maintainer. P2-43 verified on isolated issuer with private capture. Phase approval, actual delivery, direct Plaid and load tests remain separate.",
     "2026-12-14: P2-40 closed implementer_verified at659a201: published brand/current bound intent, two-brand and saved CLASSIC/MODERN journeys verified through actual SQL/hosted browser. P2-25/P2-41/P2-42 remain in progress; unchanged image-security failure, load deferral and phase/deployment gates remain separate.",

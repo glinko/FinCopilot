@@ -1,6 +1,6 @@
 # P2-44 — Trusted broker, linking and recovery contracts
 
-Status: completed, implementer_verified under [step policy](../../STEP_ACCEPTANCE_POLICY.md). Base a693edf05865390f4a92c76422815b46fc6f143d,
+Status: completed, maintainer_accepted after implementer verification at 04aeca59. Acceptance covers only the disposable P2-44 broker. Closure under [step policy](../../STEP_ACCEPTANCE_POLICY.md). Base a693edf05865390f4a92c76422815b46fc6f143d,
 codex/p2-25-plaid-integration, p225-plaid/FinCopilot. P2-43 accepted by
 the maintainer. [ADR-033](../../../decisions/ADR-033-isolated-broker-linking.md)
 approved for the disposable stand only. No phase, real-provider or deployment approval.
