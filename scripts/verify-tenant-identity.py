@@ -1356,6 +1356,41 @@ def hosted_recover(run_directory):
     hosted_dispose(fixture)
 
 
+def broker_browser(ports, passwords):
+    result = subprocess.run(
+        ["node", "apps/web/tests/tenant-identity.mjs"],
+        cwd=S.ROOT,
+        input=json.dumps(
+            {
+                "broker_lifecycle": True,
+                "web": "http://" + ports[0],
+                "idp": "http://" + ports[1],
+                "passwords": passwords,
+            }
+        ),
+        text=True,
+        capture_output=True,
+        timeout=420,
+    )
+    if result.returncode:
+        match = re.search(
+            r"failed at: (broker [a-z -]{1,96}) last HTTP ([0-9]{1,3})", result.stderr
+        )
+        print("BROKER_FAILURE", match.groups() if match else "browser", flush=True)
+        raise S.StackError("Broker browser failed")
+    expected = set(
+        "passed local_login same_email_unlinked cancellation_denied wrong_proof_denied missing_email_linked old_sessions_denied conflict_denied unlink_verified last_method_preserved stable_identity automatic_membership_absent race_one_winner".split()
+    )
+    proof = json.loads(result.stdout)
+    if (
+        type(proof) is not dict
+        or set(proof) != expected
+        or not all(x is True for x in proof.values())
+    ):
+        raise S.StackError("Incomplete broker proof")
+    return proof
+
+
 def main(
     capture_delivery=False,
     hosted_run_dir=None,
@@ -1363,6 +1398,7 @@ def main(
     customer_enrollment_only=False,
     action_expiry=False,
     phone_lifecycle=False,
+    broker_lifecycle=False,
 ):
     if (
         any(
@@ -1380,7 +1416,11 @@ def main(
         phone_lifecycle and (capture_delivery or hosted_run_dir is not None)
     ):
         raise S.StackError("Phone verification requires its own disposable run")
-    email_lifecycle = email_lifecycle or phone_lifecycle
+    if type(broker_lifecycle) is not bool or (
+        broker_lifecycle and (capture_delivery or phone_lifecycle or hosted_run_dir is not None)
+    ):
+        raise S.StackError("Broker verification requires a separate disposable run")
+    email_lifecycle = email_lifecycle or phone_lifecycle or broker_lifecycle
     if capture_delivery and hosted_run_dir is not None:
         raise S.StackError("Hosted provider and identity capture are separate fixture modes")
     fixture = module = None
@@ -1651,6 +1691,18 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
                     },
                 }
             )
+        if broker_lifecycle:
+            spec = importlib.util.spec_from_file_location(
+                "owned_broker", S.ROOT / "scripts/identity-broker-fixture.py"
+            )
+            broker = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(broker)
+            passwords = {actor: secrets.token_hex(32) for actor in broker.ACTORS}
+            broker_secret = secrets.token_hex(32)
+            upstream = broker.configure(realm, nonce, passwords, broker_secret)
+            upstream_dir = private / "upstream"
+            upstream_dir.mkdir(mode=0o700)
+            upstream_file = write_realm_fixture(upstream_dir, upstream)
         realm_file = write_realm_fixture(private, realm)
         services["keycloak"] = {
             **common,
@@ -1659,7 +1711,9 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
             "cpus": 1.0,
             "command": ["start-dev", "--import-realm"],
             "environment": {
-                **issuer_logging_environment(capture_delivery or phone_lifecycle),
+                **issuer_logging_environment(
+                    capture_delivery or phone_lifecycle or broker_lifecycle
+                ),
                 "KC_DB": "postgres",
                 "KC_DB_URL": "jdbc:postgresql://postgres:5432/keycloak_dev",
                 "KC_DB_USERNAME": "keycloak_dev",
@@ -1687,7 +1741,7 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
         }
         if email_lifecycle:
             services["keycloak"]["image"] = "fincopilot-keycloak-revocation-test:dev"
-            if not customer_enrollment_only and not phone_lifecycle:
+            if not customer_enrollment_only and not phone_lifecycle and not broker_lifecycle:
                 services["keycloak"]["environment"][
                     "KC_SPI_EVENTS_LISTENER__FINCOPILOT_CREDENTIAL_REVOCATION__REFRESH_OVERLAP"
                 ] = nonce
@@ -1711,6 +1765,19 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
                     "KC_SPI_AUTHENTICATOR__FINCOPILOT_PHONE__DELIVERY_KEY": delivery_key,
                     "KC_SPI_AUTHENTICATOR__FINCOPILOT_PHONE__INDEX_KEY": secrets.token_hex(32),
                     "KC_SPI_AUTHENTICATOR__FINCOPILOT_PHONE__RECOVERY_KEY": secrets.token_hex(32),
+                }
+            )
+        if broker_lifecycle:
+            issuer = services["keycloak"]
+            issuer["volumes"].append(
+                str(upstream_file) + ":/opt/keycloak/data/import/owned-upstream-realm.json:ro"
+            )
+            issuer["healthcheck"]["retries"] = 46
+            issuer["environment"].update(
+                {
+                    "KC_SPI_AUTHENTICATOR__FINCOPILOT_BROKER__ENVIRONMENT": "synthetic-owned",
+                    "KC_SPI_AUTHENTICATOR__FINCOPILOT_BROKER__INSTANCE_ID": nonce,
+                    "KC_LOG_LEVEL": "WARN,org.keycloak.events:OFF,org.keycloak.services:OFF,org.keycloak.broker:OFF",
                 }
             )
         services["web"] = {
@@ -1965,7 +2032,11 @@ enrollment_control.chmod(0o600)
                     "-c",
                     probe_source,
                     stdin=json.dumps(
-                        {"instance_id": nonce, "password": values["KEYCLOAK_ADMIN_PASSWORD"]}
+                        {
+                            "instance_id": nonce,
+                            "password": values["KEYCLOAK_ADMIN_PASSWORD"],
+                            **({"owned_broker": True} if broker_lifecycle else {}),
+                        }
                     ),
                     timeout=40,
                 )
@@ -1983,6 +2054,27 @@ enrollment_control.chmod(0o600)
                 for p in ports
             ):
                 raise S.StackError("Refused: invalid isolated identity loopback binding.")
+            if broker_lifecycle:
+                if catalog.get("owned_broker") is not True:
+                    raise S.StackError("Missing broker attestation")
+                proof = broker_browser(ports, passwords)
+                ownership()
+                for service in ("api", "keycloak", "web", "gateway"):
+                    logs = compose("logs", "--no-color", "--tail", "2000", service)
+                    if (
+                        len(logs) > 2000000
+                        or any(
+                            value in logs
+                            for value in [*passwords.values(), broker_secret, "same@owned.invalid"]
+                        )
+                        or re.search(
+                            r"\beyJ[\w-]+\.[\w-]+\.[\w-]+|(?:password|code|client_secret|access_token)=[^ &\s]+",
+                            logs,
+                        )
+                    ):
+                        raise S.StackError("Private broker log check failed")
+                print("BROKER_VERIFIED " + json.dumps(proof, sort_keys=True), flush=True)
+                return
             if phone_lifecycle:
                 if catalog.get("phone_or_sms_verifier_catalogue_present") is not True:
                     raise S.StackError("Owned phone verifier missing")
@@ -2614,7 +2706,12 @@ if __name__ == "__main__":
     parser.add_argument(
         "--phone-lifecycle", action="store_true", help="Disposable synthetic phone verifier only"
     )
+    parser.add_argument(
+        "--broker-lifecycle", action="store_true", help="Owned internal OIDC broker only"
+    )
     arguments = parser.parse_args()
+    if arguments.broker_lifecycle and len(sys.argv) != 2:
+        parser.error("Select broker verification alone")
     if arguments.phone_lifecycle and len(sys.argv) != 2:
         parser.error("Select phone verification alone")
     if arguments.email_action_expiry and (
@@ -2642,7 +2739,9 @@ if __name__ == "__main__":
                 raise S.StackError(
                     "Another verification run owns the compact-VM resource lock."
                 ) from None
-            if arguments.phone_lifecycle:
+            if arguments.broker_lifecycle:
+                main(broker_lifecycle=True)
+            elif arguments.phone_lifecycle:
                 main(phone_lifecycle=True)
             elif arguments.email_action_expiry:
                 main(email_lifecycle=True, action_expiry=True)

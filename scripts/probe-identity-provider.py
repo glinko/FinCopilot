@@ -16,6 +16,8 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 def main():
     payload = json.loads(sys.stdin.read(4097))
+    broker = payload.pop("owned_broker", False)
+    assert type(broker) is bool
     assert set(payload) == {"instance_id", "password"}
     assert re.fullmatch(r"[a-f0-9]{32}", payload["instance_id"])
     assert re.fullmatch(r"[a-f0-9]{64}", payload["password"])
@@ -60,14 +62,31 @@ def main():
     handlers = {row["id"] for row in authenticators}
     required = {row["alias"] for row in actions}
     assert {"google", "facebook", "oidc"} <= factories
-    assert {"VERIFY_EMAIL", "UPDATE_PASSWORD"} <= required
+    if broker:
+        assert settings.sandbox_credential_revocation and not settings.sandbox_phone
+        assert current["attributes"]["fincopilot.broker.instance"] == settings.instance_id
+        assert current.get("browserFlow") == "owned-browser" and "fincopilot-broker" in handlers
+        assert len(configured) == 1
+        provider = configured[0]
+        assert provider["alias"] == "owned-oidc" and provider["providerId"] == "oidc"
+        assert provider["enabled"] is True and provider.get("storeToken", False) is False
+        assert provider.get("trustEmail", False) is False
+        assert provider["firstBrokerLoginFlowAlias"] == "owned-first-broker"
+        assert provider["config"]["issuer"] == "http://localhost:18080/realms/owned-upstream"
+        assert provider["config"]["validateSignature"] == "true"
+        assert provider["config"]["pkceMethod"] == "S256"
+        assert not any(a["alias"] == "idp_link" and a["enabled"] for a in actions)
+    else:
+        assert {"VERIFY_EMAIL", "UPDATE_PASSWORD"} <= required
     assert {
         "reset-credential-email",
         "reset-password",
         "auth-username-password-form",
     } <= handlers
-    assert isinstance(configured, list) and not configured
-    expected_reset = settings.sandbox_credential_revocation and not settings.sandbox_phone
+    assert isinstance(configured, list) and (broker or not configured)
+    expected_reset = (
+        settings.sandbox_credential_revocation and not settings.sandbox_phone and not broker
+    )
     if settings.sandbox_phone:
         assert current.get("browserFlow") == "owned-phone"
         assert "fincopilot-phone" in handlers
@@ -93,6 +112,13 @@ def main():
         "configured_external_identity_providers": 0,
         "actual_external_delivery_or_provider_login_verified": False,
     }
+    if broker:
+        result.update(
+            owned_broker=True,
+            legacy_username_configuration_compatible=False,
+            normal_email_action_handler=False,
+            normal_password_reset_handler=False,
+        )
     print(json.dumps(result, sort_keys=True))
 
 

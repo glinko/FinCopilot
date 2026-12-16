@@ -1,6 +1,6 @@
 # P2-43 — Private phone verification and recovery
 
-Status: completed, implementer_verified under [step policy](../../STEP_ACCEPTANCE_POLICY.md). Base 2ea4d55f1ca9a55f0b07562f8a2ecaf881e5ed71,
+Status: completed, maintainer_accepted after implementer verification at a693edf0 under [step policy](../../STEP_ACCEPTANCE_POLICY.md). Base 2ea4d55f1ca9a55f0b07562f8a2ecaf881e5ed71,
 codex/p2-25-plaid-integration (p225-plaid/FinCopilot). Maintainer accepted
 P2-42 and [ADR-032](../../../decisions/ADR-032-sandbox-phone-verification.md)
 for one disposable test issuer only. The normal Phase 2 approval gate stays open.

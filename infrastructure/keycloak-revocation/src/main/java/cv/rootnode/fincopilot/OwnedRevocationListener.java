@@ -116,6 +116,8 @@ public final class OwnedRevocationListener implements EventListenerProvider {
         return realm;
     }
 
+    void revokeBroker(String realm, String subject) { schedule(realm, subject, false); }
+
     void revokePhone(String realm, String subject) { schedule(realm, subject, false); }
 
     private void schedule(String eventRealm, String subject, boolean password) {

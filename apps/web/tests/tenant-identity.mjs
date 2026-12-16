@@ -551,6 +551,15 @@ browserRun: try {
     );
   }
   await verification.close();
+  if (input.broker_lifecycle === true) {
+    const { verifyBrokerLifecycle } = await import("./broker-lifecycle.mjs");
+    const proof = await verifyBrokerLifecycle({
+      context, api, origin, issuer, input, stage: (value) => { stage = value; },
+    });
+    require(serverFailures.length === 0);
+    process.stdout.write(JSON.stringify(proof));
+    break browserRun;
+  }
   if (input.phone_lifecycle === true) {
     const { verifyPhoneLifecycle } = await import("./phone-lifecycle.mjs");
     const proof = await verifyPhoneLifecycle({

@@ -47,7 +47,8 @@ def test_only_owned_global_listeners_are_registered_without_a_public_endpoint():
     assert len(files) == 2
     verifier = resources / "META-INF/services/org.keycloak.authentication.AuthenticatorFactory"
     assert verifier.read_text(encoding="utf-8").splitlines() == [
-        "cv.rootnode.fincopilot.OwnedPhoneFactory"
+        "cv.rootnode.fincopilot.OwnedPhoneFactory",
+        "cv.rootnode.fincopilot.OwnedBrokerFactory",
     ]
     files.remove(verifier)
     assert files[0].name == "org.keycloak.events.EventListenerProviderFactory"
