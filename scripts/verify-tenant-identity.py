@@ -1356,6 +1356,53 @@ def hosted_recover(run_directory):
     hosted_dispose(fixture)
 
 
+def verify_broker_storage(compose, realm, upstream):
+    """Read aggregate outcomes from the nonce-owned disposable databases only."""
+
+    def check(database, role, query):
+        result = compose(
+            "exec",
+            "-T",
+            "postgres",
+            "psql",
+            "-U",
+            role,
+            "-d",
+            database,
+            "-XAtq",
+            "-v",
+            "ON_ERROR_STOP=1",
+            stdin="BEGIN READ ONLY; " + query + "; ROLLBACK;",
+        )
+        if result.strip() != "t":
+            raise S.StackError("Broker persistence invariant failed")
+
+    # Only validated, synthetic fixture UUIDs enter the private SQL pipe.
+    ids = {u["username"]: str(UUID(u["id"])) for u in realm["users"] + upstream["users"]}
+    check(
+        "keycloak_dev",
+        "keycloak_dev",
+        f"""
+        SELECT count(*)=2 AND count(token)=0 AND count(distinct federated_user_id)=2
+          AND count(*) FILTER (WHERE user_id='{ids["locked"]}' AND federated_user_id='{ids["only"]}')=1
+          AND count(*) FILTER (WHERE user_id IN ('{ids["local"]}','{ids["other"]}')
+                                   AND federated_user_id='{ids["minimal"]}')=1
+        FROM federated_identity WHERE identity_provider='owned-oidc'
+    """,
+    )
+    check(
+        "fincopilot_demo",
+        "fincopilot_migrator",
+        f"""
+        SELECT count(distinct u.id)=3 AND count(m.user_id)=0
+          AND bool_and(u.oidc_issuer='http://localhost:18080/realms/fincopilot-dev')
+          AND bool_and(u.oidc_subject IN ('{ids["local"]}','{ids["other"]}','{ids["locked"]}'))
+        FROM app.users u LEFT JOIN app.tenant_memberships m ON m.user_id=u.id
+        WHERE u.oidc_subject IN ('{"','".join(ids.values())}')
+    """,
+    )
+
+
 def broker_browser(ports, passwords):
     result = subprocess.run(
         ["node", "apps/web/tests/tenant-identity.mjs"],
@@ -1379,7 +1426,7 @@ def broker_browser(ports, passwords):
         print("BROKER_FAILURE", match.groups() if match else "browser", flush=True)
         raise S.StackError("Broker browser failed")
     expected = set(
-        "passed local_login same_email_unlinked cancellation_denied wrong_proof_denied missing_email_linked old_sessions_denied conflict_denied unlink_verified last_method_preserved stable_identity automatic_membership_absent race_one_winner".split()
+        "passed local_login same_email_unlinked cancellation_denied wrong_proof_denied missing_email_linked old_sessions_denied conflict_denied unlink_verified last_method_preserved stable_identity automatic_membership_absent race_one_winner stale_unlink_denied".split()
     )
     proof = json.loads(result.stdout)
     if (
@@ -2059,6 +2106,8 @@ enrollment_control.chmod(0o600)
                     raise S.StackError("Missing broker attestation")
                 proof = broker_browser(ports, passwords)
                 ownership()
+                verify_broker_storage(compose, realm, upstream)
+                proof["issuer_storage_verified"] = True
                 for service in ("api", "keycloak", "web", "gateway"):
                     logs = compose("logs", "--no-color", "--tail", "2000", service)
                     if (

@@ -100,7 +100,21 @@ def test_revocation_has_no_external_transport_logging_or_contact_reads():
     assert 'new IllegalStateException("Owned credential revocation unavailable")' in source
     assert "setRollbackOnly()" in source
     assert "enlistPrepare(" in source
-    assert "enlistAfterCompletion(" not in source
+    # Only the separate, non-authoritative form reservation may be
+    # released after completion. Session removal still precedes commit.
+    broker = (ARTIFACT / "src/main/java/cv/rootnode/fincopilot/OwnedBrokerService.java").read_text(
+        encoding="utf-8"
+    )
+    assert broker in source
+    assert "enlistAfterCompletion(" not in source.replace(broker, "")
+    assert broker.count("enlistAfterCompletion(") == 1
+    callback = broker.split("tx.enlistAfterCompletion(", 1)[1].split("});", 1)[0]
+    assert " ".join(callback.split()) == (
+        "new AbstractKeycloakTransaction() { @Override protected void commitImpl() { release(); } "
+        "@Override protected void rollbackImpl() { release(); }"
+    )
+    assert "revokeBroker(realm.getId(), user.getId())" in broker
+    assert "tx.setRollbackOnly()" in broker
 
 
 def test_notice_must_use_private_capture_after_commit_and_never_modify_credentials():

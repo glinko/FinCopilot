@@ -166,3 +166,69 @@ def test_optin_keeps_all_catalog_no_external_and_legacy_guards(
     with pytest.raises(AssertionError):
         PROBE.main()
     assert capsys.readouterr().out == ""
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "valid",
+        "other_run",
+        "other_provider",
+        "no_signature",
+        "token_storage",
+        "auto_trust",
+        "legacy_link",
+    ],
+)
+def test_owned_broker_catalog_is_exclusive(settings, catalog, monkeypatch, capsys, change):
+    fixtures, _, realm = catalog
+    monkeypatch.setattr(
+        PROBE,
+        "load_settings",
+        lambda: settings.model_copy(update={"sandbox_credential_revocation": True}),
+    )
+    monkeypatch.setattr(
+        sys,
+        "stdin",
+        io.StringIO(
+            json.dumps(
+                {"instance_id": settings.instance_id, "password": "7" * 64, "owned_broker": True}
+            )
+        ),
+    )
+    fixtures[realm].update(
+        browserFlow="owned-browser",
+        attributes={
+            "fincopilot.broker.instance": settings.instance_id
+            if change != "other_run"
+            else "foreign"
+        },
+    )
+    fixtures[realm + "/authentication/authenticator-providers"].append({"id": "fincopilot-broker"})
+    fixtures[realm + "/authentication/required-actions"] = [
+        {"alias": "idp_link", "enabled": change == "legacy_link"}
+    ]
+    fixtures[realm + "/identity-provider/instances"] = [
+        {
+            "alias": "owned-oidc",
+            "providerId": "oidc",
+            "enabled": True,
+            "storeToken": change == "token_storage",
+            "trustEmail": change == "auto_trust",
+            "firstBrokerLoginFlowAlias": "owned-first-broker",
+            "config": {
+                "issuer": "http://localhost:18080/realms/owned-upstream"
+                if change != "other_provider"
+                else "https://foreign.invalid",
+                "validateSignature": "false" if change == "no_signature" else "true",
+                "pkceMethod": "S256",
+            },
+        }
+    ]
+    if change == "valid":
+        PROBE.main()
+        assert json.loads(capsys.readouterr().out)["owned_broker"] is True
+    else:
+        with pytest.raises(AssertionError):
+            PROBE.main()
+        assert capsys.readouterr().out == ""

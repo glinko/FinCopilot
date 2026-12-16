@@ -59,7 +59,7 @@ final class OwnedBrokerService implements AutoCloseable {
         check(failures.size() < 5);
         boolean valid = false;
         try {
-            check(username != null && Set.of("local", "other").contains(username)
+            check(username != null && Set.of("local", "other", "locked").contains(username)
                     && password != null && !password.isEmpty() && password.length() <= 128);
             var user = c.getSession().users().getUserByUsername(c.getRealm(), username);
             check(user != null && user.isEnabled() && username.equals(user.getUsername())

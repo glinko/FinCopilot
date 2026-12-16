@@ -214,6 +214,9 @@ export async function verifyBrokerLifecycle({
     probe = await context();
     owned.add(probe);
     const local = await native("local");
+    // This form predates the link. It cannot remove the new association.
+    const stale = await start();
+    const staleUnlink = await action(stale, "unlink", "local");
     await submit(await provider("twin"), "same email", "cancelled", "cancel");
     await submit(
       await provider("upstream"),
@@ -232,6 +235,9 @@ export async function verifyBrokerLifecycle({
     );
     stage("broker link revocation");
     await deny(local.cookie);
+    stage("broker stale unlink");
+    await staleUnlink();
+    check((await outcome(stale)) === "error");
     await submit(
       await provider("minimal"),
       "conflict",
@@ -291,6 +297,7 @@ export async function verifyBrokerLifecycle({
       stable_identity: true,
       automatic_membership_absent: true,
       race_one_winner: true,
+      stale_unlink_denied: true,
     };
   } catch {
     throw failure();

@@ -554,7 +554,14 @@ browserRun: try {
   if (input.broker_lifecycle === true) {
     const { verifyBrokerLifecycle } = await import("./broker-lifecycle.mjs");
     const proof = await verifyBrokerLifecycle({
-      context, api, origin, issuer, input, stage: (value) => { stage = value; },
+      context,
+      api,
+      origin,
+      issuer,
+      input,
+      stage: (value) => {
+        stage = value;
+      },
     });
     require(serverFailures.length === 0);
     process.stdout.write(JSON.stringify(proof));
