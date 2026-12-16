@@ -135,9 +135,9 @@
     "P2-42": "Accepted internal email signup, verification, recovery and credential revocation. No external mail or shared issuer installation.",
     "P2-43": "Verified phone signup, login, recovery and contact replacement with private capture on the isolated issuer. No real SMS or portal activation.",
     "P2-44": "Verified isolated broker linking, account recovery protections and session revocation. No hosted social login is enabled.",
-    "P2-45": "Google sign-in contract and isolated broker integration. Deliver Google-specific claim/subject/nonce/callback/denial contracts and an isolated broker-fixture path through real internal BFF/session/enrollment. Require verified supported broker interfaces and minimum login scopes. Planning only; required scope is internal L0/L1, not actual external delivery or hosted provider readiness.",
+    "P2-45": "Verify Google sign-in using the internal broker. Check signed identity, nonce, issuer and audience.",
     "P2-46": "Apple sign-in contract and isolated broker integration. Verify supported maintained broker/adapter contract, subject/relay/repeated-missing-claim behavior, callback/cookie assumptions and key expiry/rotation fixtures; do not assume Apple built-in capability. Planning only; required scope is internal L0/L1, not actual external delivery or hosted provider readiness.",
-    "P2-47": "Facebook sign-in contract and isolated broker integration. Verify the supported broker/protocol contract, app-scoped subject and minimum login permissions. Do not force a fictitious common OIDC wire contract or collect friends/posts/advertising data. Planning only; required scope is internal L0/L1, not actual external delivery or hosted provider readiness.",
+    "P2-47": "Verify Facebook sign-in using the internal broker. Check active app-scoped identity, permissions and matching profile.",
     "P2-48": "Platform tenant lifecycle and first-administrator bootstrap. Implement minimum paginated platform tenant registry/create/detail and scoped suspend/archive/reactivate through explicitly protected manually granted management authority. No customer lookup, financial counts or blanket cross-tenant finance query. Planning only; required scope is internal L0/L1, not actual external delivery or hosted provider readiness.",
     "P2-49": "Versioned brand publication and tenant capability policies. Implement separate versioned draft/validate/preview/publish/history/restore brand and registration/capability policy snapshots with immutable approved assets and explicit management publication authority. Planning only; required scope is internal L0/L1, not actual external delivery or hosted provider readiness.",
     "P2-50": "Approved dashboard widget catalog and tenant presets. Deliver versioned approved widget/template catalog and own-tenant layout/order/visibility/default-template presets with bounded schema/parameters and safe synthetic preview. Planning only; required scope is internal L0/L1, not actual external delivery or hosted provider readiness.",
@@ -513,6 +513,16 @@
       "accepted": true,
       "evidence": "maintainer-accepted-p2-44-isolated-broker-l0-l1",
       "revision": "460d9931470a63e277106b394af484ffaa2e2bbe"
+    },
+    "P2-45": {
+      "accepted": true,
+      "evidence": "implementer-verified-p2-45-isolated-google-l0-l1",
+      "revision": "90870f069f8e35aab46140eca02e7d52d7a12578"
+    },
+    "P2-47": {
+      "accepted": true,
+      "evidence": "implementer-verified-p2-47-isolated-facebook-l0-l1",
+      "revision": "90870f069f8e35aab46140eca02e7d52d7a12578"
     }
   },
   "report_summaries": {
@@ -593,9 +603,9 @@
     "P2-42": "Maintainer accepted internal email verification, recovery, contact change and credential revocation after R28 and R29. No shared installation or real email.",
     "P2-43": "Verified on the disposable issuer with a closed tenant policy. Fresh phone proof and independent recovery key, contact change, revocation and stable identity. No public method activation or automatic membership.",
     "P2-44": "Verified common broker on the isolated issuer. Two fresh proofs for linking, retained last sign-in method, no automatic membership or merge by email.",
-    "P2-45": "Internal Google adapter and admission checks implemented. Isolated end-to-end verification is pending. Hosted login remains disabled.",
+    "P2-45": "Google sign-in verified on the isolated issuer. Linking requires fresh proof. Joining an organization requires an allowed method and explicit confirmation.",
     "P2-46": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
-    "P2-47": "Internal Facebook adapter and admission checks implemented. Isolated end-to-end verification is pending. Hosted login remains disabled.",
+    "P2-47": "Facebook sign-in verified on the isolated issuer. Linking requires fresh proof. Joining an organization requires an allowed method and explicit confirmation.",
     "P2-48": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
     "P2-49": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
     "P2-50": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
@@ -808,6 +818,12 @@
     ],
     "P2-44": [
       "R37 real internal OIDC browser and database checks passed including competing links, stale removal, session revocation, stable identity and protected cleanup."
+    ],
+    "P2-45": [
+      "Browser, issuer, session and database checks covered cancellation, invalid identity, competing links, revocation and organization admission."
+    ],
+    "P2-47": [
+      "Browser, issuer, session and database checks covered cancellation, invalid identity, competing links, revocation and organization admission."
     ]
   },
   "limitations": {
@@ -1104,13 +1120,13 @@
       "Single disposable issuer only. Google, Apple and Facebook require distinct tests. No shared deployment or hosted login."
     ],
     "P2-45": [
-      "Draft pack and explicit phase execution gates remain. Actual later L2/L3 evidence is separate; no finance access follows from membership, brand or management."
+      "Synthetic fixtures only. Hosted Google verification remains in Phase 3. No social login enabled on the shared portal."
     ],
     "P2-46": [
       "Draft pack and explicit phase execution gates remain. Actual later L2/L3 evidence is separate; no finance access follows from membership, brand or management."
     ],
     "P2-47": [
-      "Draft pack and explicit phase execution gates remain. Actual later L2/L3 evidence is separate; no finance access follows from membership, brand or management."
+      "Synthetic fixtures only. Hosted Facebook verification remains in Phase 3. No social login enabled on the shared portal."
     ],
     "P2-48": [
       "Draft pack and explicit phase execution gates remain. Actual later L2/L3 evidence is separate; no finance access follows from membership, brand or management."
@@ -1134,6 +1150,7 @@
     }
   ],
   "changelog": [
+    "2026-12-16: P2-45 and P2-47 verified with internal Google and Facebook fixtures. Apple remains pending. Direct Plaid and load tests remain deferred.",
     "2026-12-15: P2-44 accepted for the isolated broker. Internal Google, Apple and Facebook integration plans reviewed. No external login activated.",
     "2026-12-15: Maintainer accepted P2-43. P2-44 verified with a private upstream and isolated account linking. No portal change.",
     "2026-12-15: P2-42 accepted by maintainer. P2-43 verified on isolated issuer with private capture. Phase approval, actual delivery, direct Plaid and load tests remain separate.",
@@ -1211,6 +1228,6 @@
   ],
   "development": {
     "current_phase": 2,
-    "checkpoint": "P2-44"
+    "checkpoint": "P2-47"
   }
 }

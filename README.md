@@ -1,14 +1,8 @@
 # Financial Copilot
 
-Latest verified local checkpoint — 2026-12-16: Phase2/P2-44,32closed/17pending/
-3in_progress of52 on source `eb45d5bceae508a729f99aef715db2341ce1b325`.
-P2-42/P2-43/P2-44 are accepted within isolated synthetic scope; P2-25/P2-45/P2-47
-remain in_progress. The [audited candidate and status diff](docs/implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-16.md)
-are prepared but not published: SSH/review management access is unavailable today.
-Both public routes return200, but current live source/reader state is unverified.
-The last verified published checkpoint below is29closures; main code remains older.
+Phase 2 reached P2-47 with 34 of 52 listed steps completed. [Google](docs/implementation/phase-02/reports/P2-45_REPORT.md) and [Facebook](docs/implementation/phase-02/reports/P2-47_REPORT.md) were verified on an isolated issuer. The [shared release](docs/implementation/review-environment/reports/ROADMAP_PUBLICATION_EB45D5B.md) keeps these methods disabled. Direct Plaid and load tests remain deferred.
 
-Last verified published review — 2026-12-15: `review-p225-progress-d1e522d`, source
+Historical published review — 2026-12-15: `review-p225-progress-d1e522d`, source
 `d1e522dc3110efcb4ecf69f88bdae3f70d8c195c`, recorded schema `p225_0059`.
 The [actual working-branch publication](docs/implementation/review-environment/P2-25_P2-42_PROGRESS_D1E522D.md)
 and [daily reconciliation](docs/implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-15.md)

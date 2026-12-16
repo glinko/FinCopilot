@@ -1,8 +1,8 @@
 # P2-47 — Facebook sign-in contract and isolated broker integration
 
-Status: in progress. See [internal test evidence](reports/P2-47_REPORT.md). Original plan dated 2026-12-08.
+Status: completed (implementer_verified, internal L0/L1). See [internal test evidence](reports/P2-47_REPORT.md). Original plan dated 2026-12-08.
 [Integration preparation and test cases](SOCIAL_INTEGRATION_PREPARATION.md) are available.
-Source of status: [manifest](implementation.yaml); no completion is claimed.
+See the [manifest](implementation.yaml). Hosted verification remains separate.
 Authority: [ADR-026](../../decisions/ADR-026-phase-02-registration-and-tenant-management.md).
 
 ## Objective and functional requirements

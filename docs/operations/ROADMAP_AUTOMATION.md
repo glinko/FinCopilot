@@ -17,17 +17,12 @@ The maintainer authorized automatic `/roadmap` updates after task acceptance.
 
 ## Current development position
 
-Audit2026-12-16: local sourceeb45d5bc records maintainer-accepted P2-42/P2-43/P2-44,
-32closed/17pending/3in_progress of52. The [frozen candidate and exact status diff](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-16.md)
-pass the trusted local exporter/model and source/acceptance checks. Actual live
-reader/source/ancestry/locks cannot be verified because recorded SSH and Windows
-Remote access time out; no metadata is published or sync success fabricated.
-Public routes return200. Restore existing approved connectivity, re-read the
-actual live source, preserve any newer valid state, then apply normal guarded
-publication only if still needed. Do not publish the older main or blindly send
-this dated candidate. Mandatory percentages,52steps/[0,1,2] visibility/[0] counting
-and all existing acceptance records are unchanged. No infrastructure repair,
-schedule, new credential, task dispatch or app deployment is authorized here.
+Management access was restored on 2026-12-16 after the
+[initial audit](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-16.md).
+The [release receipt](../implementation/review-environment/reports/ROADMAP_PUBLICATION_EB45D5B.md)
+records the verified backup and deployment of `eb45d5bc` with P2-44 visible.
+Check the live reader and ancestry under the operation lock before each
+metadata publication. Preserve the previous valid snapshot and its receipt.
 
 Last successful verification2026-12-15: actual projection and healthy runtime both use
 `d1e522dc3110efcb4ecf69f88bdae3f70d8c195c`, `review-p225-progress-d1e522d`,

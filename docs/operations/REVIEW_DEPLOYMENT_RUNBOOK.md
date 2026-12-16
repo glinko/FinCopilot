@@ -1,14 +1,13 @@
 # Review deployment and recovery runbook
 
-Access verification — 2026-12-16: canonical `/roadmap/` and `/observer` return200,
-but noninteractive SSH to the recorded review VM and Windows Remote time out.
-Today's live source, schema, reader, locks and recovery files could not be
-rechecked. The [audit and prepared metadata](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-16.md)
-preserve the last verified release below. Restore approved management connectivity
-before relying on it for a new publication; do not bypass parser/ancestry/lock/
-previous-pair controls or alter infrastructure/secrets to force a metadata update.
+Management access was restored on 2026-12-16 after the
+[initial audit](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-16.md).
+The [release receipt](../implementation/review-environment/reports/ROADMAP_PUBLICATION_EB45D5B.md)
+records the verified backup and deployment of `eb45d5bc` with P2-44 visible.
+Check the live reader and ancestry under the operation lock before each
+metadata publication. Preserve the previous valid snapshot and its receipt.
 
-Last observed release — 2026-12-15: `review-p225-progress-d1e522d`, exact source
+Historical release — 2026-12-15: `review-p225-progress-d1e522d`, exact source
 `d1e522dc3110efcb4ecf69f88bdae3f70d8c195c`, recorded schema `p225_0059`.
 The [actual publication note](../implementation/review-environment/P2-25_P2-42_PROGRESS_D1E522D.md)
 records publication from the working branch without main integration, protected

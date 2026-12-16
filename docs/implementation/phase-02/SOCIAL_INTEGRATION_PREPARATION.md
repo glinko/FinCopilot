@@ -1,5 +1,7 @@
 # Social sign-in integration preparation
 
+Updated 2026-12-16. [Google](reports/P2-45_REPORT.md) and [Facebook](reports/P2-47_REPORT.md) passed internal checks. Apple remains pending. The original plan follows.
+
 Prepared 2026-12-15 on 04aeca59a1eba3b8a7f5370295ebcc948f16225a.
 The maintainer accepted [P2-44](reports/P2-44_REPORT.md). This is a planning
 and offline test change. P2-45, P2-46 and P2-47 remain pending. No hosted
