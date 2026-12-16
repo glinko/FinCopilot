@@ -1356,7 +1356,7 @@ def hosted_recover(run_directory):
     hosted_dispose(fixture)
 
 
-def verify_broker_storage(compose, realm, upstream):
+def verify_broker_storage(compose, realm, upstream, social=None):
     """Read aggregate outcomes from the nonce-owned disposable databases only."""
 
     def check(database, role, query):
@@ -1377,8 +1377,12 @@ def verify_broker_storage(compose, realm, upstream):
         if result.strip() != "t":
             raise S.StackError("Broker persistence invariant failed")
 
-    # Only validated, synthetic fixture UUIDs enter the private SQL pipe.
-    ids = {u["username"]: str(UUID(u["id"])) for u in realm["users"] + upstream["users"]}
+    alias = {None: "owned-oidc", "google": "owned-google", "facebook": "owned-facebook"}[social]
+    ids = {u["username"]: str(UUID(u["id"])) for u in realm["users"]}
+    for u in upstream["users"]:
+        if social and not re.fullmatch("[0-9]{19}", u["id"]):
+            raise S.StackError("Unexpected synthetic subject")
+        ids[u["username"]] = u["id"] if social else str(UUID(u["id"]))
     check(
         "keycloak_dev",
         "keycloak_dev",
@@ -1387,7 +1391,7 @@ def verify_broker_storage(compose, realm, upstream):
           AND count(*) FILTER (WHERE user_id='{ids["locked"]}' AND federated_user_id='{ids["only"]}')=1
           AND count(*) FILTER (WHERE user_id IN ('{ids["local"]}','{ids["other"]}')
                                    AND federated_user_id='{ids["minimal"]}')=1
-        FROM federated_identity WHERE identity_provider='owned-oidc'
+        FROM federated_identity WHERE identity_provider='{alias}'
     """,
     )
     check(
@@ -1403,13 +1407,21 @@ def verify_broker_storage(compose, realm, upstream):
     )
 
 
-def broker_browser(ports, passwords):
+def broker_browser(
+    ports, passwords, social=None, actors=None, admission=None, admission_actor=None
+):
     result = subprocess.run(
         ["node", "apps/web/tests/tenant-identity.mjs"],
         cwd=S.ROOT,
         input=json.dumps(
             {
                 "broker_lifecycle": True,
+                **({"social": social, "actors": actors} if social else {}),
+                **(
+                    {"admission": admission, "admissionActor": admission_actor}
+                    if admission is not None
+                    else {}
+                ),
                 "web": "http://" + ports[0],
                 "idp": "http://" + ports[1],
                 "passwords": passwords,
@@ -1428,6 +1440,8 @@ def broker_browser(ports, passwords):
     expected = set(
         "passed local_login same_email_unlinked cancellation_denied wrong_proof_denied missing_email_linked old_sessions_denied conflict_denied unlink_verified last_method_preserved stable_identity automatic_membership_absent race_one_winner stale_unlink_denied".split()
     )
+    if admission is not None:
+        expected = {"passed", "method_denied", "explicit_join"}
     proof = json.loads(result.stdout)
     if (
         type(proof) is not dict
@@ -1446,7 +1460,12 @@ def main(
     action_expiry=False,
     phone_lifecycle=False,
     broker_lifecycle=False,
+    social=None,
 ):
+    if social is not None:
+        if social not in ("google", "facebook") or broker_lifecycle is not False:
+            raise S.StackError("Select one owned provider")
+        broker_lifecycle = True
     if (
         any(
             type(value) is not bool
@@ -1747,9 +1766,26 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
             passwords = {actor: secrets.token_hex(32) for actor in broker.ACTORS}
             broker_secret = secrets.token_hex(32)
             upstream = broker.configure(realm, nonce, passwords, broker_secret)
-            upstream_dir = private / "upstream"
-            upstream_dir.mkdir(mode=0o700)
-            upstream_file = write_realm_fixture(upstream_dir, upstream)
+            actors = {}
+            if social:
+                spec = importlib.util.spec_from_file_location(
+                    "social_fixture", S.ROOT / f"scripts/owned-{social}.py"
+                )
+                module_social = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(module_social)
+                broker.social_fixture(realm, upstream, social, module_social.SUBJECTS)
+                actors = {
+                    name: secrets.token_hex(32)
+                    for name in sorted(set(module_social.SUBJECTS) | {"cancel"})
+                }
+                services["social"] = broker.private_service(
+                    common, S.ROOT, api["image"], social, broker_secret, actors
+                )
+                api["environment"]["FINCOPILOT_SANDBOX_SOCIAL"] = "true"
+            else:
+                upstream_dir = private / "upstream"
+                upstream_dir.mkdir(mode=0o700)
+                upstream_file = write_realm_fixture(upstream_dir, upstream)
         realm_file = write_realm_fixture(private, realm)
         services["keycloak"] = {
             **common,
@@ -1816,9 +1852,14 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
             )
         if broker_lifecycle:
             issuer = services["keycloak"]
-            issuer["volumes"].append(
-                str(upstream_file) + ":/opt/keycloak/data/import/owned-upstream-realm.json:ro"
-            )
+            if social:
+                issuer["environment"]["FC_SOCIAL_PROVIDER"] = social
+                # V1 always retains upstream tokens even when storeToken is false.
+                issuer["environment"]["KC_FEATURES"] = "identity-brokering-api:v2"
+            else:
+                issuer["volumes"].append(
+                    str(upstream_file) + ":/opt/keycloak/data/import/owned-upstream-realm.json:ro"
+                )
             issuer["healthcheck"]["retries"] = 46
             issuer["environment"].update(
                 {
@@ -1845,6 +1886,13 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
                 "retries": 20,
             },
         }
+        gateway_file = S.ROOT / "infrastructure/compose/Caddyfile"
+        if social:
+            gateway_source = broker.social_gateway(gateway_file.read_text(), social)
+            gateway_file = private / "Caddyfile"
+            with gateway_file.open("x") as stream:
+                stream.write(gateway_source)
+                os.fchmod(stream.fileno(), 0o644)
         services["gateway"] = {
             **common,
             "image": "docker.io/library/caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0",
@@ -1857,9 +1905,7 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
                 "/data:uid=1000,gid=1000,size=1m",
                 "/config:uid=1000,gid=1000,size=1m",
             ],
-            "volumes": [
-                str(S.ROOT / "infrastructure/compose/Caddyfile") + ":/etc/caddy/Caddyfile:ro"
-            ],
+            "volumes": [str(gateway_file) + ":/etc/caddy/Caddyfile:ro"],
         }
         config = {
             "services": services,
@@ -1993,26 +2039,27 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
                     ownership=ownership,
                     email_lifecycle=email_lifecycle,
                 )
-                if email_lifecycle:
-                    enrollment_api = config["services"]["api"]
-                    enrollment_api["environment"].update(
-                        {
-                            "FINCOPILOT_CUSTOMER_ENROLLMENT_CONTROL_FILE": "/tmp/customer-enrollment-native/control.json",
-                            "FINCOPILOT_ENROLLMENT_FIXTURE_RUN": capture._run,
-                        }
-                    )
-                    startup = enrollment_api["command"][2]
-                    marker = "os.execvp('fincopilot-api',['fincopilot-api','serve'])"
-                    if startup.count(marker) != 1:
-                        raise S.StackError("Owned enrollment startup source changed")
-                    prepare = """enrollment=Path('/tmp/customer-enrollment-native');enrollment.mkdir(mode=0o700)
+            if (capture_delivery and email_lifecycle) or social:
+                enrollment_run = str(uuid4()) if social else capture._run
+                enrollment_api = config["services"]["api"]
+                enrollment_api["environment"].update(
+                    {
+                        "FINCOPILOT_CUSTOMER_ENROLLMENT_CONTROL_FILE": "/tmp/customer-enrollment-native/control.json",
+                        "FINCOPILOT_ENROLLMENT_FIXTURE_RUN": enrollment_run,
+                    }
+                )
+                startup = enrollment_api["command"][2]
+                marker = "os.execvp('fincopilot-api',['fincopilot-api','serve'])"
+                if startup.count(marker) != 1:
+                    raise S.StackError("Owned enrollment startup source changed")
+                prepare = """enrollment=Path('/tmp/customer-enrollment-native');enrollment.mkdir(mode=0o700)
 enrollment_control=enrollment/'control.json'
 enrollment_control.write_text(json.dumps({'app_env':'development','data_mode':'synthetic','instance_id':os.environ['FINCOPILOT_INSTANCE_ID'],'run_id':os.environ['FINCOPILOT_ENROLLMENT_FIXTURE_RUN'],'master_key':secrets.token_hex(32)}))
 enrollment_control.chmod(0o600)
 """
-                    enrollment_api["command"][2] = startup.replace(marker, prepare + marker)
-                    compose_file.write_text(json.dumps(config))
-                    compose_file.chmod(0o600)
+                enrollment_api["command"][2] = startup.replace(marker, prepare + marker)
+                compose_file.write_text(json.dumps(config))
+                compose_file.chmod(0o600)
             print(
                 "Starting disposable PG/Redis/Keycloak with synthetic credentials.",
                 flush=True,
@@ -2064,6 +2111,8 @@ enrollment_control.chmod(0o600)
                     )
                     hosted.imports.enroll()
                     worker_password = None
+                if social:
+                    compose("up", "-d", "--no-deps", "social")
                 start_identity_services(compose)
             except S.StackError:
                 print_startup_diagnostics(project, nonce)
@@ -2083,6 +2132,7 @@ enrollment_control.chmod(0o600)
                             "instance_id": nonce,
                             "password": values["KEYCLOAK_ADMIN_PASSWORD"],
                             **({"owned_broker": True} if broker_lifecycle else {}),
+                            **({"social": social} if social else {}),
                         }
                     ),
                     timeout=40,
@@ -2104,17 +2154,93 @@ enrollment_control.chmod(0o600)
             if broker_lifecycle:
                 if catalog.get("owned_broker") is not True:
                     raise S.StackError("Missing broker attestation")
-                proof = broker_browser(ports, passwords)
+                proof = broker_browser(ports, passwords, social, actors)
                 ownership()
-                verify_broker_storage(compose, realm, upstream)
+                verify_broker_storage(compose, realm, upstream, social)
                 proof["issuer_storage_verified"] = True
-                for service in ("api", "keycloak", "web", "gateway"):
+                if social:
+                    spec = importlib.util.spec_from_file_location(
+                        "social_admission", S.ROOT / "scripts/customer-enrollment-control.py"
+                    )
+                    control = importlib.util.module_from_spec(spec)
+                    spec.loader.exec_module(control)
+                    ids = {u["username"]: str(UUID(u["id"])) for u in realm["users"]}
+                    winner = compose(
+                        "exec",
+                        "-T",
+                        "postgres",
+                        "psql",
+                        "-U",
+                        "keycloak_dev",
+                        "-d",
+                        "keycloak_dev",
+                        "-XAtq",
+                        "-v",
+                        "ON_ERROR_STOP=1",
+                        stdin=f"BEGIN READ ONLY; SELECT user_id FROM federated_identity WHERE identity_provider='owned-{social}' AND federated_user_id='{module_social.SUBJECTS['minimal']}'; ROLLBACK;",
+                    ).strip()
+                    if winner not in (ids["local"], ids["other"]):
+                        raise S.StackError("Unknown race winner")
+                    operator = dict(
+                        nonce=nonce,
+                        run_id=enrollment_run,
+                        admin_subject=ids["other"],
+                        customer_subject=ids["local"],
+                        compose=compose,
+                    )
+                    ownership()
+                    admission = control.operate("begin", **operator)
+                    actor = "minimal" if winner == ids["local"] else "upstream"
+                    joined = broker_browser(ports, passwords, social, actors, admission, actor)
+                    ownership()
+                    # No delivery bridge runs in this mode. Confirm that no invitation
+                    # or private custody exists before authorizing P2-41 teardown.
+                    opened = next(
+                        str(UUID(t["id"]))
+                        for t in admission["tenants"]
+                        if t["mode"] == "open_customer"
+                    )
+                    receipt = compose(
+                        "exec",
+                        "-T",
+                        "postgres",
+                        "psql",
+                        "-U",
+                        "fincopilot_migrator",
+                        "-d",
+                        "fincopilot_demo",
+                        "-XAtq",
+                        "-v",
+                        "ON_ERROR_STOP=1",
+                        stdin=f"""BEGIN READ ONLY;
+                        SELECT NOT EXISTS(SELECT 1 FROM app.customer_invitations)
+                          AND count(*)=1 AND bool_and(m.tenant_id='{opened}'::uuid
+                            AND m.role='tenant_user' AND m.status='active'
+                            AND e.state='completed' AND e.workspace_id IS NOT NULL)
+                        FROM app.users u JOIN app.tenant_memberships m ON m.user_id=u.id
+                        JOIN app.customer_enrollments e ON (e.tenant_id,e.user_id)=(m.tenant_id,m.user_id)
+                        WHERE u.oidc_issuer='http://localhost:18080/realms/fincopilot-dev'
+                          AND u.oidc_subject='{ids["local"]}';
+                        ROLLBACK;""",
+                    )
+                    if receipt.strip() != "t":
+                        raise S.StackError("Owned social enrollment receipt unavailable")
+                    control.operate("end", custody_closed=True, **operator)
+                    proof.update(joined)
+                    proof["provider"] = social
+                checked = ("api", "keycloak", "web", "gateway") + (("social",) if social else ())
+                for service in checked:
                     logs = compose("logs", "--no-color", "--tail", "2000", service)
                     if (
                         len(logs) > 2000000
                         or any(
                             value in logs
-                            for value in [*passwords.values(), broker_secret, "same@owned.invalid"]
+                            for value in [
+                                *passwords.values(),
+                                *actors.values(),
+                                broker_secret,
+                                "same@owned.invalid",
+                            ]
                         )
                         or re.search(
                             r"\beyJ[\w-]+\.[\w-]+\.[\w-]+|(?:password|code|client_secret|access_token)=[^ &\s]+",
@@ -2758,7 +2884,11 @@ if __name__ == "__main__":
     parser.add_argument(
         "--broker-lifecycle", action="store_true", help="Owned internal OIDC broker only"
     )
+    parser.add_argument("--social-google", dest="social", action="store_const", const="google")
+    parser.add_argument("--social-facebook", dest="social", action="store_const", const="facebook")
     arguments = parser.parse_args()
+    if arguments.social and len(sys.argv) != 2:
+        parser.error("Select social verification alone")
     if arguments.broker_lifecycle and len(sys.argv) != 2:
         parser.error("Select broker verification alone")
     if arguments.phone_lifecycle and len(sys.argv) != 2:
@@ -2788,7 +2918,9 @@ if __name__ == "__main__":
                 raise S.StackError(
                     "Another verification run owns the compact-VM resource lock."
                 ) from None
-            if arguments.broker_lifecycle:
+            if arguments.social:
+                main(social=arguments.social)
+            elif arguments.broker_lifecycle:
                 main(broker_lifecycle=True)
             elif arguments.phone_lifecycle:
                 main(phone_lifecycle=True)

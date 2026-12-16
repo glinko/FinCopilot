@@ -44,7 +44,12 @@ def test_only_owned_global_listeners_are_registered_without_a_public_endpoint():
     resources = ARTIFACT / "src/main/resources"
     entries = list(resources.rglob("*"))
     files = [path for path in entries if path.is_file()]
-    assert len(files) == 2
+    assert len(files) == 3
+    provider = resources / "META-INF/services/org.keycloak.broker.provider.IdentityProviderFactory"
+    assert provider.read_text(encoding="utf-8").splitlines() == [
+        "cv.rootnode.fincopilot.OwnedFacebookFactory",
+    ]
+    files.remove(provider)
     verifier = resources / "META-INF/services/org.keycloak.authentication.AuthenticatorFactory"
     assert verifier.read_text(encoding="utf-8").splitlines() == [
         "cv.rootnode.fincopilot.OwnedPhoneFactory",

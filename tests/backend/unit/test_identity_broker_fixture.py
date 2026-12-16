@@ -159,3 +159,73 @@ def test_rejects_unowned_or_ambiguous_configuration_before_mutation(fixture, cha
     with pytest.raises(ValueError, match="Invalid owned broker fixture"):
         M.configure(realm, nonce, passwords, secret)
     assert realm == before
+
+
+@pytest.mark.parametrize("name", ["google", "facebook"])
+def test_social_fixture_is_single_authority_and_only_authorize_is_public(fixture, name):
+    realm, _, _, secret = fixture
+    upstream = M.configure(*fixture)
+    subjects = {
+        u["username"]: "000900719925474099" + str(i) for i, u in enumerate(upstream["users"], 1)
+    }
+    M.social_fixture(realm, upstream, name, subjects)
+    alias = "owned-" + name
+    (provider,) = realm["identityProviders"]
+    assert realm["attributes"]["fincopilot.broker.alias"] == provider["alias"] == alias
+    assert not provider["trustEmail"] and not provider["storeToken"]
+    assert realm["users"][2]["federatedIdentities"] == [
+        {"identityProvider": alias, "userId": subjects["only"], "userName": "only"}
+    ]
+    config = provider["config"]
+    assert config["clientId"] == alias
+    assert config["authorizationUrl"] == "http://localhost:18080/" + alias + "/authorize"
+    assert config["tokenUrl"] == "http://social:8888/" + alias + "/token"
+    assert config["pkceEnabled"] == "true" and config["pkceMethod"] == "S256"
+    assert config["clientAuthMethod"] == "client_secret_basic"
+    assert config["defaultScope"] == ("openid email" if name == "google" else "email")
+    assert config["storeTokenInSession"] == "false"
+    if name == "google":
+        assert config["sendIdTokenOnLogout"] == "false"
+        assert provider["providerId"] == "oidc"
+        assert config["issuer"] == "http://localhost:18080/owned-google"
+        assert config["jwksUrl"] == "http://social:8888/owned-google/certs"
+        assert config["disableNonce"] == "false" and config["validateSignature"] == "true"
+    else:
+        assert provider["providerId"] == "fincopilot-facebook"
+        assert not {"issuer", "jwksUrl", "prompt", "disableNonce"} & config.keys()
+    mapper = realm["clients"][1]["protocolMappers"][-1]["config"]
+    assert mapper["user.session.note"] == mapper["claim.name"] == "fc_local_password"
+    assert mapper["id.token.claim"] == "true"
+    assert mapper["access.token.claim"] == mapper["userinfo.token.claim"] == "false"
+    root = SOURCE.parents[1]
+    service = M.private_service({"networks": ["private"]}, root, "test", name, secret, {})
+    assert "ports" not in service and service["read_only"] is True
+    assert all(v.endswith(":ro") for v in service["volumes"])
+    gateway = M.social_gateway((root / "infrastructure/compose/Caddyfile").read_text(), name)
+    assert gateway.count("reverse_proxy social:8888") == 1
+    assert "path /" + alias + "/authorize" in gateway
+    assert all(path not in gateway for path in ("/token", "/certs", "/inspect", "/me"))
+    with pytest.raises(ValueError):
+        M.social_fixture(realm, upstream, name, subjects)
+
+
+@pytest.mark.parametrize("name", [None, "apple", "Google", "../google", "google/authorize"])
+def test_social_fixture_rejects_other_authorities(fixture, name):
+    realm = fixture[0]
+    upstream = M.configure(*fixture)
+    with pytest.raises(ValueError):
+        M.social_fixture(realm, upstream, name, {})
+    with pytest.raises(ValueError):
+        M.social_gateway("reverse_proxy keycloak:8080", name)
+
+
+def test_social_settings_are_disposable_only(settings):
+    fields = settings.model_dump() | {"sandbox_social": True, "sandbox_credential_revocation": True}
+    assert type(settings).model_validate(fields).sandbox_social
+    for change in (
+        {"sandbox_phone": True},
+        {"sandbox_credential_revocation": False},
+        {"app_env": "review"},
+    ):
+        with pytest.raises(ValueError):
+            type(settings).model_validate(fields | change)

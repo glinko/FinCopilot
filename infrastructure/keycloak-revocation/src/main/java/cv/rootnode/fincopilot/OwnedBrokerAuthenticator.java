@@ -19,7 +19,6 @@ import org.keycloak.sessions.AuthenticationSessionModel;
 
 /** Native browser and first-broker-login executions on the same disposable JVM. */
 final class OwnedBrokerAuthenticator implements Authenticator {
-    private static final String PROVIDER = "owned-oidc";
     private static final String NOTE = AbstractIdpAuthenticator.BROKERED_CONTEXT_NOTE;
     private static final long TTL = TimeUnit.SECONDS.toNanos(300);
     private final OwnedBrokerService service;
@@ -34,11 +33,12 @@ final class OwnedBrokerAuthenticator implements Authenticator {
         if (!ok) throw new IllegalStateException("Owned broker verification unavailable");
     }
 
-    private static String binding(AuthenticationSessionModel auth, String subject) {
+    private String binding(AuthenticationSessionModel auth, String subject) {
         try {
             var hash = MessageDigest.getInstance("SHA-256");
             for (String value : new String[] { auth.getRealm().getId(), auth.getClient().getId(),
-                    auth.getParentSession().getId(), auth.getTabId(), subject == null ? "start" : "link", subject == null ? "" : subject }) {
+                    auth.getParentSession().getId(), auth.getTabId(), service.alias(),
+                    subject == null ? "start" : "link", subject == null ? "" : subject }) {
                 check(value != null && value.indexOf(0) < 0);
                 hash.update(value.getBytes(StandardCharsets.UTF_8));
                 hash.update((byte) 0);
@@ -68,19 +68,21 @@ final class OwnedBrokerAuthenticator implements Authenticator {
         service.requireOwned(c);
         if (auth.getAuthNote(NOTE) == null) return null;
         var stored = SerializedBrokeredIdentityContext.readFromAuthenticationSession(auth, NOTE);
-        check(stored != null && PROVIDER.equals(stored.getIdentityProviderId()));
+        check(stored != null && service.alias().equals(stored.getIdentityProviderId()));
         var upstream = stored.deserialize(c.getSession(), auth);
-        check(upstream != null && PROVIDER.equals(upstream.getIdpConfig().getAlias())
+        check(upstream != null && service.alias().equals(upstream.getIdpConfig().getAlias())
                 && upstream.getId() != null && !upstream.getId().isBlank()
                 && upstream.getId().length() <= 255);
         return upstream.getId();
     }
 
-    private static void screen(AuthenticationFlowContext c, String step) {
-        c.forceChallenge(c.form().setAttribute("fcBrokerStep", step).createForm("owned-broker.ftl"));
+    private void screen(AuthenticationFlowContext c, String step) {
+        c.forceChallenge(c.form().setAttribute("fcBrokerStep", step)
+                .setAttribute("fcBrokerAlias", service == null ? "" : service.alias())
+                .createForm("owned-broker.ftl"));
     }
 
-    private static void fail(AuthenticationFlowContext c) {
+    private void fail(AuthenticationFlowContext c) {
         c.getSession().getTransactionManager().setRollbackOnly();
         screen(c, "error");
     }
@@ -126,6 +128,13 @@ final class OwnedBrokerAuthenticator implements Authenticator {
             UserModel user = service.password(c, field(c, "username"), field(c, "password"));
             check(user != null && user.isEnabled());
             if ("login".equals(action)) {
+                if (service.social()) {
+                    // The BFF compares this signed session note with its current OIDC
+                    // nonce. A previous SSO password proof cannot authorize admission.
+                    String nonce = auth.getClientNote("nonce");
+                    check(nonce != null && nonce.matches("[A-Za-z0-9_-]{16,256}"));
+                    auth.setUserSessionNote("fc_local_password", nonce);
+                }
                 c.setUser(user);
                 c.success();
                 return;

@@ -18,12 +18,15 @@ def main():
     payload = json.loads(sys.stdin.read(4097))
     broker = payload.pop("owned_broker", False)
     assert type(broker) is bool
+    social = payload.pop("social", None)
+    assert social is None or (broker and social in ("google", "facebook"))
     assert set(payload) == {"instance_id", "password"}
     assert re.fullmatch(r"[a-f0-9]{32}", payload["instance_id"])
     assert re.fullmatch(r"[a-f0-9]{64}", payload["password"])
     settings = load_settings()
     assert settings.app_env == "development" and settings.data_mode == "synthetic"
     assert settings.instance_id == payload["instance_id"]
+    assert settings.sandbox_social is (social is not None)
     base = "http://keycloak:8080"
     realm = "/admin/realms/fincopilot-dev"
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
@@ -68,12 +71,32 @@ def main():
         assert current.get("browserFlow") == "owned-browser" and "fincopilot-broker" in handlers
         assert len(configured) == 1
         provider = configured[0]
-        assert provider["alias"] == "owned-oidc" and provider["providerId"] == "oidc"
+        alias = "owned-" + (social or "oidc")
+        factory = "fincopilot-facebook" if social == "facebook" else "oidc"
+        assert provider["alias"] == alias and provider["providerId"] == factory
+        if social:
+            assert current["attributes"]["fincopilot.broker.alias"] == alias
+            cfg = provider["config"]
+            public = "http://localhost:18080/" + alias
+            private = "http://social:8888/" + alias
+            assert cfg["authorizationUrl"] == public + "/authorize"
+            assert cfg["tokenUrl"] == private + "/token" and cfg["clientId"] == alias
+            assert cfg["clientAuthMethod"] == "client_secret_basic" and cfg["pkceEnabled"] == "true"
+            assert cfg["storeTokenInSession"] == "false"
+            if social == "google":
+                assert cfg["sendIdTokenOnLogout"] == "false"
+                assert cfg["issuer"] == public and cfg["jwksUrl"] == private + "/certs"
+                assert cfg["useJwksUrl"] == cfg["validateSignature"] == "true"
+                assert cfg["disableNonce"] == "false" and cfg["disableUserInfo"] == "true"
+                assert cfg["defaultScope"] == "openid email" and cfg["prompt"] == "login"
+            else:
+                assert cfg["defaultScope"] == "email" and "issuer" not in cfg
         assert provider["enabled"] is True and provider.get("storeToken", False) is False
         assert provider.get("trustEmail", False) is False
         assert provider["firstBrokerLoginFlowAlias"] == "owned-first-broker"
-        assert provider["config"]["issuer"] == "http://localhost:18080/realms/owned-upstream"
-        assert provider["config"]["validateSignature"] == "true"
+        if not social:
+            assert provider["config"]["issuer"] == "http://localhost:18080/realms/owned-upstream"
+            assert provider["config"]["validateSignature"] == "true"
         assert provider["config"]["pkceMethod"] == "S256"
         assert not any(a["alias"] == "idp_link" and a["enabled"] for a in actions)
     else:

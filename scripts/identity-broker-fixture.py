@@ -184,3 +184,112 @@ def configure(realm, nonce, passwords, client_secret):
     )
     realm.update(primary)
     return upstream
+
+
+def social_fixture(realm, upstream, name, subjects):
+    """Replace only the disposable upstream. Never configure a hosted endpoint."""
+    if name not in ("google", "facebook"):
+        raise ValueError("Unknown fixture")
+    alias = "owned-" + name
+    public = "http://localhost:18080/" + alias
+    private = "http://social:8888/" + alias
+    (provider,) = realm["identityProviders"]
+    if provider["alias"] != ALIAS or upstream["realm"] != UPSTREAM:
+        raise ValueError("Invalid base fixture")
+    for user in upstream["users"]:
+        subject = subjects[user["username"]]
+        if not isinstance(subject, str) or not re.fullmatch("[0-9]{19}", subject):
+            raise ValueError("Invalid synthetic ID")
+        user["id"] = subject
+    if len({u["id"] for u in upstream["users"]}) != 4:
+        raise ValueError("Repeated synthetic ID")
+    realm["attributes"]["fincopilot.broker.alias"] = alias
+    locked = next(u for u in realm["users"] if u["username"] == "locked")
+    locked["federatedIdentities"][0].update(identityProvider=alias, userId=subjects["only"])
+    provider["alias"] = alias
+    config = provider["config"]
+    config.update(
+        clientId=alias,
+        authorizationUrl=public + "/authorize",
+        tokenUrl=private + "/token",
+        storeTokenInSession="false",
+    )
+    if name == "google":
+        config.update(issuer=public, jwksUrl=private + "/certs", sendIdTokenOnLogout="false")
+    else:
+        provider["providerId"] = "fincopilot-facebook"
+        for key in (
+            "issuer",
+            "jwksUrl",
+            "validateSignature",
+            "useJwksUrl",
+            "disableNonce",
+            "disableUserInfo",
+            "prompt",
+        ):
+            del config[key]
+        config["defaultScope"] = "email"
+    realm["clients"][1]["protocolMappers"].append(
+        {
+            "name": "owned-password-proof",
+            "protocol": "openid-connect",
+            "protocolMapper": "oidc-usersessionmodel-note-mapper",
+            "consentRequired": False,
+            "config": {
+                "user.session.note": "fc_local_password",
+                "claim.name": "fc_local_password",
+                "jsonType.label": "String",
+                "id.token.claim": "true",
+                "access.token.claim": "false",
+                "userinfo.token.claim": "false",
+                "introspection.token.claim": "false",
+            },
+        }
+    )
+
+
+def private_service(common, root, image, name, secret, actors):
+    import json
+
+    if (
+        name not in ("google", "facebook")
+        or common.get("networks") != ["private"]
+        or "ports" in common
+    ):
+        raise ValueError("Private fixture required")
+    return {
+        **common,
+        "image": image,
+        "command": ["python", "-B", "/app/identity-social-server.py"],
+        "user": "10001:10001",
+        "read_only": True,
+        "mem_limit": "96m",
+        "environment": {
+            "FINCOPILOT_APP_ENV": "development",
+            "FINCOPILOT_DATA_MODE": "synthetic",
+            "FC_SOCIAL_PROVIDER": name,
+            "FC_SOCIAL_SECRET": secret,
+            "FC_SOCIAL_ACTORS": json.dumps(actors),
+        },
+        "volumes": [
+            str(root / "scripts/identity-social-server.py") + ":/app/identity-social-server.py:ro",
+            str(root / f"scripts/owned-{name}.py") + ":/app/provider.py:ro",
+        ],
+    }
+
+
+def social_gateway(source, name):
+    target = "reverse_proxy keycloak:8080"
+    if name not in ("google", "facebook") or source.count(target) != 1:
+        raise ValueError("Unexpected identity gateway")
+    route = f"""@owned {{
+        path /owned-{name}/authorize
+        method GET POST
+    }}
+    handle @owned {{
+        reverse_proxy social:8888
+    }}
+    handle {{
+        reverse_proxy keycloak:8080
+    }}"""
+    return source.replace(target, route)

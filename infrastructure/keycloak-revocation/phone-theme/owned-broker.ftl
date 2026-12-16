@@ -10,8 +10,8 @@
       <#else>
         <#if social?? && social.providers??>
           <#list social.providers as provider>
-            <#if provider.alias == "owned-oidc">
-              <p><a id="fc-broker-provider" href="${provider.loginUrl}">Continue with test provider</a></p>
+            <#if provider.alias == fcBrokerAlias>
+              <p><a id="fc-broker-provider" href="${provider.loginUrl}">Continue with <#if fcBrokerAlias == "owned-google">test Google<#elseif fcBrokerAlias == "owned-facebook">test Facebook<#else>test provider</#if></a></p>
             </#if>
           </#list>
         </#if>

@@ -196,7 +196,12 @@ async def callback(
                 samesite="lax",
             )
             return response
-        await oidc.id_token(id_token, pending["nonce"], access_token, identity)
+        if binding is not None and request.app.state.settings.sandbox_social:
+            await oidc.id_token(
+                id_token, pending["nonce"], access_token, identity, require_local_password=True
+            )
+        else:
+            await oidc.id_token(id_token, pending["nonce"], access_token, identity)
         async with session_scope(request.app.state.sessions) as database:
             await principal_for_identity(
                 database, identity.issuer, identity.subject, identity.email

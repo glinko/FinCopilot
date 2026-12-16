@@ -232,3 +232,81 @@ def test_owned_broker_catalog_is_exclusive(settings, catalog, monkeypatch, capsy
         with pytest.raises(AssertionError):
             PROBE.main()
         assert capsys.readouterr().out == ""
+
+
+@pytest.mark.parametrize("social", ["google", "facebook"])
+@pytest.mark.parametrize(
+    "fault", ["none", "callback", "token", "alias", "factory", "retention", "pkce", "protocol"]
+)
+def test_social_catalog_rejects_authority_drift(
+    settings, catalog, monkeypatch, capsys, social, fault
+):
+    from test_identity_broker_fixture import M
+
+    fixtures, _, realm = catalog
+    current = fixtures[realm]
+    nonce = settings.instance_id
+    current.update(
+        realm="fincopilot-dev",
+        id="fc-" + nonce,
+        attributes={"fincopilot.capture.instance": nonce},
+        clients=[
+            {"clientId": "fincopilot-api"},
+            {"clientId": "fincopilot-bff", "protocolMappers": []},
+        ],
+    )
+    upstream = M.configure(
+        current,
+        nonce,
+        {actor: str(i) * 32 for i, actor in enumerate(sorted(M.ACTORS), 1)},
+        "a" * 64,
+    )
+    subjects = {
+        u["username"]: "000900719925474099" + str(i) for i, u in enumerate(upstream["users"], 1)
+    }
+    M.social_fixture(current, upstream, social, subjects)
+    fixtures[realm + "/authentication/authenticator-providers"].append({"id": "fincopilot-broker"})
+    fixtures[realm + "/identity-provider/instances"] = current["identityProviders"]
+    (row,) = current["identityProviders"]
+    config = row["config"]
+    match fault:
+        case "callback":
+            config["authorizationUrl"] += "/other"
+        case "token":
+            config["tokenUrl"] = "https://other.invalid/token"
+        case "alias":
+            current["attributes"]["fincopilot.broker.alias"] = "owned-oidc"
+        case "factory":
+            row["providerId"] = "facebook"
+        case "retention":
+            config["storeTokenInSession"] = "true"
+        case "pkce":
+            config["pkceEnabled"] = "false"
+        case "protocol":
+            if social == "google":
+                config["disableNonce"] = "true"
+            else:
+                config["issuer"] = "https://other.invalid"
+    monkeypatch.setattr(
+        PROBE,
+        "load_settings",
+        lambda: settings.model_copy(
+            update={"sandbox_credential_revocation": True, "sandbox_social": True}
+        ),
+    )
+    monkeypatch.setattr(
+        sys,
+        "stdin",
+        io.StringIO(
+            json.dumps(
+                {"instance_id": nonce, "password": "7" * 64, "owned_broker": True, "social": social}
+            )
+        ),
+    )
+    if fault == "none":
+        PROBE.main()
+        assert json.loads(capsys.readouterr().out)["owned_broker"] is True
+    else:
+        with pytest.raises(AssertionError):
+            PROBE.main()
+        assert not capsys.readouterr().out

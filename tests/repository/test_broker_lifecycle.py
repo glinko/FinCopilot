@@ -60,3 +60,52 @@ def test_browser_proof_is_closed_and_private(unexpected, monkeypatch, capsys):
         PARENT.broker_browser(["127.0.0.1:49000", "127.0.0.1:49001"], {"local": "private-sentinel"})
     assert "private-sentinel" not in repr(call.call_args.args)
     assert "private-sentinel" not in str(capsys.readouterr())
+
+
+@pytest.mark.parametrize(
+    "options",
+    [
+        {"social": "apple"},
+        {"social": "google", "broker_lifecycle": True},
+        {"social": "google", "hosted_run_dir": Path(".")},
+        {"social": "facebook", "phone_lifecycle": True},
+        {"social": "facebook", "capture_delivery": True},
+        {"social": "google", "customer_enrollment_only": True},
+    ],
+)
+def test_social_modes_reject_mixing_before_launch(options, monkeypatch):
+    launch = Mock(side_effect=AssertionError)
+    monkeypatch.setattr(PARENT.subprocess, "run", launch)
+    with pytest.raises(PARENT.S.StackError):
+        PARENT.main(**options)
+    launch.assert_not_called()
+
+
+@pytest.mark.parametrize("fault", ["none", "unexpected", "missing", "denied", "numeric"])
+def test_separate_social_admission_evidence(fault, monkeypatch):
+    proof = {"passed": True, "method_denied": True, "explicit_join": True}
+    if fault == "unexpected":
+        proof["email"] = "redacted"
+    if fault == "missing":
+        del proof["method_denied"]
+    if fault == "denied":
+        proof["explicit_join"] = False
+    if fault == "numeric":
+        proof["passed"] = 1
+    run = Mock(return_value=SimpleNamespace(returncode=0, stdout=json.dumps(proof)))
+    monkeypatch.setattr(PARENT.subprocess, "run", run)
+    args = (
+        ["127.0.0.1:49000", "127.0.0.1:49001"],
+        {"local": "private-sentinel"},
+        "google",
+        {"minimal": "private-actor"},
+        {"tenants": []},
+        "minimal",
+    )
+    if fault == "none":
+        assert PARENT.broker_browser(*args) == proof
+    else:
+        with pytest.raises(PARENT.S.StackError):
+            PARENT.broker_browser(*args)
+    assert "private-" not in repr(run.call_args.args)
+    assert json.loads(run.call_args.kwargs["input"])["admissionActor"] == "minimal"

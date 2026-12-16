@@ -1,11 +1,11 @@
 # ADR-034 — Provider-specific synthetic sign-in
 
-Proposed 2026-12-16. Pending maintainer decision under AGENTS.md §12.
+Accepted by the maintainer 2026-12-16 under AGENTS.md §12 for the isolated test environment only.
 Extends [ADR-033](ADR-033-isolated-broker-linking.md) solely for disposable
 P2-45 and P2-47 verification. The [compatibility assessment](../implementation/phase-02/SOCIAL_INTEGRATION_PREPARATION.md)
 explains why the hosted adapters cannot be pointed at the synthetic endpoints.
 
-## Proposed decision
+## Decision
 
 Run one private provider at a time with immutable issuer, client, alias and
 callback per run. Use the pinned native OIDC verifier for Google with signature,

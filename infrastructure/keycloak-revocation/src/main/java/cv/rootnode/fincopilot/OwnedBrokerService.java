@@ -15,7 +15,7 @@ import org.keycloak.models.UserModel;
 
 /** One isolated JVM and one synthetic upstream. No access to the financial database. */
 final class OwnedBrokerService implements AutoCloseable {
-    private static final String PROVIDER = "owned-oidc";
+    private final String alias;
     private static final String GENERATION = "fc.broker.generation";
     private final String run;
     private final ArrayDeque<Long> failures = new ArrayDeque<>();
@@ -25,6 +25,9 @@ final class OwnedBrokerService implements AutoCloseable {
 
     OwnedBrokerService(Config.Scope config) {
         run = config.get("instance-id");
+        String provider = System.getenv("FC_SOCIAL_PROVIDER");
+        check(provider == null || Set.of("google", "facebook").contains(provider));
+        alias = provider == null ? "owned-oidc" : "owned-" + provider;
         check("26.8.2".equals(Version.VERSION) && run != null && run.matches("[0-9a-f]{32}")
                 && "synthetic-owned".equals(config.get("environment")));
     }
@@ -42,6 +45,48 @@ final class OwnedBrokerService implements AutoCloseable {
                 && run.equals(realm.getAttribute("fincopilot.broker.instance"))
                 && "fincopilot-bff".equals(c.getAuthenticationSession().getClient().getClientId())
                 && tx.isActive() && !tx.getRollbackOnly());
+        requireAuthority(c);
+    }
+
+    String alias() { return alias; }
+
+    boolean social() { return !"owned-oidc".equals(alias); }
+
+    // A callback must still resolve to the single authority selected at JVM startup.
+    private void requireAuthority(AuthenticationFlowContext c) {
+        String configured = c.getRealm().getAttribute("fincopilot.broker.alias");
+        if (!social()) {
+            check(configured == null);
+            return;
+        }
+        check(alias.equals(configured));
+        try (var providers = c.getSession().identityProviders().getAllStream()) {
+            var entries = providers.limit(2).toList();
+            check(entries.size() == 1);
+            var provider = entries.get(0);
+            boolean google = "owned-google".equals(alias);
+            check(alias.equals(provider.getAlias()) && provider.isEnabled()
+                    && (google ? "oidc" : "fincopilot-facebook").equals(provider.getProviderId())
+                    && Boolean.FALSE.equals(provider.isTrustEmail())
+                    && Boolean.FALSE.equals(provider.isStoreToken())
+                    && Boolean.FALSE.equals(provider.isAddReadTokenRoleOnCreate()));
+            var cfg = provider.getConfig();
+            String issuer = "http://localhost:18080/" + alias;
+            String privateBase = "http://social:8888/" + alias;
+            check(alias.equals(cfg.get("clientId"))
+                    && (issuer + "/authorize").equals(cfg.get("authorizationUrl"))
+                    && (privateBase + "/token").equals(cfg.get("tokenUrl")));
+            if (google) {
+                check(issuer.equals(cfg.get("issuer"))
+                        && (privateBase + "/certs").equals(cfg.get("jwksUrl"))
+                        && "true".equals(cfg.get("validateSignature"))
+                        && "true".equals(cfg.get("useJwksUrl"))
+                        && "false".equals(cfg.get("disableNonce"))
+                        && "true".equals(cfg.get("disableUserInfo"))
+                        && "true".equals(cfg.get("pkceEnabled"))
+                        && "S256".equals(cfg.get("pkceMethod")));
+            }
+        }
     }
 
     synchronized void begin(AuthenticationFlowContext c) {
@@ -74,9 +119,15 @@ final class OwnedBrokerService implements AutoCloseable {
     }
 
     void link(AuthenticationFlowContext c, UserModel user, String externalSubject) {
-        check(externalSubject != null && externalSubject.matches("[0-9a-f-]{36}")
-                && UUID.fromString(externalSubject).toString().equals(externalSubject));
-        mutate(c, user, new FederatedIdentityModel(PROVIDER, externalSubject, externalSubject, null));
+        check(externalSubject != null);
+        if (social()) {
+            // Preserve every visible ASCII character, including case and leading zeros.
+            check(externalSubject.matches("[!-~]{1,255}"));
+        } else {
+            check(externalSubject.matches("[0-9a-f-]{36}")
+                    && UUID.fromString(externalSubject).toString().equals(externalSubject));
+        }
+        mutate(c, user, new FederatedIdentityModel(alias, externalSubject, externalSubject, null));
     }
 
     void unlink(AuthenticationFlowContext c, UserModel user) {
@@ -97,7 +148,7 @@ final class OwnedBrokerService implements AutoCloseable {
                 && user.credentialManager().isConfiguredFor("password"));
         session.removeAttribute(GENERATION);
         var users = session.users();
-        var existing = users.getFederatedIdentity(realm, user, PROVIDER);
+        var existing = users.getFederatedIdentity(realm, user, alias);
         if (incoming == null) check(existing != null);
         else check(existing == null && users.getUserByFederatedIdentity(realm, incoming) == null);
 
@@ -110,7 +161,7 @@ final class OwnedBrokerService implements AutoCloseable {
         try {
             var listener = session.getProvider(EventListenerProvider.class, OwnedRevocationFactory.ID);
             check(listener instanceof OwnedRevocationListener);
-            if (incoming == null) check(users.removeFederatedIdentity(realm, user, PROVIDER));
+            if (incoming == null) check(users.removeFederatedIdentity(realm, user, alias));
             else users.addFederatedIdentity(realm, user, incoming);
             ((OwnedRevocationListener) listener).revokeBroker(realm.getId(), user.getId());
         } catch (RuntimeException denied) {

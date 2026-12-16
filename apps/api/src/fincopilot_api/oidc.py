@@ -297,6 +297,7 @@ class OIDC:
         identity: AccessIdentity,
         *,
         authenticated_after: int | None = None,
+        require_local_password: bool = False,
     ) -> None:
         claims = await self.decode(token, CLIENT_ID)
         if (
@@ -305,6 +306,17 @@ class OIDC:
             or not hmac.compare_digest(claims["nonce"], nonce)
         ):
             raise AuthenticationFailure
+        if require_local_password:
+            # Only the local password action writes this transaction-specific note.
+            # An earlier password login in the same issuer session cannot satisfy it.
+            proof = claims.get("fc_local_password")
+            if (
+                not isinstance(proof, str)
+                or not proof.isascii()
+                or not proof
+                or not hmac.compare_digest(proof, nonce)
+            ):
+                raise AuthenticationFailure
         if ("azp" in claims and claims["azp"] != CLIENT_ID) or (
             isinstance(claims["aud"], list)
             and len(claims["aud"]) > 1
