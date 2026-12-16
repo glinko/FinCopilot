@@ -1,5 +1,10 @@
 # Roadmap audit — locally verified candidate, live access blocked
 
+Subsequent maintainer correction: the guest moved to192.168.88.56. Strict SSH
+identity continuity is verified and the access blocker is resolved. See the
+[later connection/live-state record](ROADMAP_CONNECTION_RESTORED_2026-12-16.md).
+The32-step candidate and observations below describe the original morning audit.
+
 Date:2026-12-16. Existing daily documentation/metadata upkeep only. Main baseline
 `63ecd6e4d29e8695fa9b9631560826c19f0ca892`; isolated documentation branch
 `codex/roadmap-audit-20261216`. No development dispatch, implementation merge,

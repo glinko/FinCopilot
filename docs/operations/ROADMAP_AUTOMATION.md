@@ -17,6 +17,12 @@ The maintainer authorized automatic `/roadmap` updates after task acceptance.
 
 ## Current development position
 
+SSH connection,2026-12-16: use local alias `fincopilot-dev`, destination
+192.168.88.56/Userfincopilot. Strict host-key verification uses the existing
+192.168.88.57 identity via HostKeyAlias; that is not the network destination.
+The maintainer corrected the mistaken.19 address; its mismatching keys were
+never trusted. [Connection and current-source evidence](../implementation/review-environment/reports/ROADMAP_CONNECTION_RESTORED_2026-12-16.md).
+
 Management access was restored on 2026-12-16 after the
 [initial audit](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-16.md).
 The [release receipt](../implementation/review-environment/reports/ROADMAP_PUBLICATION_EB45D5B.md)

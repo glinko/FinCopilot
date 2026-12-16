@@ -1,5 +1,10 @@
 # Review deployment and recovery runbook
 
+Management connection: `ssh -o BatchMode=yes fincopilot-dev`, currently
+192.168.88.56/Userfincopilot after the maintainer's DHCP correction. Local alias
+retains strict verification against the previously trusted.57 host identity;
+no key-check bypass or server-key replacement. See [restored connection evidence](../implementation/review-environment/reports/ROADMAP_CONNECTION_RESTORED_2026-12-16.md).
+
 Management access was restored on 2026-12-16 after the
 [initial audit](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-16.md).
 The [release receipt](../implementation/review-environment/reports/ROADMAP_PUBLICATION_EB45D5B.md)
