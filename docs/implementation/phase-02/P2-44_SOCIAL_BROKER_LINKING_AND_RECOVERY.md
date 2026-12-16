@@ -1,7 +1,7 @@
 # P2-44 — Social identity broker, linking and recovery contracts
 
-Status: in_progress under [ADR-033](../../decisions/ADR-033-isolated-broker-linking.md). Original plan dated 2026-12-08.
-Source of status: [manifest](implementation.yaml); no completion is claimed.
+Status: completed (implementer_verified) under [ADR-033](../../decisions/ADR-033-isolated-broker-linking.md). Original plan dated 2026-12-08.
+Source of status: [manifest](implementation.yaml).
 Authority: [ADR-026](../../decisions/ADR-026-phase-02-registration-and-tenant-management.md).
 
 ## Objective and functional requirements

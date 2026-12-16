@@ -507,3 +507,21 @@ access to financial data or administrator grants may be migrated from it.
 The internal capture process exposes no host port. Retrieval uses a separate
 control secret and an owner-only socket. On incomplete cleanup stop the
 probe and reconcile only resources matching its nonce and image.
+
+### P2-44 disposable broker
+
+Matching email, missing email and local identity are independent. Unlinked
+upstream subjects reach an explicit confirmation form. They cannot create
+a local account, receive a tenant, or obtain a financial permission. A fresh
+upstream proof and the target local account password authorize association.
+Removing a method also requires fresh local password verification and a
+working independent password. An upstream-only actor cannot use that route.
+Five failed proofs in fifteen minutes exhaust the shared disposable budget.
+
+The issuer binds each form to the realm, client, authentication root, tab,
+operation group and verified subject. Consumption is atomic. A single JVM
+serializes association changes through transaction completion and invalidates
+earlier forms. Failure rolls back the change. No reserved state survives a
+run. This mechanism is unsuitable for multiple issuer replicas. Future hosted
+configurations must verify concurrency, recovery, retention and logout again.
+See [ADR-033](../decisions/ADR-033-isolated-broker-linking.md).

@@ -1,9 +1,9 @@
 # Financial Copilot — Development Roadmap
 
-Current local milestone: **P2-43 maintainer-accepted**. [P2-44](docs/implementation/phase-02/reports/P2-44_REPORT.md) is in progress. P2-42 was accepted by the maintainer.
+Current local milestone: [P2-44](docs/implementation/phase-02/reports/P2-44_REPORT.md) is implementer-verified for the isolated broker. The maintainer accepted P2-42 and P2-43.
 [P2-43](docs/implementation/phase-02/reports/P2-43_REPORT.md) passed isolated phone signup, recovery, key rotation and session revocation checks.
 [Native recovery and session revocation](docs/implementation/phase-02/reports/P2-42_REPORT.md)
-passed on the isolated issuer. Phase 2 has 31 completed, 19 pending and two
+passed on the isolated issuer. Phase 2 has 32 completed, 19 pending and one
 in progress out of 52 listed steps. Direct Plaid remains deferred in P2-25.
 Mandatory completion percentage remains unset. Load testing, external mail,
 phase acceptance and publication are separate.

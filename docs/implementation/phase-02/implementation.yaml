@@ -518,7 +518,7 @@ tasks:
   report: reports/P2-43_REPORT.md
 - id: P2-44
   name: Social identity broker, linking and recovery contracts
-  status: in_progress
+  status: completed
   criticality: critical
   review_required: false
   dependencies:

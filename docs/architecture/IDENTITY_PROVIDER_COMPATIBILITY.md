@@ -219,3 +219,28 @@ with a hosted provider run, email capture, or a public issuer. The parent
 generates the keys and receives aggregate outcomes. No operator reads codes.
 See [P2-43 evidence](../implementation/phase-02/reports/P2-43_REPORT.md)
 for the actual level reached.
+
+## P2-44 internal broker compatibility
+
+[ADR-033](../decisions/ADR-033-isolated-broker-linking.md) covers a single
+disposable Keycloak JVM. The local issuer remains fincopilot-dev. Its
+dedicated owned-oidc instance accepts one private synthetic upstream. The
+second realm is a test provider with no independent application or tenant
+authority. The BFF cannot accept that realm's tokens. Only the existing
+confidential BFF callback and the broker's fixed upstream callback are used.
+The issuer validates the upstream code flow, signature and state. The test
+asserts nonce, PKCE, expected client and redirect on both browser hops.
+
+Run `python scripts/verify-tenant-identity.py --broker-lifecycle` on the
+approved verification host. The exclusive mode generates disposable secrets
+and accounts, including an account with only the prelinked method. It checks
+the installed provider, the browser lifecycle and restricted application
+reads. Its read-only database assertions return booleans only. On failure
+preserve the sanitized stage, verify removal of the nonce-owned stack and
+start with a fresh run. No manual login, copied provider tokens, account
+console or independent deployment is required.
+
+The [source-bound report](../implementation/phase-02/reports/P2-44_REPORT.md)
+records the actual checks. The generic fixture supplies no Google, Apple or
+Facebook wire evidence. P2-45 through P2-47 each require distinct provider
+behavior. No permanent realm, public login choice or cloud redirect is enabled.
