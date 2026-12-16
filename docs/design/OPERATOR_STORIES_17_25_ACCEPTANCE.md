@@ -17,8 +17,8 @@ Maintainer после публикации историй 17–25 с предл�
 
 | История | Продуктовый результат | Статус требований | Реализация |
 |---|---|---|---|
-| OPD-17 | Личные закрепления тенантов, порядок и безопасное исчезновение после потери доступа | accepted_product | not implemented |
-| OPD-18 | Личные именованные фильтры с актуальной проверкой доступа | accepted_product | not implemented |
+| OPD-17 | Личные закрепления тенантов, порядок и безопасное исчезновение после потери доступа | accepted_product | [Проверка на изолированном стенде](../implementation/phase-02/reports/P2-48_REPORT.md) |
+| OPD-18 | Личные именованные фильтры с актуальной проверкой доступа | accepted_product | [Проверка на изолированном стенде](../implementation/phase-02/reports/P2-48_REPORT.md) |
 | OPD-19 | Eligible ответственный, «Взять себе», назначение/снятие и история | accepted_product | not implemented |
 | OPD-20 | «В работе» отдельно от фактического устранения причины | accepted_product | not implemented |
 | OPD-21 | Личное отложенное напоминание без сокрытия unresolved/critical finding | accepted_product | not implemented |

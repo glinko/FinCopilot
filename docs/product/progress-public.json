@@ -611,7 +611,7 @@
     "P2-45": "Google sign-in verified on the isolated issuer. Linking requires fresh proof. Joining an organization requires an allowed method and explicit confirmation.",
     "P2-46": "Apple sign-in verified with a private test issuer. Repeat login preserved the account when the relay address changed or email was absent.",
     "P2-47": "Facebook sign-in verified on the isolated issuer. Linking requires fresh proof. Joining an organization requires an allowed method and explicit confirmation.",
-    "P2-48": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
+    "P2-48": "Testing organization management and first administrator invitations in isolation. The shared portal does not offer these actions. Incident and statistics integrations remain open.",
     "P2-49": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
     "P2-50": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
     "P2-51": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",

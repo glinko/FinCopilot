@@ -562,7 +562,7 @@ tasks:
   report: reports/P2-47_REPORT.md
 - id: P2-48
   name: Platform tenant lifecycle and first-administrator bootstrap
-  status: pending
+  status: in_progress
   criticality: critical
   review_required: false
   dependencies:
