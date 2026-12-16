@@ -200,7 +200,7 @@ export async function verifyBrokerLifecycle({
     const f = await form(page, "upstream");
     stage("broker upstream policy");
     authorize(page.url(), true);
-    stage("broker upstream proof");
+    stage("broker upstream proof " + actor);
     await f.locator("#username").fill(actor);
     await f.locator("#password").fill(providerPasswords[actor]);
     if (social) {
@@ -214,13 +214,23 @@ export async function verifyBrokerLifecycle({
         ),
         f.locator("#kc-login").click(wait),
       ]);
+      stage("broker callback " + actor);
       const callback = location(response.url());
       check(
         one(callback, "state") === state && callback.searchParams.size === 2,
       );
       if (actor === "cancel") check(one(callback, "error") === "access_denied");
       else check(/^[A-Za-z0-9_-]{43}$/.test(one(callback, "code")));
-      check(response.status() >= 200 && response.status() < 500);
+      stage("broker status " + actor);
+      if (response.status() === 502) {
+        // Keycloak reports rejected upstream identities as Bad Gateway.
+        // A proxy/network failure must never count as a broker denial.
+        check(actor !== "cancel" && socialCases[social].includes(actor));
+        stage("broker error page " + actor);
+        await page.locator("#kc-error-message").waitFor(wait);
+      } else {
+        check(response.status() >= 200 && response.status() < 500);
+      }
     } else {
       await f.locator("#kc-login").click(wait);
     }
