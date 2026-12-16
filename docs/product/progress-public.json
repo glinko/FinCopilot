@@ -526,7 +526,7 @@
     },
     "P2-46": {
       "accepted": true,
-      "evidence": "implementer-verified-p2-46-isolated-apple-l0-l1",
+      "evidence": "maintainer-accepted-p2-46-isolated-apple-l0-l1",
       "revision": "9877fde8de058d61106052086bc4f91de8165ee1"
     }
   },

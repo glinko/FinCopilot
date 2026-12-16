@@ -1,6 +1,6 @@
 # P2-46 — Apple internal sign-in
 
-Status: completed, implementer_verified for isolated L0/L1 at 9877fde8 under the [step policy](../../STEP_ACCEPTANCE_POLICY.md). See the integration evidence below.
+Status: completed, maintainer accepted on 2026-12-16 after implementer_verified for isolated L0/L1 at 9877fde8 under the [step policy](../../STEP_ACCEPTANCE_POLICY.md). See the integration evidence below.
 
 ## Initial standalone checks
 
