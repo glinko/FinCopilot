@@ -529,7 +529,7 @@ tasks:
   report: reports/P2-44_REPORT.md
 - id: P2-45
   name: Google sign-in contract and isolated broker integration
-  status: pending
+  status: in_progress
   criticality: high
   review_required: false
   dependencies:
@@ -551,7 +551,7 @@ tasks:
   report: reports/P2-46_REPORT.md
 - id: P2-47
   name: Facebook sign-in contract and isolated broker integration
-  status: pending
+  status: in_progress
   criticality: high
   review_required: false
   dependencies:

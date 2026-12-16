@@ -1,11 +1,11 @@
 # Phase 02 — Core Dashboard and Financial Analytics
 
 [P2-44](reports/P2-44_REPORT.md) is maintainer-accepted on the isolated broker.
-[Google, Apple and Facebook integration preparation](SOCIAL_INTEGRATION_PREPARATION.md) covers P2-45–47. All three implementation steps remain pending.
+[Google, Apple and Facebook integration preparation](SOCIAL_INTEGRATION_PREPARATION.md) covers P2-45–47. [Google](reports/P2-45_REPORT.md) and [Facebook](reports/P2-47_REPORT.md) are in progress. [Apple adapter review](../../architecture/APPLE_ADAPTER_COMPATIBILITY.md) recommends keeping Apple disabled.
 P2-43 is maintainer-accepted under the approved [phone verifier and recovery contract](../../decisions/ADR-032-sandbox-phone-verification.md).
 [Verification](reports/P2-43_REPORT.md) covers signup, challenge limits, key rotation, contact replacement and session revocation on the isolated issuer.
 The maintainer accepted **P2-42** on the isolated synthetic issuer. [Recovery, revocation and expiry evidence](reports/P2-42_REPORT.md)
-covers aa52421 and df5837d. Phase 2 has 32 completed, 19 pending and one in
+covers aa52421 and df5837d. Phase 2 has 32 completed, 17 pending and three in
 progress out of 52 listed steps. P2-25 retains deferred direct Plaid work.
 Load testing remains deferred. No phase acceptance or portal deployment.
 
