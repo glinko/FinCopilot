@@ -1,0 +1,9 @@
+# Review publication through P2-46
+
+On 2026-12-16 the maintainer accepted the isolated Apple result and requested publication. The accepted branch advanced main from b9617727 to a0381a1efe67e14c07830660ceb96fa7d5867a6f via fast-forward. Historical work and source backups documented in the [P2-10 receipt](P2-10_PUBLICATION.md) were not substituted for integrated code. No open GitHub pull requests were returned at release time.
+
+The synthetic review deployment replaced eb45d5b on the existing instance. Both image source fingerprints matched. Only rebuildable builder cache entries were reclaimed for the existing disk reserve. The scoped ingress responded with maintenance status while the protected recovery and deployment procedure ran. The migration checkpoint remains p225_0059. The pre-publication and public browser checks passed. At 20:53:45 UTC all six services were healthy, the temporary probe was disabled, existing financial rows were preserved, the three schedules were restored and no human credentials were changed.
+
+The public HTTPS check included the 32-second product poll, tab return, restricted financial reads, Observer and a current roadmap at P2-46 with 35 completed of 52 listed Phase 2 steps. This is not a phase percentage. Real social providers, direct Plaid, P2-48 and load testing were outside the release. The private deployment receipt is a0381a1-publication-final.private.json on the review host.
+
+[Main CI](https://github.com/glinko/FinCopilot/actions/runs/49900721431) passed quality and isolated browser checks. Python and JavaScript dependency audits passed. The API image gate remained red with 77 High and zero Critical findings, consistent with the previous recorded high count. Thresholds are unchanged. The PostgreSQL job was cancelled when the [documentation-only update](https://github.com/glinko/FinCopilot/actions/runs/49902591527) followed. No green release pipeline or production approval is claimed.
