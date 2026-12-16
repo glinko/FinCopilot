@@ -47,3 +47,35 @@ the new address. This source change alone does not update Proxmox.
 A repository read from the guest was refused and the latest scheduled
 backup reported failure. Verify the existing pinned key and a fresh encrypted
 restore before promotion. Keep issuer extensions and provider access disabled.
+
+## Application promotion and recovery · 2026-12-16 16:54:59 UTC
+
+This supersedes the access blocker above. On Proxmox, the operator verified
+the managed entry and matched its public key to the review guest. Only the
+source address for the existing restricted fincopilot-backup entry changed
+from 192.168.88.57 to 192.168.88.56. No new key, account, port or permission.
+The encrypted repository became readable. During maintenance the guarded
+deployment captured a fresh snapshot at 16:51:01 UTC, restored it in isolation
+and verified database fingerprints, owners, permissions, runtime authentication
+and synthetic financial isolation. The recovery point was independently found
+in the encrypted repository after promotion.
+
+The portal now runs eb45d5bceae508a729f99aef715db2341ce1b325 in review/synthetic.
+The follow-up 87048217 changes only operator provisioning and documentation.
+No schema change from p225_0059. Protected checks confirmed existing data and
+access rules survived. The private and public HTTPS browser runs passed,
+including the 32-second polling check, tenant and observer views and Phase 2
+roadmap at P2-44 with 32 completed of 52 listed. The temporary probe was
+disabled. Human credentials were unchanged. The release, deployment and
+roadmap source agree. Six services healthy. No new issuer extensions, external
+provider processing or worker authority were activated.
+
+The three timers were restored. The backup service points to the deployed
+source and its timer was active with the next run scheduled for 2026-12-17
+04:19 UTC. The earlier failed daily run remains historical evidence.
+The successful recovery check used the review path. No second service outage
+was initiated to force the daily retention job. Keep the guest address stable
+and recheck the next daily receipt. No phase acceptance or main merge.
+
+Protected evidence remains on the operator host under
+review/eb45d5b-publication-final.private.json and review/recovery-approved.private.json.
