@@ -491,7 +491,7 @@ async function choose(page, tenant) {
   require(s.active_tenant?.tenant_id === tenant);
   return s;
 }
-async function signIn(c) {
+async function signIn(c, username = "demo", password = input.password) {
   const p = await c.newPage();
   let callback, callbackStatus;
   p.on("response", (r) => {
@@ -527,11 +527,11 @@ async function signIn(c) {
     }
   }
   stage = "hosted username entry";
-  await p.locator("#username").fill("demo");
+  await p.locator("#username").fill(username);
   stage = "hosted password entry";
-  await p.locator("#password").fill(input.password);
-  require((await p.locator("#username").inputValue()) === "demo");
-  require((await p.locator("#password").inputValue()) === input.password);
+  await p.locator("#password").fill(password);
+  require((await p.locator("#username").inputValue()) === username);
+  require((await p.locator("#password").inputValue()) === password);
   stage = "hosted credential submission";
   await p.locator("#kc-login").click();
   const after = new URL(p.url());
@@ -576,6 +576,32 @@ browserRun: try {
     );
   }
   await verification.close();
+  if (input.platform_registry === true) {
+    const { verifyPlatformRegistry } = await import("./platform-registry.mjs");
+    let step = "operator-login";
+    try {
+      await verifyPlatformRegistry({
+        context,
+        origin,
+        input,
+        control,
+        require,
+        signIn,
+        session,
+        api,
+        stage: (value) => {
+          step = value;
+        },
+      });
+      step = "transport";
+      require(!clientErrors.length && !serverFailures.length);
+    } catch (error) {
+      process.stderr.write("registry-stage: " + step + "\n");
+      throw error;
+    }
+    process.stdout.write(JSON.stringify({ platform_registry: true }));
+    break browserRun;
+  }
   if (input.broker_lifecycle === true) {
     const { verifyBrokerLifecycle } = await import("./broker-lifecycle.mjs");
     const proof = await verifyBrokerLifecycle({
