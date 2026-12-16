@@ -27,6 +27,27 @@ TABLES = (
 )
 
 
+def identity_snapshot(engine):
+    # Only the synthetic upgrade owner. Compare stable identifiers, not volatile metadata.
+    with engine.connect() as db:
+        rows = db.execute(
+            text("""
+            SELECT u.id, u.oidc_issuer, u.oidc_subject, tm.id, tm.tenant_id, tm.role::text, tm.status,
+                   m.id, m.workspace_id, m.role::text
+              FROM app.users u
+              JOIN app.tenant_memberships tm ON tm.user_id = u.id
+              LEFT JOIN app.memberships m ON m.user_id = u.id AND m.tenant_id = tm.tenant_id
+             WHERE u.oidc_issuer = 'https://upgrade.example.invalid'
+               AND u.oidc_subject = 'synthetic-upgrade'
+             ORDER BY tm.id, m.id
+        """)
+        ).all()
+        assert len(rows) == 3
+        assert len({row[3] for row in rows}) == 2
+        assert len({row[7] for row in rows if row[7] is not None}) == 2
+        return rows
+
+
 def snapshot(engine):
     with engine.connect() as db:
         rows = [
@@ -82,6 +103,8 @@ def main():
                     == "p0cr_0006"
                 )
                 assert db.execute(text("SELECT count(*) FROM app.transactions")).scalar_one() == 2
+        identities = identity_snapshot(source)
+        assert identity_snapshot(restored) == identities
         before = snapshot(source)
         assert snapshot(restored) == before
 
@@ -104,7 +127,9 @@ def main():
             }
         )
         migrate(restored_settings, financial_namespace_mapping=payload["mapping"])
+        assert identity_snapshot(restored) == identities
         migrate(restored_settings)
+        assert identity_snapshot(restored) == identities
         with restored.connect() as db:
             assert (
                 db.execute(text("SELECT version_num FROM app.alembic_version")).scalar_one()

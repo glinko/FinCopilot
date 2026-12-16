@@ -5,6 +5,7 @@ import hmac
 import html
 import json
 import os
+import re
 import secrets
 import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -34,6 +35,23 @@ def fields(body):
         and all(v.isascii() and v.isprintable() and v for v in result.values())
     )
     return result
+
+
+def apple_cookie_name(state):
+    require(re.fullmatch("[A-Za-z0-9_-]{43}", state))
+    return "__Host-apple-" + state
+
+
+def browser_cookie(headers, name):
+    lines = headers.get_all("Cookie", [])
+    require(len(lines) == 1 and lines[0].isascii())
+    # Cookie parsers that keep only the last value hide duplicate names.
+    values = {}
+    for item in lines[0].split(";"):
+        key, sep, value = item.strip().partition("=")
+        require(sep and key and key.strip() == key and key not in values)
+        values[key] = value
+    return values[name]
 
 
 class AppleBridge:
@@ -138,8 +156,9 @@ class AppleBridge:
         require(params.keys() == {"handle"})
         state, upstream = self._take("start", params["handle"])
         browser = secrets.token_urlsafe(32)
+        name = apple_cookie_name(upstream["state"])
         self._put("form", (state, upstream, browser), key=upstream["state"])
-        return self.module.ISSUER + "/authorize?" + urlencode(upstream), browser
+        return self.module.ISSUER + "/authorize?" + urlencode(upstream), (name, browser)
 
     def form(self, params):
         item = self._take("form", params["state"])
@@ -166,17 +185,24 @@ class AppleBridge:
     def returned(self, form, headers):
         require(headers.get_all("Origin") == [self.module.ISSUER])
         require(headers.get_all("Sec-Fetch-Site") == ["cross-site"])
-        state, browser, original = self._take("return", form["state"])
-        cookies = headers.get_all("Cookie", [])
-        require(len(cookies) == 1 and hmac.compare_digest(cookies[0], "__Host-apple=" + browser))
+        name = apple_cookie_name(form["state"])
+        pending = self.pending.get(("return", form["state"]))
+        require(pending and pending[0] > time.monotonic())
+        state, browser, original = pending[1]
+        require(hmac.compare_digest(browser_cookie(headers, name), browser))
         if original is None:
             require(form == {"state": form["state"], "error": "user_cancelled_authorize"})
-            result = {"state": state, "error": "access_denied"}
         else:
             code = self.module.callback_code("POST", self.module.CALLBACK, form, form["state"])
             require(hmac.compare_digest(code, original))
-            result = {"state": state, "code": self._put("exchange", code, ttl=self.module.CODE_TTL)}
-        return self.native_callback + "?" + urlencode(result)
+        # HTTPServer serializes requests. Only an authenticated callback consumes the handle.
+        self._take("return", form["state"])
+        result = {"state": state}
+        if original is None:
+            result["error"] = "access_denied"
+        else:
+            result["code"] = self._put("exchange", original, ttl=self.module.CODE_TTL)
+        return self.native_callback + "?" + urlencode(result), (name, "")
 
     def token(self, form):
         require(self.provider is not None)
@@ -323,9 +349,10 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header("Referrer-Policy", "origin" if apple_post else "no-referrer")
         if cookie is not None:
+            name, value = cookie
             self.send_header(
                 "Set-Cookie",
-                f"__Host-apple={cookie}; Path=/; HttpOnly; Secure; SameSite=None; Max-Age={120 if cookie else 0}",
+                f"{name}={value}; Path=/; HttpOnly; Secure; SameSite=None; Max-Age={120 if value else 0}",
             )
         targets = (
             "https://broker.invalid http://localhost:18080 http://localhost:13000"
@@ -390,7 +417,8 @@ class Handler(BaseHTTPRequestHandler):
                         "text/html; charset=utf-8",
                         apple_post=True,
                     )
-                return self.reply(303, location=apple.returned(form, self.headers), cookie="")
+                target, cookie = apple.returned(form, self.headers)
+                return self.reply(303, location=target, cookie=cookie)
             if path == "authorize":
                 require(not headers and not apple)
                 return self.reply(303, location=fixture.submit(form))

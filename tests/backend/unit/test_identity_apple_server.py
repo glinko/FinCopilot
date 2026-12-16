@@ -87,12 +87,14 @@ def prepare(bridge, actor="upstream"):
     second, _ = call(entry, status=303)
     call(entry, status=400)
     cookie = second["Set-Cookie"]
-    assert cookie.startswith("__Host-apple=") and "Domain" not in cookie
+    assert "Domain" not in cookie
     assert all(flag in cookie for flag in ("HttpOnly", "Secure", "SameSite=None", "Path=/"))
     target = second["Location"]
     assert target.startswith("https://apple.invalid/authorize?")
     query = urlsplit(target).query
     upstream = dict(parse_qsl(query))
+    assert re.fullmatch("[A-Za-z0-9_-]{43}", upstream["state"])
+    assert cookie.startswith("__Host-apple-" + upstream["state"] + "=")
     assert upstream["scope"] == "name email" and upstream["response_mode"] == "form_post"
     assert upstream["state"] != params["state"] and upstream["nonce"] == params["nonce"]
     assert (
@@ -186,9 +188,35 @@ def test_cookie_origin_state_and_authorization_code_are_bound(bridge):
     for name in headers:
         call("return", first, {k: v for k, v in headers.items() if k != name}, 400)
     call("return", first, other, 400)
+    incorrect = headers["Cookie"].partition("=")[0] + "=" + other["Cookie"].partition("=")[2]
+    denied, _ = call("return", first, headers | {"Cookie": incorrect}, 400)
+    assert "Set-Cookie" not in denied
+    call("return", first, headers, 303)
     call("return", first, headers, 400)
     call("return", second | {"code": first["code"]}, other, 400)
+    call("return", second, other, 303)
     call("return", second, other, 400)
+
+
+def test_two_tabs_can_finish_in_reverse_order_and_only_clear_their_own_cookie(bridge):
+    first, headers, native, _ = prepare(bridge, "minimal")
+    second, other, cancel, _ = prepare(bridge, "cancel")
+    assert first["state"] != second["state"]
+    shared = "extra=unrelated; " + other["Cookie"] + "; " + headers["Cookie"]
+    finished, _ = bridge.call("return", second, other | {"Cookie": shared}, 303)
+    assert len(finished.get_all("Set-Cookie")) == 1
+    assert finished["Set-Cookie"].startswith("__Host-apple-" + second["state"] + "=;")
+    assert "Max-Age=0" in finished["Set-Cookie"]
+    assert dict(parse_qsl(urlsplit(finished["Location"]).query)) == {
+        "state": cancel["state"],
+        "error": "access_denied",
+    }
+    bridge.call("return", second, other | {"Cookie": shared}, 400)
+    remaining = headers | {"Cookie": headers["Cookie"] + "; extra=unrelated"}
+    result, _ = bridge.call("return", first, remaining, 303)
+    assert result["Set-Cookie"].startswith("__Host-apple-" + first["state"] + "=;")
+    assert dict(parse_qsl(urlsplit(result["Location"]).query))["state"] == native["state"]
+    bridge.call("return", first, remaining, 400)
 
 
 def test_invalid_form_or_cookie_rejected_before_exchange(bridge):
@@ -200,7 +228,15 @@ def test_invalid_form_or_cookie_rejected_before_exchange(bridge):
     call("return", values, headers | {"Sec-Fetch-Site": "same-site"}, 400)
     call("return", values | {"state": "unknown"}, headers, 400)
     call("return", values, headers | {"Cookie": headers["Cookie"] + "; " + headers["Cookie"]}, 400)
+    call("return", values, headers | {"Cookie": headers["Cookie"] + "; other=1; other=2"}, 400)
+    call("return", values, headers, 303)
     call("return", values, headers, 400)
+
+
+@pytest.mark.parametrize("state", ["x" * 42, "x" * 44, "=" * 43, "x" * 42 + ";", "x" * 43 + "\n"])
+def test_cookie_name_rejects_non_opaque_state(state):
+    with pytest.raises(ValueError):
+        transport.apple_cookie_name(state)
 
 
 def test_stale_return_handle_and_missing_assertion(bridge, monkeypatch):

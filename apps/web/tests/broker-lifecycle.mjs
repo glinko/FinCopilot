@@ -124,6 +124,27 @@ export async function verifyBrokerLifecycle({
     states = new Set(),
     nonces = new Set();
   let probe;
+  let seenUpstream = false;
+  async function copyAppleForm(context, post) {
+    const copy = await context.newPage();
+    const markup = await post.evaluate((el) => el.outerHTML);
+    await copy.route("https://apple.invalid/retry", (route) =>
+      route.fulfill({ contentType: "text/html", body: markup }),
+    );
+    await copy.goto("https://apple.invalid/retry");
+    return copy;
+  }
+  async function expectRejectedPost(copy) {
+    const [denied] = await Promise.all([
+      copy.waitForResponse(
+        (r) => r.url() === "https://broker.invalid" + broker + "endpoint",
+        wait,
+      ),
+      copy.locator("#apple-return").click(wait),
+    ]);
+    check(denied.status() === 400);
+    await copy.close();
+  }
   function location(raw) {
     check(typeof raw === "string" && raw.length > 0 && raw.length <= 16384);
     const url = new URL(raw, issuer);
@@ -255,7 +276,7 @@ export async function verifyBrokerLifecycle({
         check(externalState !== nativeState);
         const [cookie] = await page.context().cookies("https://broker.invalid");
         check(
-          cookie.name === "__Host-apple" &&
+          cookie.name === "__Host-apple-" + externalState &&
             cookie.httpOnly &&
             cookie.secure &&
             cookie.sameSite === "None",
@@ -273,23 +294,23 @@ export async function verifyBrokerLifecycle({
           (await post.locator('[name="state"]').inputValue()) === externalState,
         );
         if (actor === "upstream" && input.admission === undefined) {
-          const first = !states.has("apple-first");
+          const first = !seenUpstream;
           check(
             (await post.locator('[name="user"]').count()) === (first ? 1 : 0),
           );
-          states.add("apple-first");
+          seenUpstream = true;
+          if (first) {
+            stage("broker apple browser binding");
+            await expectRejectedPost(await copyAppleForm(probe, post));
+            replay = await copyAppleForm(page.context(), post);
+          }
         }
         if (actor === "cancel") {
           check(
             (await post.locator('[name="error"]').inputValue()) ===
               "user_cancelled_authorize",
           );
-          replay = await page.context().newPage();
-          const markup = await post.evaluate((el) => el.outerHTML);
-          await replay.route("https://apple.invalid/retry", (route) =>
-            route.fulfill({ contentType: "text/html", body: markup }),
-          );
-          await replay.goto("https://apple.invalid/retry");
+          replay = await copyAppleForm(page.context(), post);
         }
         submit = post.locator("#apple-return");
       }
@@ -317,15 +338,7 @@ export async function verifyBrokerLifecycle({
       ]);
       if (replay) {
         stage("broker apple replay");
-        const [denied] = await Promise.all([
-          replay.waitForResponse(
-            (r) => r.url() === "https://broker.invalid" + broker + "endpoint",
-            wait,
-          ),
-          replay.locator("#apple-return").click(wait),
-        ]);
-        check(denied.status() === 400);
-        await replay.close();
+        await expectRejectedPost(replay);
       }
       stage("broker callback " + actor);
       const callback = location(response.url());
