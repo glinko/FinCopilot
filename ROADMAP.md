@@ -1,6 +1,14 @@
 # Financial Copilot — Development Roadmap
 
-Current published review — 2026-12-15: `review-p225-progress-d1e522d`, source
+Latest verified local checkpoint — 2026-12-16: Phase2/P2-44,32closed/17pending/
+3in_progress of52 on source `eb45d5bceae508a729f99aef715db2341ce1b325`.
+P2-42/P2-43/P2-44 acceptance is isolated synthetic scope, not shared activation;
+P2-25/P2-45/P2-47 remain incomplete. [Prepared metadata and exact diff](docs/implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-16.md)
+pass local source/model checks. Publication/live verification is blocked by review
+VM access; neither today's live source nor reader freshness is asserted. Public
+routes return200. Main manifests and the last verified29closure receipt are retained.
+
+Last verified published review — 2026-12-15: `review-p225-progress-d1e522d`, source
 `d1e522dc3110efcb4ecf69f88bdae3f70d8c195c`, recorded schema `p225_0059`.
 The [working-branch receipt](docs/implementation/review-environment/P2-25_P2-42_PROGRESS_D1E522D.md)
 and [audit](docs/implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-15.md)

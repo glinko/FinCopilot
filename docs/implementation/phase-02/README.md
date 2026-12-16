@@ -1,6 +1,14 @@
 # Phase 02 — Core Dashboard and Financial Analytics
 
-Published working-branch checkpoint — 2026-12-15: actual healthy runtime
+Local source/evidence checkpoint — 2026-12-16:32completed/17pending/3in_progress
+on `eb45d5bceae508a729f99aef715db2341ce1b325`, checkpointP2-44. New P2-42/43/44
+closures belong to the isolated synthetic implementation; P2-25/45/47 are still
+in_progress. This main manifest does not contain that implementation. The
+[candidate/publication blocker](../review-environment/reports/ROADMAP_AUDIT_2026-12-16.md)
+records local model validation and unavailable live management access. No new
+publication, source closure, denominator or phase approval is performed here.
+
+Last verified published working-branch checkpoint — 2026-12-15: actual healthy runtime
 `review-p225-progress-d1e522d`, source `d1e522dc3110efcb4ecf69f88bdae3f70d8c195c`,
 recorded schema `p225_0059`, Phase2/P2-41 at29of52 listed closures.
 See [publication evidence](../review-environment/P2-25_P2-42_PROGRESS_D1E522D.md)
