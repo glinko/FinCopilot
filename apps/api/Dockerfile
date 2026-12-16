@@ -47,7 +47,7 @@ FROM runtime AS test
 COPY --from=test-builder /opt/venv /opt/venv
 COPY tests/backend /app/tests/backend
 COPY tests/evaluation /app/tests/evaluation
-COPY scripts/owned-google.py scripts/owned-facebook.py scripts/identity-social-server.py scripts/identity-broker-fixture.py /app/scripts/
+COPY scripts/owned-google.py scripts/owned-facebook.py scripts/owned-apple.py scripts/identity-social-server.py scripts/identity-broker-fixture.py /app/scripts/
 COPY infrastructure/compose/Caddyfile /app/infrastructure/compose/Caddyfile
 COPY scripts/telemetry-view.py /app/scripts/telemetry-view.py
 COPY scripts/ci-pytest-evidence.py /app/scripts/ci-pytest-evidence.py
