@@ -14,7 +14,9 @@ SADM-01/02/03/05/06 must reconcile the System administrator screen with actual
 contracts and verification. The accepted design keeps SADM-04 recovery controls
 conditional; it does not grant execution, phase approval or a generic command API.
 
-Current task mapping: [Phase02 draft pack](phase-02/README.md). SADM-01/02 -> P2-35, SADM-03 -> P2-36, SADM-05/06 -> P2-37 and P2-23/24. SADM-04 stays conditional/deferred until a separate approved recovery-action catalogue.
+The maintainer authorized the [manual enrollment and incident procedure](../operations/PLATFORM_REGISTRY.md) on 2026-12-16 for isolated synthetic tests only. The [technical projection](phase-02/reports/P2-35_REPORT.md) and [incident service](phase-02/reports/P2-36_REPORT.md) do not enable repair actions or public monitoring.
+
+Current task mapping: [Phase02 pack](phase-02/README.md). SADM-01/02 -> P2-35, SADM-03 -> P2-36, SADM-05/06 -> P2-37 and P2-23/24. SADM-04 stays conditional/deferred until a separate approved recovery-action catalogue.
 The pack/checklist is prepared, not accepted for execution; further Phase03
 documentation is deferred until Phase02 development. Historical future-pack
 wording below means final reviewed mapping, not that no draft now exists.

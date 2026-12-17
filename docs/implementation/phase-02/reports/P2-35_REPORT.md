@@ -1,6 +1,8 @@
 # P2-35 — Protected tenant statistics and operations authority
 
-**In progress** on `codex/p235-36-48-operations`, based on b26a8437 in the p225-plaid checkout. The maintainer approved the single-tenant synthetic statistics rules on 2026-12-16 and requested clarification of the remaining technical access rules. No shared rollout, phase acceptance or grant UI. The [P2-36 decision record](P2-36_REPORT.md) describes the related unresolved choices.
+**Completed, implementer_verified** under the [step policy](../../STEP_ACCEPTANCE_POLICY.md) at 5111ab35. The maintainer approved separate technical and incident permissions, predefined notes, private reminders and disposable history on 2026-12-16. See the final verification section below.
+
+**Initial checkpoint.** **In progress** on `codex/p235-36-48-operations`, based on b26a8437 in the p225-plaid checkout. The maintainer approved the single-tenant synthetic statistics rules on 2026-12-16 and requested clarification of the remaining technical access rules. No shared rollout, phase acceptance or grant UI. The [P2-36 decision record](P2-36_REPORT.md) describes the related unresolved choices.
 
 ## Reconciliation and scope
 
@@ -46,3 +48,9 @@ The statistics backend and generated contract are at 7ed2d820, with the [operato
 On the isolated Linux VM the `scripts/verify-backend.py --isolated-only --migration-checks` profiles ran via the local read-only source launcher with image 65c6a831246c. The launcher substituted the image build with a verified image ID and mounted apps/api/src, packages/financial-domain/src, scripts, tests/backend and tests/evaluation. No migration, role, evidence or recovery checks were removed. Exit 0. The guarded clean, recovery and privacy-restore profiles each reported one passing case and zero skips. The older database dump restored and upgraded to p235_0062 with identifiers, currency totals, history and RLS preserved.
 
 The extended recovery flow created a tenant, grant and ten synthetic observations, dumped before revocation and confirmed the live snapshot was retired on revoke. The old dump restored the active grant and visible values behind closed ingress. After privacy replay the grant was quarantined and metrics and timestamp were null. Membership and presentation recovery checks passed. The stopped-database check passed and the guarded harness removed its temporary containers, network and data volume. No load test, direct Plaid, live client or hosted service was used for verification.
+
+## Final verification, 2026-12-16
+
+On codex/p235-36-48-operations, baseline 5c9c65cd, source 5111ab35. The owner approved the remaining isolated procedure on 2026-12-16. This supersedes the initial limitation above. Migration p235_0063 extends the existing environment guard and owner enrollment functions. No old grant gains new authority. Technical status, platform incident read/write, organization finding read/write and protected statistics are distinct. The locked session and generation check are mandatory. See the [runbook](../../../operations/PLATFORM_REGISTRY.md).
+
+SADM-TEST-01/02/05 and OPS-01 use test_operations_grants for current, revoked, wrong-instance, cross-capability and serialized grants. SADM-TEST-03/08 use test_operations_routes and the schema allowlist. GET /api/v1/operations/status reads a fixed local projection from existing telemetry. Database, cache, identity and privacy have bounded observations. An old sample becomes stale after 60 seconds. Unmeasured workers and broker remain unknown. Budget denial evidence is process-local. There is no payload, financial label, public listener or repair command. Tests for p235_0061/62 and protected statistics remain in effect. See [joint evidence](P2-36_REPORT.md#final-verification-2026-12-16) for reruns and forward repair.

@@ -528,6 +528,21 @@
       "accepted": true,
       "evidence": "maintainer-accepted-p2-46-isolated-apple-l0-l1",
       "revision": "9877fde8de058d61106052086bc4f91de8165ee1"
+    },
+    "P2-35": {
+      "accepted": true,
+      "evidence": "implementer-verified-p2-35-isolated-technical-status",
+      "revision": "5111ab3544aa3b2e7bcac642e1d14753dab33da3"
+    },
+    "P2-36": {
+      "accepted": true,
+      "evidence": "implementer-verified-p2-36-isolated-incident-workflow",
+      "revision": "5111ab3544aa3b2e7bcac642e1d14753dab33da3"
+    },
+    "P2-48": {
+      "accepted": true,
+      "evidence": "implementer-verified-p2-48-isolated-organization-registry",
+      "revision": "5111ab3544aa3b2e7bcac642e1d14753dab33da3"
     }
   },
   "report_summaries": {
@@ -596,8 +611,8 @@
     "P2-32": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-33": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-34": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
-    "P2-35": "Testing separately authorized synthetic organization statistics. Technical monitoring permissions remain under review.",
-    "P2-36": "Reviewing who may assign and close incidents and how long to retain their history. No repair or notification service is enabled.",
+    "P2-35": "Technical health and synthetic statistics require separate permissions. Old or incomplete samples are identified.",
+    "P2-36": "Responders can take an issue, record progress and set personal reminders. Resolution requires a new source check.",
     "P2-37": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-25": "In progress: ADR-030 accepted; default-off direct transport and protected Quiltt origin checks are implemented. Browser sign-in recovery and embedded-preview guidance are verified. Actual direct parsing, hosted banking, canonical financial import and full regression remain incomplete. Direct creation stays held pending exact diagnostic cleanup; deployment of disabled support is separate from provider activation or task acceptance.",
     "P2-52": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
@@ -611,7 +626,7 @@
     "P2-45": "Google sign-in verified on the isolated issuer. Linking requires fresh proof. Joining an organization requires an allowed method and explicit confirmation.",
     "P2-46": "Apple sign-in verified with a private test issuer. Repeat login preserved the account when the relay address changed or email was absent.",
     "P2-47": "Facebook sign-in verified on the isolated issuer. Linking requires fresh proof. Joining an organization requires an allowed method and explicit confirmation.",
-    "P2-48": "Testing organization management and first administrator invitations in isolation. The shared portal does not offer these actions. Synthetic statistics are under test. Incident controls remain open.",
+    "P2-48": "Verified organization lifecycle, first administrator invitations and protected issue details on the isolated environment.",
     "P2-49": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
     "P2-50": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
     "P2-51": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
@@ -832,6 +847,15 @@
     ],
     "P2-46": [
       "Cross-site form return, replay rejection, separate browser sessions, key rotation, linking, explicit admission and database upgrade checks passed."
+    ],
+    "P2-35": [
+      "Verified exact scope, denial after revocation, telemetry filtering and protection of small groups."
+    ],
+    "P2-36": [
+      "Verified competing edits, responder eligibility, private reminders, recurrence and recovery."
+    ],
+    "P2-48": [
+      "Browser and database checks covered onboarding, personal views, protected statistics and incident handling."
     ]
   },
   "limitations": {
@@ -1081,10 +1105,10 @@
       "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
     ],
     "P2-35": [
-      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+      "Isolated synthetic data only. No public monitoring or enrollment console."
     ],
     "P2-36": [
-      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+      "Test environment only. No automatic repairs, external notifications or production retention policy."
     ],
     "P2-37": [
       "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
@@ -1137,7 +1161,7 @@
       "Synthetic fixtures only. Hosted Facebook verification remains in Phase 3. No social login enabled on the shared portal."
     ],
     "P2-48": [
-      "Draft pack and explicit phase execution gates remain. Actual later L2/L3 evidence is separate; no finance access follows from membership, brand or management."
+      "The shared portal is unchanged. Cross-journey checks remain in P2-51."
     ],
     "P2-49": [
       "Draft pack and explicit phase execution gates remain. Actual later L2/L3 evidence is separate; no finance access follows from membership, brand or management."
@@ -1158,6 +1182,7 @@
     }
   ],
   "changelog": [
+    "2026-12-16: P2-35, P2-36 and P2-48 verified on the isolated synthetic stack. No changes to the shared portal.",
     "2026-12-16: P2-46 completed for isolated Apple sign-in. The shared portal has no new login method.",
     "2026-12-16: Maintainer accepted the isolated Google and Facebook results. Apple verification started.",
     "2026-12-16: P2-45 and P2-47 verified with internal Google and Facebook fixtures. Apple remains pending. Direct Plaid and load tests remain deferred.",
@@ -1238,6 +1263,6 @@
   ],
   "development": {
     "current_phase": 2,
-    "checkpoint": "P2-46"
+    "checkpoint": "P2-48"
   }
 }

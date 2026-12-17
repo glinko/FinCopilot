@@ -1,7 +1,7 @@
 # P2-35 — System operations grants and technical projections
 
-Status: [in progress](reports/P2-35_REPORT.md). Phase: 2. Criticality: critical.
-Source of status: [manifest](implementation.yaml); this static specification is not completion evidence.
+Status: [completed, implementer_verified](reports/P2-35_REPORT.md) on the isolated synthetic stack.
+Source of status: [manifest](implementation.yaml). Phase acceptance remains separate.
 
 ## Objective and functional requirements
 
