@@ -1,5 +1,7 @@
 # P2-35 — Protected tenant statistics and operations authority
 
+**Maintainer accepted on 2026-12-17 for isolated synthetic verification.** Shared review publication grants no operator rights.
+
 **Completed, implementer_verified** under the [step policy](../../STEP_ACCEPTANCE_POLICY.md) at 5111ab35. The maintainer approved separate technical and incident permissions, predefined notes, private reminders and disposable history on 2026-12-16. See the final verification section below.
 
 **Initial checkpoint.** **In progress** on `codex/p235-36-48-operations`, based on b26a8437 in the p225-plaid checkout. The maintainer approved the single-tenant synthetic statistics rules on 2026-12-16 and requested clarification of the remaining technical access rules. No shared rollout, phase acceptance or grant UI. The [P2-36 decision record](P2-36_REPORT.md) describes the related unresolved choices.

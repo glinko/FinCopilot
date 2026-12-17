@@ -531,17 +531,17 @@
     },
     "P2-35": {
       "accepted": true,
-      "evidence": "implementer-verified-p2-35-isolated-technical-status",
+      "evidence": "maintainer-accepted-p2-35-isolated-technical-status",
       "revision": "5111ab3544aa3b2e7bcac642e1d14753dab33da3"
     },
     "P2-36": {
       "accepted": true,
-      "evidence": "implementer-verified-p2-36-isolated-incident-workflow",
+      "evidence": "maintainer-accepted-p2-36-isolated-incident-workflow",
       "revision": "5111ab3544aa3b2e7bcac642e1d14753dab33da3"
     },
     "P2-48": {
       "accepted": true,
-      "evidence": "implementer-verified-p2-48-isolated-organization-registry",
+      "evidence": "maintainer-accepted-p2-48-isolated-organization-registry",
       "revision": "5111ab3544aa3b2e7bcac642e1d14753dab33da3"
     }
   },
@@ -1182,6 +1182,7 @@
     }
   ],
   "changelog": [
+    "2026-12-17: Maintainer accepted P2-35, P2-36 and P2-48 for isolated synthetic use.",
     "2026-12-16: P2-35, P2-36 and P2-48 verified on the isolated synthetic stack. No changes to the shared portal.",
     "2026-12-16: P2-46 completed for isolated Apple sign-in. The shared portal has no new login method.",
     "2026-12-16: Maintainer accepted the isolated Google and Facebook results. Apple verification started.",

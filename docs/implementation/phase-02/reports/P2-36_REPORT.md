@@ -1,5 +1,7 @@
 # P2-36 — Incident workflow decision record
 
+**Maintainer accepted on 2026-12-17 for isolated synthetic verification.** Shared review publication grants no operator rights.
+
 **Completed, implementer_verified** under the [step policy](../../STEP_ACCEPTANCE_POLICY.md) at 5111ab35. The maintainer approved separate technical and incident permissions, predefined notes, private reminders and disposable history on 2026-12-16. See the final verification section below.
 
 **Initial checkpoint.** **In progress, contract analysis only.** 2026-12-16, branch `codex/p235-36-48-operations`, baseline b26a8437. The maintainer requested clarification under section 12. The separate approval for synthetic statistics does not authorize incident access or retention. No incident route, table, browser control, repair or message delivery is enabled. No P2-36 test pass is claimed.

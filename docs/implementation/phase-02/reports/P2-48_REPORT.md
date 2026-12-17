@@ -1,5 +1,7 @@
 # P2-48 — Platform organization lifecycle and first administrator
 
+**Maintainer accepted on 2026-12-17 for isolated synthetic verification.** Shared review publication grants no operator rights.
+
 **Completed, implementer_verified** under the [step policy](../../STEP_ACCEPTANCE_POLICY.md) at 5111ab35. The maintainer approved separate technical and incident permissions, predefined notes, private reminders and disposable history on 2026-12-16. See the final verification section below.
 
 **Initial checkpoint.** **In progress**, isolated development and synthetic data only. Base a0381a1efe67e14c07830660ceb96fa7d5867a6f, branch `codex/p2-48-tenant-lifecycle`, p225-plaid checkout. No shared deployment or phase approval. [Release receipt](../../review-environment/P2-46_PUBLICATION.md) covers the preceding accepted version. The main branch subsequently advanced by documentation only.
