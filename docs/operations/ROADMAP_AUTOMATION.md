@@ -17,6 +17,16 @@ The maintainer authorized automatic `/roadmap` updates after task acceptance.
 
 ## Current development position
 
+Verified2026-12-17: healthy runtime aa73afd1 was actually published with accepted
+P2-35/P2-36/P2-48 and38listed closures; see the [release receipt](../implementation/review-environment/P2-48_PUBLICATION.md).
+Later isolated P2-37/P2-49 are completed under the step policy on clean source
+80b67760. The [guarded metadata-only update](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-17.md)
+publishes source80b67760 at P2-49/40closures with stale=false,11pending and P2-25
+in_progress. Runtime/source markers and all container identities/images/start
+times stay unchanged ataa73afd1. No code merge, authority grant, activation or
+phase/denominator approval occurs. Preserve newer valid source80b67760 rather
+than exporting older main over it; visibility[0,1,2] and counting[0] are retained.
+
 SSH connection,2026-12-16: use local alias `fincopilot-dev`, destination
 192.168.88.56/Userfincopilot. Strict host-key verification uses the existing
 192.168.88.57 identity via HostKeyAlias; that is not the network destination.

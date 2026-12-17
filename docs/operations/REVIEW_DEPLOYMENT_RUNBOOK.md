@@ -1,5 +1,14 @@
 # Review deployment and recovery runbook
 
+Current verified release — 2026-12-17: `review-p225-progress-aa73afd`, source
+`aa73afd1fdfe9c9850bc86de63664f8a406994ba`, recorded schema `p236_0064`.
+The [actual receipt](../implementation/review-environment/P2-48_PUBLICATION.md)
+records encrypted restore, additive upgrade, forward recovery, six healthy services
+and private/public browser checks. No operator grant was issued to portal users.
+The [daily metadata update](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-17.md)
+advances only visible verification to P2-49/40closures, leaving runtime markers,
+images and start times unchanged. Main/runtime still contain38closure scope.
+
 Management connection: `ssh -o BatchMode=yes fincopilot-dev`, currently
 192.168.88.56/Userfincopilot after the maintainer's DHCP correction. Local alias
 retains strict verification against the previously trusted.57 host identity;

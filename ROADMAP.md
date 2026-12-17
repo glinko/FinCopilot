@@ -1,8 +1,10 @@
 # Financial Copilot — Development Roadmap
 
-[P2-37](docs/implementation/phase-02/reports/P2-37_REPORT.md) and [P2-49](docs/implementation/phase-02/reports/P2-49_REPORT.md) were accepted. [P2-50](docs/implementation/phase-02/reports/P2-50_REPORT.md) passed isolated verification. The shared review instance remains at 38 completed steps through P2-48. Local development counts 41 of 52 listed items. The mandatory denominator is unconfirmed, so the public phase percentage stays unset.
+[P2-37](docs/implementation/phase-02/reports/P2-37_REPORT.md) and [P2-49](docs/implementation/phase-02/reports/P2-49_REPORT.md) were accepted. [P2-50](docs/implementation/phase-02/reports/P2-50_REPORT.md) was accepted for the isolated scope. The manifest counts 41 of 52 listed items. The mandatory denominator is unconfirmed, so the public phase percentage stays unset.
 
 For planning, the conservative 52-item count crosses the 39-item preparation threshold. Propose PLAN-03-001 reconciliation and a draft pack covering the approved early access stage, business context, allocation, evidence and tax readiness. Preserve separate manual enrollment until OPS-UI-01. PLAN-04-001 still needs an initial specification under ADR-024. Broader authoring remains deferred under the sequencing decision. No new phase work is authorized.
+
+The [prior progress audit](docs/implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-17.md) records 40 verified items at 80b67760 alongside the earlier [38-step runtime](docs/implementation/review-environment/P2-48_PUBLICATION.md). Deployment status is recorded separately.
 
 [Phase 2 organization management](docs/implementation/phase-02/reports/P2-48_REPORT.md) was verified on the isolated stack. P2-46 was accepted for internal Apple tests only. [P2-35](docs/implementation/phase-02/reports/P2-35_REPORT.md) covers technical health and separately protected statistics. [P2-36](docs/implementation/phase-02/reports/P2-36_REPORT.md) covers controlled assignment and verified resolution.
 
