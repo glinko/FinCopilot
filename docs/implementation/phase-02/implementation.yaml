@@ -387,7 +387,7 @@ tasks:
   report: reports/P2-31_REPORT.md
 - id: P2-32
   name: Tenant invitation lifecycle
-  status: pending
+  status: completed
   criticality: critical
   review_required: false
   dependencies:
@@ -397,7 +397,7 @@ tasks:
   report: reports/P2-32_REPORT.md
 - id: P2-33
   name: Organization settings and administrative history
-  status: pending
+  status: completed
   criticality: high
   review_required: false
   dependencies:
@@ -408,7 +408,7 @@ tasks:
   report: reports/P2-33_REPORT.md
 - id: P2-34
   name: Tenant administration dashboard
-  status: in_progress
+  status: completed
   criticality: high
   review_required: false
   dependencies:

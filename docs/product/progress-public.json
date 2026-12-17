@@ -120,9 +120,9 @@
     "P2-29": "Quiltt MX and Finicity connect and canonical ingestion. Extend the existing protected Sandbox reader/Connector lifecycle for approved MX and Finicity origins: connect, server verification, discovery, initial/history/incremental acquisition and authorized local reads.",
     "P2-30": "MX and Finicity hosted Sandbox evidence and handoff. Prove browser-to-Quiltt-to-backend-to-PostgreSQL-to-API/UI separately for MX and Finicity. Record per-upstream connect, canonical import, history, lifecycle, cleanup and unsupported scenarios.",
     "P2-31": "Tenant participant and role management with deactivation/reactivation and last-admin protection; no permanent removal, identity deletion or financial ownership transfer.",
-    "P2-32": "Verified invitation lifecycle using isolated captured delivery only; real rootnode.cv mail delivery is planned in early Phase03.",
-    "P2-33": "Organization settings and administrative history. Implement safe versioned display name/allowed branding settings and a dedicated minimum administrative activity projection for these tenant actions.",
-    "P2-34": "Tenant administration dashboard. Deliver the accepted English organization/participants/invitations/settings/activity overview using verified generated APIs, not mockup local arrays.",
+    "P2-32": "Administrators can invite a participant through a private test inbox.",
+    "P2-33": "Administrators can update the internal name and logo and review recent changes.",
+    "P2-34": "The organization overview links participants, invitations, settings and recent activity.",
     "P2-35": "Scoped operations grants and technical projections with protected platform-owner manual enrollment; grant-management UI is a planned early Phase03 follow-up.",
     "P2-36": "Sanitized incident workflow and operations audit. Implement acknowledge/eligible-responder assignment/sanitized note/resolve/reopen for technical incident records with revisions and actual actor audit.",
     "P2-37": "System administration console. Deliver the accepted English system health/incidents/runbooks/usage and minimum tenant operations overview with current environment-scoped authority.",
@@ -558,6 +558,21 @@
       "accepted": true,
       "evidence": "maintainer-accepted-p2-50-dashboard-presets",
       "revision": "994736dbbcff8e213003147d61f3d567ffeb309f"
+    },
+    "P2-32": {
+      "accepted": true,
+      "evidence": "implementer-verified-p2-32-organization",
+      "revision": "0a2412f875a1e5c793d9b013aa51f97dc7d7f9bd"
+    },
+    "P2-33": {
+      "accepted": true,
+      "evidence": "implementer-verified-p2-33-organization",
+      "revision": "0a2412f875a1e5c793d9b013aa51f97dc7d7f9bd"
+    },
+    "P2-34": {
+      "accepted": true,
+      "evidence": "implementer-verified-p2-34-organization",
+      "revision": "0a2412f875a1e5c793d9b013aa51f97dc7d7f9bd"
     }
   },
   "report_summaries": {
@@ -623,9 +638,9 @@
     "P2-29": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-30": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-31": "Verified bounded selected-tenant participants and confirmed role/status changes with current browser/administrator checks, revision/idempotency and atomic last-admin protection. Self-demotion rotates browser authority; off/on does not revive old staff/job grants. Financial facts and ownership remain separate. Current full synthetic checks pass; no runtime activation.",
-    "P2-32": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
-    "P2-33": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
-    "P2-34": "An isolated administration overview displays current participants, read-only settings and membership changes. Separate views check account, transaction and statistics permissions.",
+    "P2-32": "The intended account can accept once. Invitations expire after 24 hours and can be canceled.",
+    "P2-33": "Version checks protect against overwriting another edit. Public branding stays separate.",
+    "P2-34": "Separate staff views check current account, transaction and statistics permissions.",
     "P2-35": "Technical health and synthetic statistics require separate permissions. Old or incomplete samples are identified.",
     "P2-36": "Responders can take an issue, record progress and set personal reminders. Resolution requires a new source check.",
     "P2-37": "The isolated console shows service status and scoped incidents. Checking one organization requires separate permissions.",
@@ -882,7 +897,13 @@
       "Verified organization boundaries, current permissions, stale edits, recovery and mobile keyboard interaction."
     ],
     "P2-34": [
-      "Verified role and source boundaries, denied statistics, keyboard navigation and responsive organization screens on the isolated stack."
+      "Checked role and source boundaries, denied access, keyboard navigation and mobile layouts."
+    ],
+    "P2-32": [
+      "Checked replacement, cancellation, expiry, replay, concurrent claims and revoked access."
+    ],
+    "P2-33": [
+      "Checked concurrent edits, rejected content, restricted history and public branding."
     ]
   },
   "limitations": {
@@ -1123,13 +1144,13 @@
       "Restore remains operator-controlled: independently retained current restrictions are reconciled before admission. This is not an unattended revocation journal or new production retention policy."
     ],
     "P2-32": [
-      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+      "Only isolated test accounts. No external mail or automatic financial access."
     ],
     "P2-33": [
-      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+      "Only the internal name and a bundled logo are editable on the isolated site."
     ],
     "P2-34": [
-      "Staff invitations and editable organization settings with their own history remain open. No rollout of these screens to shared review."
+      "Isolated synthetic data only. Shared review does not expose these tools."
     ],
     "P2-35": [
       "Isolated synthetic data only. No public monitoring or enrollment console."
@@ -1209,6 +1230,7 @@
     }
   ],
   "changelog": [
+    "2026-12-17: Verified P2-32, P2-33 and P2-34 on the isolated test site. Shared review published through P2-50 with 41 listed steps complete.",
     "2026-12-17: Maintainer accepted P2-50 for the isolated synthetic stack.",
     "2026-12-17: P2-50 verified in isolation. Shared review remains at 38 completed steps.",
     "2026-12-17: Maintainer accepted P2-37 and P2-49 for the isolated synthetic stack.",
@@ -1295,6 +1317,6 @@
   ],
   "development": {
     "current_phase": 2,
-    "checkpoint": "P2-50"
+    "checkpoint": "P2-34"
   }
 }

@@ -1,6 +1,6 @@
 # P2-34 — Tenant administration dashboard
 
-Status: [in progress on the isolated stack](reports/P2-34_REPORT.md). Phase: 2. Criticality: high.
+Status: [completed, implementer_verified](reports/P2-34_REPORT.md). Phase: 2. Criticality: high.
 Source of status: [manifest](implementation.yaml); this static specification is not completion evidence.
 
 ## Objective and functional requirements

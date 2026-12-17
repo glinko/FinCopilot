@@ -9,11 +9,19 @@ membership. The shared review site does not enable these isolated tools.
   current page when the member directory extends past 25 entries. The
   preview shows at most three people and five membership changes. Use
   **Manage participants** for current role and activation controls.
-- Customer enrollment and staff invitations are different. P2-32 owns
-  staff invitation delivery and acceptance. Do not infer a pending count
-  from enrollment. The organization name and logo are read-only pending
-  P2-33. **Dashboard presets** requires current entitlement. Brand
-  publication remains a separate, explicitly authorized operation.
+- **Manage invitations** opens /organization/invitations/. Enter the
+  exact synthetic account subject from the isolated issuer. Issuance does
+  not confirm an account exists. The recipient opens /invitations/ under
+  that identity. Acceptance creates participant access only. Choose the
+  organization explicitly. A revoked participant cannot rejoin this way.
+  Cancel incorrect invitations. Only the author can resend after a minute.
+  A replacement invalidates the older invitation. See
+  [ADR-036](../decisions/ADR-036-isolated-organization-administration.md).
+- **Edit settings and view history** opens /organization/settings/.
+  Confirm the organization before saving. After a conflict, reload, review
+  the current values and reapply only intended changes. The history shows
+  membership, invitation and settings actions. Public branding and
+  **Dashboard presets** remain separate.
 - **Account review** and **Transaction analysis** open /staff/accounts/
   and /staff/transactions/. Select a date range with an exclusive end
   date, request only the fields needed, and search within that permission.
@@ -38,3 +46,17 @@ aggregate publication and financial policies remain authoritative.
 For rollback deploy the compatible prior consumer and restore the previous
 private navigation function through the reviewed downgrade. Do not reset
 membership, change grants or rewind financial data.
+
+Apply p232_0068 and then p233_0069 after p234_0067. Once installed,
+disable the isolated tools if necessary and forward-fix or recover from
+a protected copy. Downgrades across these two revisions refuse to discard
+history. Run platform management quarantine before reopening a restored
+copy. Check that old invitations are unusable and reissue explicitly.
+
+## Role refresh
+
+When the menu is empty, the shell waits for focus, page return, reload
+or a new scope before looking for newly assigned tools. Refocus or reload
+after the first role grant. Visible tools still refresh every 15 seconds.
+Server authorization remains mandatory on every request. A failed check
+does not permit reusing a previous role.

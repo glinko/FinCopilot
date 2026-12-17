@@ -513,3 +513,16 @@ failure is503 with no cached/offline fallback. New signed verified contact is
 required for admission; cached contact never supplies verification. This
 candidate has not been installed on the permanent portal or accepted for a
 shared/production issuer. See ADR-031 and P2-42 report for exact current proof.
+
+## Isolated organization administration
+
+The invitation inbox depends on the authenticated subject of the isolated
+issuer. It is available before organization selection. Acceptance verifies
+the capability, subject, tenant, expiry, current issuer authority and lack
+of prior membership atomically. It creates only tenant_user. No source,
+delegation, workspace or consent is created. Invitation management,
+internal settings and administrative history require the current selected
+tenant administrator. A platform operator has no implicit access.
+
+See [ADR-036](../decisions/ADR-036-isolated-organization-administration.md)
+and the [operator guide](../operations/ORGANIZATION_OVERVIEW.md).

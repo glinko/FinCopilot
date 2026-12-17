@@ -427,3 +427,19 @@ Protected recovery quarantines every restored active management grant before adm
 Test capture logical expiry is at most600seconds, bounded by intent/request/run, with at most32leases and32recorded entries including lifetime tombstones. Automatic idle cleanup/run shutdown must remove secret references; lazy read denial alone is not sufficient. Expired/consumed metadata budgets remain until close to prevent reissue resets. No message persistence, backup restoration, physical-memory-zeroing promise or production retention period is selected.
 
 Implementation preparation and current evidence: [capture contract](../architecture/IDENTITY_DELIVERY_CAPTURE.md) and [P2-39 report](../implementation/phase-02/reports/P2-39_REPORT.md). Actual protocol launch requires the scoped resource decision; code or L0 checks alone are not L1/provider/release proof.
+
+## Isolated organization administration
+
+Scope is limited to disposable synthetic environments. Destroy invitation
+metadata, scoped subject digests and the minimal administrative journal
+with the environment and its disposable copies. A pending capability
+expires logically after 24 hours. Cancellation, replacement, consumption
+and recovery invalidate it. Expiry does not promise physical erasure.
+Operational attribution stays with the organization until teardown and
+is outside personal financial export and erasure. Deny access on role
+loss. Do not copy administrative records into customer exports. On restore
+quarantine outstanding invitations and invalidate prior settings proofs
+before access. No production retention policy follows.
+
+See [ADR-036](../decisions/ADR-036-isolated-organization-administration.md)
+and the [operator guide](../operations/ORGANIZATION_OVERVIEW.md).

@@ -1,6 +1,6 @@
 # P2-32 — Tenant invitation lifecycle
 
-Status: proposed task; execution pending. Phase: 2. Criticality: critical.
+Status: [completed, implementer_verified](reports/P2-32_REPORT.md). Phase: 2. Criticality: critical.
 Source of status: [manifest](implementation.yaml); this static specification is not completion evidence.
 
 ## Objective and functional requirements
