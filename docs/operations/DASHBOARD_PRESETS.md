@@ -25,8 +25,8 @@ does not give access. Shared review has no editor rollout.
 The generated API exposes GET/POST /api/v1/dashboard-presets and its
 /navigation child. Navigation stores only the current user's group state
 and selected tool in that organization. It cannot activate unavailable tools.
-Only member management and preset editing have destinations in this catalog.
-Dashboard destinations belong to P2-34. A missing staff group can also mean
+The [P2-34 destinations](ORGANIZATION_OVERVIEW.md) extend the original
+member management and preset links on the isolated stack. A missing staff group can also mean
 that no eligible delegation was found within the bounded selection. Check
 authority at the destination. Never infer data access from a navigation item.
 

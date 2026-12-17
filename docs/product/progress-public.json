@@ -625,7 +625,7 @@
     "P2-31": "Verified bounded selected-tenant participants and confirmed role/status changes with current browser/administrator checks, revision/idempotency and atomic last-admin protection. Self-demotion rotates browser authority; off/on does not revive old staff/job grants. Financial facts and ownership remain separate. Current full synthetic checks pass; no runtime activation.",
     "P2-32": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-33": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
-    "P2-34": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-34": "An isolated administration overview displays current participants, read-only settings and membership changes. Separate views check account, transaction and statistics permissions.",
     "P2-35": "Technical health and synthetic statistics require separate permissions. Old or incomplete samples are identified.",
     "P2-36": "Responders can take an issue, record progress and set personal reminders. Resolution requires a new source check.",
     "P2-37": "The isolated console shows service status and scoped incidents. Checking one organization requires separate permissions.",
@@ -880,6 +880,9 @@
     ],
     "P2-50": [
       "Verified organization boundaries, current permissions, stale edits, recovery and mobile keyboard interaction."
+    ],
+    "P2-34": [
+      "Verified role and source boundaries, denied statistics, keyboard navigation and responsive organization screens on the isolated stack."
     ]
   },
   "limitations": {
@@ -1126,7 +1129,7 @@
       "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
     ],
     "P2-34": [
-      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+      "Staff invitations and editable organization settings with their own history remain open. No rollout of these screens to shared review."
     ],
     "P2-35": [
       "Isolated synthetic data only. No public monitoring or enrollment console."

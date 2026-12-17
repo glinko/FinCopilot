@@ -1,7 +1,7 @@
 # Боковая панель с раскрывающимися ролями
 
 **Дата / версия:** 2026-12-09 / 0.1.
-**Статус:** accepted_product_direction — прямое визуальное указание maintainer; группы и настройки реализованы на изолированном стенде в [P2-50](../operations/DASHBOARD_PRESETS.md). Экраны аналитических ролей остаются в P2-34.
+**Статус:** accepted_product_direction — прямое визуальное указание maintainer; группы и настройки реализованы на изолированном стенде в [P2-50](../operations/DASHBOARD_PRESETS.md). Обзор и три экрана ролей проходят [проверку P2-34](../implementation/phase-02/reports/P2-34_REPORT.md).
 **Область:** общий navigation shell для own-tenant administrator/аналитических workspaces, с отдельным platform-operator context при наличии права.
 **Связь:** [admin plan](../implementation/phase-02/TENANT_MANAGEMENT_PLAN.md), [analysis access](../implementation/phase-02/TENANT_ANALYSIS_ACCESS_PLAN.md), [TAD](TENANT_ADMIN_USER_STORIES.md), [TAN](TENANT_ANALYST_USER_STORIES.md).
 
