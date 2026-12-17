@@ -4,6 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, Menu, Orbit, X } from "lucide-react";
 import { sections } from "@/lib/navigation";
+import {
+  RoleBreadcrumb,
+  RoleNavigation,
+  useRoleNavigation,
+} from "./role-navigation";
 import { ModernNavigation } from "./modern-navigation";
 import {
   PresentationSwitcher,
@@ -51,6 +56,11 @@ function BrandLink({ name, logo }: { name: string; logo: boolean }) {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const tenant = useTenant();
+  const roles = useRoleNavigation(
+    tenant.status === "ready" ? tenant.scope : null,
+    pathname,
+  );
   const [menu, setMenu] = useState(false);
   const presentation = useOptionalPresentation();
   const modern = presentation?.mode === "MODERN";
@@ -76,6 +86,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </a>
       <aside className="sidebar">
         <Brand />
+        {!modern && <RoleNavigation model={roles} />}
         <div className="sidebar-label">YOUR FINANCIAL SPACE</div>
         <nav aria-label="Main navigation">{links}</nav>
         <div className="sidebar-footer">
@@ -115,6 +126,16 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
         <TenantScopeNote />
 
+        {!modern && menu && (
+          <div className="mobile-roles">
+            <RoleNavigation model={roles} />
+          </div>
+        )}
+        {modern && (
+          <div className="modern-roles">
+            <RoleNavigation model={roles} />
+          </div>
+        )}
         <nav
           id="mobile-navigation"
           className="mobile-navigation"
@@ -125,6 +146,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
         {modern && <ModernNavigation />}
         <main id="main" tabIndex={-1}>
+          <RoleBreadcrumb
+            model={roles}
+            organization={tenant.configuration?.brand.display_name ?? ""}
+          />
           {children}
         </main>
         <footer className="main-footer">

@@ -1209,6 +1209,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/dashboard-presets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read */
+        get: operations["read_dashboard_presets"];
+        put?: never;
+        /** Change */
+        post: operations["change_dashboard_presets"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dashboard-presets/navigation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Navigation */
+        get: operations["read_dashboard_navigation"];
+        put?: never;
+        /** Save Navigation */
+        post: operations["save_dashboard_navigation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/demo/activate": {
         parameters: {
             query?: never;
@@ -3920,6 +3956,162 @@ export interface components {
             repeated_in_file: boolean;
             /** Row */
             row: number;
+        };
+        /** DashboardNavigation */
+        DashboardNavigation: {
+            /** Active Tool */
+            active_tool: ("admin_dashboard" | "statistics_dashboard" | "account_dashboard" | "transaction_dashboard" | "members" | "dashboard_presets") | null;
+            /** Expanded */
+            expanded: ("tenant_admin" | "statistics_analyst" | "account_reviewer" | "transaction_analyst")[];
+            /** Proof */
+            proof: string;
+            /** Revision */
+            revision: number;
+            /**
+             * Schema Version
+             * @constant
+             */
+            schema_version: 1;
+            /**
+             * Tenant Id
+             * Format: uuid
+             */
+            tenant_id: string;
+            /** Tools */
+            tools: components["schemas"]["DashboardTool"][];
+        };
+        /** DashboardNavigationChange */
+        DashboardNavigationChange: {
+            /** Active Tool */
+            active_tool: ("admin_dashboard" | "statistics_dashboard" | "account_dashboard" | "transaction_dashboard" | "members" | "dashboard_presets") | null;
+            /** Expanded */
+            expanded: ("tenant_admin" | "statistics_analyst" | "account_reviewer" | "transaction_analyst")[];
+            /** Expected Revision */
+            expected_revision: number;
+            /** Proof */
+            proof: string;
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+            /**
+             * Schema Version
+             * @constant
+             */
+            schema_version: 1;
+        };
+        /** DashboardPreset */
+        DashboardPreset: {
+            /**
+             * Density
+             * @enum {string}
+             */
+            density: "standard" | "compact";
+            /**
+             * Template
+             * @enum {string}
+             */
+            template: "overview" | "cash_focus" | "review_focus" | "custom";
+            /** Widgets */
+            widgets: components["schemas"]["DashboardWidget"][];
+        };
+        /** DashboardPresetChange */
+        DashboardPresetChange: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "save" | "preview" | "publish" | "restore";
+            /** Draft Revision */
+            draft_revision: number;
+            /** Expected Revision */
+            expected_revision: number;
+            preset?: components["schemas"]["DashboardPreset"] | null;
+            /** Proof */
+            proof: string;
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+            /** Restore Revision */
+            restore_revision?: number | null;
+        };
+        /** DashboardPresetResult */
+        DashboardPresetResult: {
+            /** Draft Revision */
+            draft_revision: number;
+            /** Expires At */
+            expires_at: string | null;
+            preview: components["schemas"]["DashboardPreset"] | null;
+            /** Revision */
+            revision: number;
+        };
+        /** DashboardPresetRevision */
+        DashboardPresetRevision: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            preset: components["schemas"]["DashboardPreset"];
+            /** Revision */
+            revision: number;
+        };
+        /** DashboardPresetView */
+        DashboardPresetView: {
+            /** Analytics Enabled */
+            analytics_enabled: boolean;
+            /** Can Edit */
+            can_edit: boolean;
+            /**
+             * Catalog Version
+             * @constant
+             */
+            catalog_version: 1;
+            draft: components["schemas"]["DashboardPreset"] | null;
+            /** Draft Revision */
+            draft_revision: number;
+            effective: components["schemas"]["DashboardPreset"] | null;
+            /** Fallback */
+            fallback: boolean;
+            /** History */
+            history: components["schemas"]["DashboardPresetRevision"][];
+            /** Proof */
+            proof: string;
+            /** Revision */
+            revision: number;
+            /**
+             * Tenant Id
+             * Format: uuid
+             */
+            tenant_id: string;
+        };
+        /** DashboardTool */
+        DashboardTool: {
+            /** Available */
+            available: boolean;
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "admin_dashboard" | "statistics_dashboard" | "account_dashboard" | "transaction_dashboard" | "members" | "dashboard_presets";
+            /**
+             * Profile
+             * @enum {string}
+             */
+            profile: "tenant_admin" | "statistics_analyst" | "account_reviewer" | "transaction_analyst";
+        };
+        /** DashboardWidget */
+        DashboardWidget: {
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "financial_metrics" | "safe_to_spend" | "insights";
+            /** Visible */
+            visible: boolean;
         };
         /** DateWindowView */
         DateWindowView: {
@@ -14861,6 +15053,366 @@ export interface operations {
             };
             /** @description Unauthorized */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    read_dashboard_presets: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Required current browser generation. */
+                "X-Session-Generation"?: string | null;
+                /** @description Required active organization selector. */
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardPresetView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    change_dashboard_presets: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Required current browser generation. */
+                "X-Session-Generation"?: string | null;
+                /** @description Required active organization selector. */
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DashboardPresetChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardPresetResult"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    read_dashboard_navigation: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Required current browser generation. */
+                "X-Session-Generation"?: string | null;
+                /** @description Required active organization selector. */
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardNavigation"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    save_dashboard_navigation: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Required current browser generation. */
+                "X-Session-Generation"?: string | null;
+                /** @description Required active organization selector. */
+                "X-Tenant-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DashboardNavigationChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardNavigation"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

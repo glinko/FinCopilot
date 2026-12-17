@@ -1,3 +1,4 @@
+import { verifyDashboardPresets } from "./dashboard-presets.mjs";
 import { verifyPublication } from "./publication.mjs";
 // Two different real OIDC subjects and browser contexts, disposable issuer only.
 export async function verifyPlatformRegistry({
@@ -7,6 +8,7 @@ export async function verifyPlatformRegistry({
   control,
   require,
   signIn,
+  choose,
   session,
   api,
   stage,
@@ -362,6 +364,14 @@ export async function verifyPlatformRegistry({
     api,
     stage,
     tenant,
+  });
+  await verifyDashboardPresets({
+    other,
+    origin,
+    tenant,
+    choose,
+    require,
+    stage,
   });
   stage("save-filter");
   await page.reload();

@@ -1041,3 +1041,27 @@ async def test_staff_restore_quarantine_is_private_to_migrator(ledger, migration
             async with context.session.begin_nested():
                 await context.session.execute(text("SELECT app.staff_restore_quarantine()"))
         assert error.value.orig.sqlstate == "42501"
+
+
+async def test_personal_navigation_tracks_current_delegation_only(staff_http):
+    fixture = staff_http
+    await imported(fixture.ledger)
+    await authorize_customer(fixture, fixture.owner_a, fixture.ledger[3])
+    headers = await fixture.login(fixture.specialist)
+
+    async def tools():
+        response = await fixture.client.get("/api/v1/dashboard-presets/navigation", headers=headers)
+        assert response.status_code == 200
+        assert str(fixture.owner_a.id) not in response.text
+        assert str(fixture.ledger[8].id) not in response.text
+        return response.json()["tools"]
+
+    assert await tools() == []
+    _, grant = await delegate(fixture)
+    assert grant.status_code == 200
+    assert await tools() == [
+        {"profile": "transaction_analyst", "key": "transaction_dashboard", "available": False}
+    ]
+    _, revoked = await delegate(fixture, revision=grant.json()["revision"], active=False)
+    assert revoked.status_code == 200
+    assert await tools() == []

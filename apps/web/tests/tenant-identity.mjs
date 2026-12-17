@@ -581,6 +581,7 @@ browserRun: try {
     let step = "operator-login";
     try {
       await verifyPlatformRegistry({
+        choose,
         context,
         origin,
         input,

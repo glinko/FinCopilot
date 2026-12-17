@@ -1,0 +1,72 @@
+.sidebar {
+  overflow-y: auto;
+}
+.role-navigation,
+.role-breadcrumb,
+.role-retry {
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.sidebar .role-navigation,
+.sidebar .role-retry {
+  margin-top: 26px;
+}
+.role-navigation button,
+.role-navigation a,
+.role-retry {
+  min-height: 44px;
+  padding: 10px;
+  color: inherit;
+  text-align: left;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  border: 0;
+  font: inherit;
+  border-radius: 8px;
+}
+.role-navigation svg {
+  flex-shrink: 0;
+}
+.role-navigation button[aria-expanded] {
+  font-weight: 650;
+}
+.role-navigation :is(a, button):focus-visible,
+.role-retry:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.role-navigation button:disabled {
+  font-size: 13px;
+  cursor: default;
+}
+.role-navigation [aria-controls]:hover,
+.role-navigation a:hover,
+.role-navigation [aria-current] {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.role-navigation [id] {
+  margin-inline-start: 12px;
+  border-inline-start: 1px solid currentColor;
+}
+.mobile-roles,
+.modern-roles {
+  padding-inline: 20px;
+}
+.modern-roles .role-navigation {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+  gap: 8px;
+  margin-block: 12px;
+}
+.role-breadcrumb {
+  margin-block: 0 20px;
+}
+@media (min-width: 801px) {
+  .mobile-roles {
+    display: none;
+  }
+}

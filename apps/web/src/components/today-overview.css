@@ -41,7 +41,8 @@
   outline: 3px solid var(--blue);
   outline-offset: 3px;
 }
-.today-analytics > .panel {
+.today-analytics > .panel,
+.today-analytics > [data-widget] > .panel {
   margin: 20px 0;
 }
 .today-filters {
@@ -407,4 +408,12 @@
   .today-record-money {
     max-width: 42%;
   }
+}
+
+.today-analytics[data-density="compact"] [data-widget] > .panel {
+  padding: 14px;
+  margin-block: 12px;
+}
+.today-analytics[data-density="compact"] [data-widget] .today-metrics-grid {
+  gap: 8px;
 }

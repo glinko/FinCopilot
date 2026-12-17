@@ -1,0 +1,135 @@
+.preset-page {
+  max-width: 56rem;
+  margin: 1rem auto;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  line-height: 1.55;
+}
+.preset-page h1 {
+  font-size: clamp(1.65rem, 3.5vw, 2.2rem);
+  font-weight: 650;
+}
+.preset-page h2,
+.preset-page legend {
+  font-size: 1.24rem;
+  font-weight: 650;
+  margin: 0 0 0.7rem;
+}
+.preset-page h3 {
+  font-size: 1.05rem;
+  font-weight: 650;
+  margin: 1rem 0 0.25rem;
+}
+.preset-page p,
+.preset-page [role="status"] {
+  margin: 0.5rem 0;
+}
+.preset-page fieldset {
+  min-width: 0;
+  margin-top: 1.25rem;
+}
+.preset-page section {
+  padding: clamp(0.85rem, 3vw, 1.5rem);
+  background: white;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  margin: 1rem 0;
+}
+.preset-page :is(button, select) {
+  background: white;
+  color: var(--ink);
+  font: inherit;
+  border: 1px solid #708397;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.45rem 0.7rem;
+  border-radius: 0.55rem;
+  max-width: 100%;
+  cursor: pointer;
+}
+.preset-page .preset-publish {
+  color: white;
+  background: var(--blue);
+}
+.preset-page button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.preset-page button:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.preset-page :focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+.preset-page [role="alert"] {
+  padding: 0.8rem;
+  background: #fff3dc;
+  color: #713814;
+  border-radius: 0.5rem;
+}
+.preset-page .preset-line,
+.preset-page .preset-actions,
+.preset-page .preset-options {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  margin: 0.5rem 0;
+}
+.preset-page .preset-options label {
+  display: grid;
+  gap: 0.3rem;
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+.preset-page .preset-line {
+  border-top: 1px solid var(--line);
+  padding-top: 0.5rem;
+}
+.preset-page .preset-line label {
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+  cursor: pointer;
+  min-height: 44px;
+  flex: 1;
+}
+.preset-page .preset-line input {
+  accent-color: var(--blue);
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+}
+.preset-page .preset-actions {
+  margin: 1.25rem 0 0;
+}
+.preset-example li {
+  padding: 1rem;
+  margin-top: 0.75rem;
+  border-left: 4px solid var(--blue);
+  background: var(--canvas);
+}
+.preset-example.compact li {
+  padding: 0.6rem;
+  margin-top: 0.35rem;
+}
+.preset-example.compact p {
+  margin: 0;
+}
+.preset-page article + article {
+  border-top: 1px solid var(--line);
+  margin-top: 1rem;
+}
+@media (max-width: 34rem) {
+  .preset-page .preset-actions button {
+    width: 100%;
+  }
+  .preset-page .preset-line {
+    gap: 0.3rem;
+  }
+  .preset-page .preset-line label {
+    gap: 0.45rem;
+  }
+}

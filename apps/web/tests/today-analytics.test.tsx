@@ -209,6 +209,8 @@ function liquidity(): Liquidity {
   } as unknown as Liquidity;
 }
 const fixture = vi.hoisted(() => ({
+  isolated: vi.fn(() => false),
+  layout: vi.fn(),
   read: vi.fn(),
   liquidity: vi.fn(),
   deny: vi.fn(),
@@ -228,6 +230,11 @@ vi.mock("@/components/presentation-provider", async (original) => {
     },
   };
 });
+vi.mock("@/lib/dashboard-catalog", async (original) => ({
+  ...(await original<object>()),
+  isolatedCatalog: fixture.isolated,
+  readLayout: fixture.layout,
+}));
 vi.mock("@/components/workspace-provider", () => ({
   useWorkspaces: () => ({
     tenantScope: tenant,
@@ -606,4 +613,78 @@ describe("Today live controller", () => {
     await act(async () => finish(data()));
     expect(screen.queryByText("90071992547409.93 USD")).toBeNull();
   });
+});
+
+it("uses only the effective layout, suppresses disabled reads and keeps active filters when the order changes", async () => {
+  fixture.isolated.mockReturnValue(true);
+  fixture.read.mockReset().mockResolvedValue(plannedData());
+  fixture.layout
+    .mockResolvedValueOnce({
+      analytics_enabled: false,
+      effective: null,
+      fallback: true,
+      revision: 0,
+    })
+    .mockResolvedValue({
+      analytics_enabled: true,
+      revision: 1,
+      fallback: false,
+      effective: {
+        density: "compact",
+        template: "custom",
+        widgets: [
+          { key: "insights", visible: true },
+          { key: "financial_metrics", visible: true },
+          { key: "safe_to_spend", visible: false },
+        ],
+      },
+    });
+  try {
+    const { container } = render(
+      <TodayAnalytics
+        context={context}
+        accounts={[]}
+        hasMore={false}
+        more={() => {}}
+        onAccessLost={fixture.deny}
+      />,
+    );
+    await screen.findByText("Analytics are unavailable for this organization.");
+    expect(fixture.read).not.toHaveBeenCalled();
+    act(() => {
+      window.dispatchEvent(new Event("focus"));
+    });
+    await screen.findByText("Insights & review");
+    expect(screen.queryByLabelText("Saved plan")).toBeNull();
+    const widgets = () =>
+      Array.from(container.querySelectorAll("[data-widget]"), (node) =>
+        node.getAttribute("data-widget"),
+      );
+    expect(widgets()).toEqual(["insights", "financial_metrics"]);
+    const filters = container.querySelector(".today-filters");
+    expect(filters).toBeTruthy();
+    expect(container.querySelector(".today-analytics")).toHaveAttribute(
+      "data-density",
+      "compact",
+    );
+    const { builtIn } = await import("@/lib/dashboard-catalog");
+    fixture.layout.mockResolvedValue({
+      analytics_enabled: true,
+      revision: 2,
+      effective: builtIn,
+      fallback: true,
+    });
+    act(() => {
+      window.dispatchEvent(new Event("focus"));
+    });
+    await screen.findByLabelText("Saved plan");
+    expect(widgets()).toEqual([
+      "financial_metrics",
+      "safe_to_spend",
+      "insights",
+    ]);
+    expect(container.querySelector(".today-filters")).toBe(filters);
+  } finally {
+    fixture.isolated.mockReturnValue(false);
+  }
 });

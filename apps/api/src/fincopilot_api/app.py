@@ -22,6 +22,7 @@ from fincopilot_api.business_projection_routes import (
 from fincopilot_api.connection_routes import router as connection_router
 from fincopilot_api.connector_routes import router as connector_router
 from fincopilot_api.customer_enrollment_routes import router as customer_enrollment_router
+from fincopilot_api.dashboard_preset_routes import router as preset_router
 from fincopilot_api.database import create_database
 from fincopilot_api.errors import (
     ErrorBoundaryMiddleware,
@@ -120,6 +121,7 @@ def base_app() -> FastAPI:
     app.include_router(operations_router)
     app.include_router(configuration_router)
     app.include_router(incident_router)
+    app.include_router(preset_router)
     app.include_router(tenant_statistics_router)
     app.include_router(public_brand_router)
     app.include_router(customer_enrollment_router)

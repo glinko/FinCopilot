@@ -475,7 +475,8 @@ async def test_refund_index_private_source_and_owned_ddl_roundtrip_preserve_curr
         "p235_0062",  # Isolated statistics preserve financial contracts.
         "p235_0063",
         "p236_0064",
-        "p249_0065",  # Publication does not change financial ACLs.
+        "p249_0065",
+        "p250_0066",  # Layout presets do not change financial ACLs.
     }, "Review owned DDL scope at a later head"
     purchase = await write(ledger, "contribution-ddl-purchase", -10000)
     refund = await write(ledger, "contribution-ddl-refund", 3000)
@@ -579,7 +580,8 @@ async def test_refund_index_private_source_and_owned_ddl_roundtrip_preserve_curr
             "p235_0062",  # Isolated statistics preserve financial contracts.
             "p235_0063",
             "p236_0064",
-            "p249_0065",  # Publication does not change financial ACLs.
+            "p249_0065",
+            "p250_0066",  # Layout presets do not change financial ACLs.
         } and owned <= set(before_functions)
         assert (
             "(tenant_id, source_workspace_id, currency, currency_exponent, transaction_date, amount_minor, transaction_id, revision)"

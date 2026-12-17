@@ -1,5 +1,13 @@
 "use client";
 
+import type { ReactNode } from "react";
+import {
+  builtIn,
+  readLayout,
+  type Preset,
+  type Widget,
+} from "@/lib/dashboard-catalog";
+import { useDashboardCatalog } from "./use-dashboard-catalog";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { components } from "@fincopilot/api-client";
@@ -338,19 +346,75 @@ function defaultQuery(context: Workspace): TodayQuery {
   };
 }
 
-export function TodayAnalytics({
-  context,
-  accounts,
-  more,
-  hasMore,
-  onAccessLost,
-}: {
+type AnalyticsProps = {
   context: Workspace;
   accounts: Account[];
   more: () => void;
   hasMore: boolean;
   onAccessLost: () => void;
-}) {
+};
+
+export function TodayAnalytics(props: AnalyticsProps) {
+  const { tenantScope } = useWorkspaces();
+  const { enabled, value, retry } = useDashboardCatalog(
+    tenantScope,
+    readLayout,
+  );
+  if (!enabled)
+    return <CurrentAnalytics {...props} layout={builtIn} revision={0} />;
+  if (value === undefined)
+    return <p role="status">Checking dashboard settings…</p>;
+  if (!value)
+    return (
+      <p role="alert">
+        Dashboard settings unavailable.{" "}
+        <button type="button" onClick={retry}>
+          Retry dashboard
+        </button>
+      </p>
+    );
+  if (!value.analytics_enabled || !value.effective)
+    return (
+      <p role="status">Analytics are unavailable for this organization.</p>
+    );
+  return (
+    <>
+      {value.fallback && (
+        <p role="status">
+          Showing the default dashboard for this organization.
+        </p>
+      )}
+      <CurrentAnalytics
+        {...props}
+        layout={value.effective}
+        revision={value.revision}
+      />
+    </>
+  );
+}
+
+export function DashboardWidgets({
+  layout,
+  ...content
+}: { layout: Preset } & Record<Widget, ReactNode>) {
+  return layout.widgets.map(({ key, visible }) =>
+    visible ? (
+      <div key={key} data-widget={key}>
+        {content[key]}
+      </div>
+    ) : null,
+  );
+}
+
+function CurrentAnalytics({
+  context,
+  accounts,
+  more,
+  hasMore,
+  onAccessLost,
+  layout,
+  revision,
+}: AnalyticsProps & { layout: Preset; revision: number }) {
   const { tenantScope, isCurrent } = useWorkspaces();
   const [query, setQuery] = useState(() => defaultQuery(context));
   const [draft, setDraft] = useState(query);
@@ -388,7 +452,10 @@ export function TodayAnalytics({
   // A calculation belongs to the exact authorized source and saved-plan revision
   // that produced it. A refreshed response must never revive an older estimate.
   const liquidityKey =
-    view && plan && view.data.plans.some((value) => value.id === plan)
+    view &&
+    layout.widgets.some((w) => w.key === "safe_to_spend" && w.visible) &&
+    plan &&
+    view.data.plans.some((value) => value.id === plan)
       ? JSON.stringify([
           view.authorityKey,
           view.dataRevision,
@@ -525,6 +592,8 @@ export function TodayAnalytics({
       ? JSON.stringify([
           view.authorityKey,
           view.dataRevision,
+          revision,
+          layout,
           queryKey,
           liquidityKey,
           currentLiquidity,
@@ -563,6 +632,7 @@ export function TodayAnalytics({
   return (
     <section
       className="today-analytics"
+      data-density={layout.density}
       aria-labelledby="today-analytics-title"
     >
       <header className="today-section-heading">
@@ -722,106 +792,115 @@ export function TodayAnalytics({
             </time>
             . Evaluation time is not proof of source freshness.
           </p>
-          <TodayMetricCards data={current} />
-          <section
-            className="panel today-details"
-            aria-labelledby="today-planning-title"
-          >
-            <h3 id="today-planning-title">Safe to Spend</h3>
-            <p className="today-caption">
-              Select an existing confirmed plan. Current balances and credit
-              limits never substitute for verified available cash.
-            </p>
-            {current.plans.length ? (
-              <>
-                <label>
-                  Saved plan
-                  <select
-                    value={plan}
-                    onChange={(e) => {
-                      setPlan(e.target.value);
-                      setLiquidity(null);
-                    }}
-                  >
-                    <option value="">Select a plan</option>
-                    {current.plans.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.inputs.start} to {p.inputs.end_exclusive} ·{" "}
-                        {p.currency} · {p.effective_state.replaceAll("_", " ")}
-                      </option>
+          <DashboardWidgets
+            layout={layout}
+            financial_metrics={<TodayMetricCards data={current} />}
+            safe_to_spend={
+              <section
+                className="panel today-details"
+                aria-labelledby="today-planning-title"
+              >
+                <h3 id="today-planning-title">Safe to Spend</h3>
+                <p className="today-caption">
+                  Select an existing confirmed plan. Current balances and credit
+                  limits never substitute for verified available cash.
+                </p>
+                {current.plans.length ? (
+                  <>
+                    <label>
+                      Saved plan
+                      <select
+                        value={plan}
+                        onChange={(e) => {
+                          setPlan(e.target.value);
+                          setLiquidity(null);
+                        }}
+                      >
+                        <option value="">Select a plan</option>
+                        {current.plans.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.inputs.start} to {p.inputs.end_exclusive} ·{" "}
+                            {p.currency} ·{" "}
+                            {p.effective_state.replaceAll("_", " ")}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={conditional}
+                        onChange={(e) => {
+                          setConditional(e.target.checked);
+                          setLiquidity(null);
+                        }}
+                      />{" "}
+                      Also request the separate confirmed-income scenario
+                    </label>
+                  </>
+                ) : (
+                  <p>
+                    No authorized plan matches this account and currency
+                    selection. Estimate unavailable; it is not zero.
+                  </p>
+                )}
+                <p role="status" className="today-refresh-status">
+                  {planBusy ? "Checking current plan and cash evidence…" : ""}
+                </p>
+                {planError && <p role="alert">{planError}</p>}
+                {currentLiquidity && (
+                  <TodayLiquidityCard value={currentLiquidity} />
+                )}
+              </section>
+            }
+            insights={
+              <section
+                className="panel today-details"
+                aria-labelledby="today-insights-title"
+              >
+                <h3 id="today-insights-title">Insights & review</h3>
+                <p className="today-caption">
+                  Saved observations only. Reading this screen does not refresh,
+                  accept or dismiss a financial decision. Captured or
+                  invalidated numeric content is withheld.
+                </p>
+                {current.insights.items.length ? (
+                  <ul className="today-insight-list">
+                    {current.insights.items.map((item) => (
+                      <li key={item.id}>
+                        <h4>
+                          {titles[item.rule_id] ??
+                            "Financial observation needs review"}
+                        </h4>
+                        <p>
+                          {item.content
+                            ? "Current authorized insight"
+                            : "Captured insight · refresh required before using its facts"}{" "}
+                          · {item.effective_state}
+                        </p>
+                        <p>
+                          Observed period: {item.period_start} to{" "}
+                          {item.period_end_exclusive} (end excluded).
+                        </p>
+                        <Link href="/review">Open review inbox</Link>
+                      </li>
                     ))}
-                  </select>
-                </label>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={conditional}
-                    onChange={(e) => {
-                      setConditional(e.target.checked);
-                      setLiquidity(null);
-                    }}
-                  />{" "}
-                  Also request the separate confirmed-income scenario
-                </label>
-              </>
-            ) : (
-              <p>
-                No authorized plan matches this account and currency selection.
-                Estimate unavailable; it is not zero.
-              </p>
-            )}
-            <p role="status" className="today-refresh-status">
-              {planBusy ? "Checking current plan and cash evidence…" : ""}
-            </p>
-            {planError && <p role="alert">{planError}</p>}
-            {currentLiquidity && (
-              <TodayLiquidityCard value={currentLiquidity} />
-            )}
-          </section>
-          <section
-            className="panel today-details"
-            aria-labelledby="today-insights-title"
-          >
-            <h3 id="today-insights-title">Insights & review</h3>
-            <p className="today-caption">
-              Saved observations only. Reading this screen does not refresh,
-              accept or dismiss a financial decision. Captured or invalidated
-              numeric content is withheld.
-            </p>
-            {current.insights.items.length ? (
-              <ul className="today-insight-list">
-                {current.insights.items.map((item) => (
-                  <li key={item.id}>
-                    <h4>
-                      {titles[item.rule_id] ??
-                        "Financial observation needs review"}
-                    </h4>
-                    <p>
-                      {item.content
-                        ? "Current authorized insight"
-                        : "Captured insight · refresh required before using its facts"}{" "}
-                      · {item.effective_state}
-                    </p>
-                    <p>
-                      Observed period: {item.period_start} to{" "}
-                      {item.period_end_exclusive} (end excluded).
-                    </p>
-                    <Link href="/review">Open review inbox</Link>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p>
-                No saved insights for this selection. This is not a
-                financial-health assessment.
-              </p>
-            )}
-            {current.insights.next_cursor && (
-              <p>
-                Only the first saved insight page is shown; use Review for more.
-              </p>
-            )}
-          </section>
+                  </ul>
+                ) : (
+                  <p>
+                    No saved insights for this selection. This is not a
+                    financial-health assessment.
+                  </p>
+                )}
+                {current.insights.next_cursor && (
+                  <p>
+                    Only the first saved insight page is shown; use Review for
+                    more.
+                  </p>
+                )}
+              </section>
+            }
+          />
         </>
       )}
     </section>

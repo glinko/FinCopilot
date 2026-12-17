@@ -246,7 +246,8 @@ async def test_analytics_function_only_downgrade_upgrade_preserves_nonempty_data
         "p235_0062",  # Isolated statistics preserve financial contracts.
         "p235_0063",
         "p236_0064",
-        "p249_0065",  # Publication does not change financial ACLs.
+        "p249_0065",
+        "p250_0066",  # Layout presets do not change financial ACLs.
     }, "Review scope before testing a later head"
     transaction = await imported(ledger, "analytics-roundtrip-preserved", -12000)
     async with tenant_transaction(ledger[0], ledger[1]) as context:
@@ -394,7 +395,8 @@ async def test_analytics_function_only_downgrade_upgrade_preserves_nonempty_data
                 "p235_0062",  # Isolated statistics preserve financial contracts.
                 "p235_0063",
                 "p236_0064",
-                "p249_0065",  # Publication does not change financial ACLs.
+                "p249_0065",
+                "p250_0066",  # Layout presets do not change financial ACLs.
             }:
                 # Exercise the old DDL, then replay the actual compatible forward
                 # definition. Keep every all-function/ACL/data fingerprint exact.
@@ -419,7 +421,8 @@ async def test_analytics_function_only_downgrade_upgrade_preserves_nonempty_data
                 "p235_0062",  # Isolated statistics preserve financial contracts.
                 "p235_0063",
                 "p236_0064",
-                "p249_0065",  # Publication does not change financial ACLs.
+                "p249_0065",
+                "p250_0066",  # Layout presets do not change financial ACLs.
             }:
                 db.execute(text(current_collectors.RESTORE_ANALYTICS_AUTHORITY_SQL))
                 db.execute(text(current_collectors.RESTORE_ACL_SQL))
