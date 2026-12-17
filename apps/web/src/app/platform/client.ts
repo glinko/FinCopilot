@@ -5,7 +5,10 @@ export type Tenant = Schema["PlatformTenant"];
 export type View = Schema["PlatformSavedView"];
 export type Query = Pick<View, "q" | "status" | "sort"> & { offset: number };
 export type Preferences = Schema["PlatformPreferences"];
+export type IncidentQueue = Schema["IncidentQueue"];
+export type IncidentChange = Schema["IncidentChange"];
 export type Command =
+  | { kind: "incident"; change: IncidentChange }
   | { kind: "create"; display_name: string; slug: string }
   | { kind: "accept"; invitation_id: string }
   | { kind: "issue"; tenant: Tenant; recipient_subject: string }
@@ -111,6 +114,20 @@ export async function loadRegistry(
     selected?.status === "active"
       ? await readStatistics(selected.tenant_id)
       : null;
+  async function readFindings(tenant_id: string) {
+    const response = await client.GET("/api/v1/operations/incidents", {
+      ...options,
+      params: { query: { tenant_id } },
+    });
+    if (response.response.status === 404) return "denied" as const;
+    if (
+      !response.data ||
+      response.data.items.some((row) => row.code !== "tenant_availability")
+    )
+      throw new Error("Unavailable");
+    return response.data;
+  }
+  const findings = selected ? await readFindings(selected.tenant_id) : null;
   const lifecycle = await check("tenant_lifecycle"),
     bootstrap = await check("first_admin_bootstrap");
   if (proof !== (await check("registry_read"))) throw new Error("409");
@@ -124,6 +141,7 @@ export async function loadRegistry(
       pins,
       selected,
       statistics,
+      findings,
       lifecycle,
       bootstrap,
       proof,
@@ -132,6 +150,13 @@ export async function loadRegistry(
 }
 export async function execute(signal: AbortSignal, key: string, c: Command) {
   const { client, write } = await connect(signal, key);
+  if (c.kind === "incident") {
+    if (!c.change.tenant_id || c.change.code !== "tenant_availability")
+      throw new Error("409");
+    return required(
+      client.POST("/api/v1/operations/incidents", { ...write, body: c.change }),
+    );
+  }
   const request_id = crypto.randomUUID();
   if (c.kind === "save") {
     const { revision, pinned_tenant_ids, saved_views } = c.preferences;

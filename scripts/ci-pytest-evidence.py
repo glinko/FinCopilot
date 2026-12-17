@@ -2100,6 +2100,16 @@ ENTRY_IDENTITIES = frozenset(
 REGISTRY_STATISTICS_IDENTITIES = frozenset(
     ("tests.backend.integration." + module, name)
     for module, name in (
+        ("test_incidents", "test_exact_incident_scope_eligibility_and_private_acl"),
+        ("test_incidents", "test_one_revision_wins_and_source_only_can_authorize_resolution"),
+        ("test_incidents", "test_private_reminders_change_cancel_expire_and_grant_replacement"),
+        ("test_incidents", "test_http_command_csrf_revision_and_no_data_echo"),
+        ("test_incidents", "test_separate_technical_quarantine_review"),
+        (
+            "test_operations_grants",
+            "test_technical_projection_denies_admin_claims_foreign_capabilities_and_revocation",
+        ),
+        ("test_operations_grants", "test_capability_scopes_cannot_be_interchanged"),
         ("test_operations_grants", "test_no_runtime_acl_or_scope_confusion"),
         (
             "test_operations_grants",

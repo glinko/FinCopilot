@@ -1464,6 +1464,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/operations/incidents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read */
+        get: operations["read_incident_queue"];
+        put?: never;
+        /** Change */
+        post: operations["change_incident"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operations/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Status */
+        get: operations["read_technical_status"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/operations/tenants/{tenant_id}/statistics": {
         parameters: {
             query?: never;
@@ -4421,6 +4456,111 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** Incident */
+        Incident: {
+            /** Assignee Id */
+            assignee_id: string | null;
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "tenant_availability" | "restore_review";
+            /** Due At */
+            due_at: string | null;
+            /** History */
+            history: components["schemas"]["IncidentEvent"][];
+            /** Proof */
+            proof: string;
+            /** Reassign */
+            reassign: boolean;
+            /** Revision */
+            revision: number;
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "warning" | "critical";
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "healthy" | "failing" | "unknown";
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "open" | "acknowledged" | "in_progress" | "resolved";
+        };
+        /** IncidentChange */
+        IncidentChange: {
+            /** Action */
+            action: ("assign" | "unassign" | "start" | "acknowledge" | "note" | "resolve" | "reopen") | ("remind" | "cancel");
+            /** Assignee Id */
+            assignee_id?: string | null;
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "tenant_availability" | "restore_review";
+            /** Due At */
+            due_at?: string | null;
+            /** Expected Revision */
+            expected_revision: number;
+            /** Note */
+            note?: ("investigating" | "waiting" | "reviewed") | null;
+            /** Proof */
+            proof: string;
+            /** Tenant Id */
+            tenant_id: string | null;
+        };
+        /** IncidentEvent */
+        IncidentEvent: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "assign" | "unassign" | "start" | "acknowledge" | "note" | "resolve" | "reopen";
+            /**
+             * Actor Id
+             * Format: uuid
+             */
+            actor_id: string;
+            /** Assignee Id */
+            assignee_id: string | null;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Note */
+            note: ("investigating" | "waiting" | "reviewed") | null;
+            /** Revision */
+            revision: number;
+        };
+        /** IncidentQueue */
+        IncidentQueue: {
+            /** Can Write */
+            can_write: boolean;
+            /** Items */
+            items: components["schemas"]["Incident"][];
+            /** Responders */
+            responders: components["schemas"]["IncidentResponder"][];
+            /**
+             * Server Now
+             * Format: date-time
+             */
+            server_now: string;
+        };
+        /** IncidentResponder */
+        IncidentResponder: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Me */
+            me: boolean;
         };
         /** IncomeGroupView */
         IncomeGroupView: {
@@ -7657,6 +7797,61 @@ export interface components {
              * Format: uuid
              */
             workspace_id: string;
+        };
+        /**
+         * TechnicalStatus
+         * @description Last API readiness observations and cumulative in-process denial presence.
+         */
+        TechnicalStatus: {
+            /**
+             * Broker
+             * @default unknown
+             * @constant
+             */
+            broker: "unknown";
+            /**
+             * Cache
+             * @enum {string}
+             */
+            cache: "ready" | "unavailable" | "stale" | "unknown";
+            /**
+             * Database
+             * @enum {string}
+             */
+            database: "ready" | "unavailable" | "stale" | "unknown";
+            /**
+             * Environment
+             * @default development
+             * @constant
+             */
+            environment: "development";
+            /**
+             * Identity
+             * @enum {string}
+             */
+            identity: "ready" | "unavailable" | "stale" | "unknown";
+            /**
+             * Privacy
+             * @enum {string}
+             */
+            privacy: "ready" | "unavailable" | "stale" | "unknown";
+            /**
+             * Process Budget Denials
+             * @enum {string}
+             */
+            process_budget_denials: "observed" | "unknown";
+            /**
+             * Service
+             * @default api
+             * @constant
+             */
+            service: "api";
+            /**
+             * Worker
+             * @default unknown
+             * @constant
+             */
+            worker: "unknown";
         };
         /** TenantConfiguration */
         TenantConfiguration: {
@@ -15867,6 +16062,252 @@ export interface operations {
             };
             /** @description Internal Server Error */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    read_incident_queue: {
+        parameters: {
+            query?: {
+                tenant_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncidentQueue"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    change_incident: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IncidentChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Incident"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    read_technical_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TechnicalStatus"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

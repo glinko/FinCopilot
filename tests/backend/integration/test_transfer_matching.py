@@ -611,6 +611,8 @@ async def test_matching_index_private_guard_and_owned_ddl_roundtrip_preserve_exi
         "p225_0059",  # Owner status cardinality helper preserves financial bodies/ACLs.
         "p248_0060",  # Platform lifecycle preserves financial functions and ACLs.
         "p235_0062",  # Isolated statistics preserve financial contracts.
+        "p235_0063",
+        "p236_0064",  # Operational records leave financial ACLs unchanged.
     }, "Review owned rollback scope at a later schema head"
     peer = await account(ledger, "matching-ddl-peer")
     debit = await write(ledger, "matching-ddl-debit", -1200)
@@ -809,6 +811,8 @@ async def test_matching_index_private_guard_and_owned_ddl_roundtrip_preserve_exi
                     "p225_0059",  # Owner status cardinality helper preserves financial bodies/ACLs.
                     "p248_0060",  # Platform lifecycle preserves financial functions and ACLs.
                     "p235_0062",  # Isolated statistics preserve financial contracts.
+                    "p235_0063",
+                    "p236_0064",  # Operational records leave financial ACLs unchanged.
                 }:
                     db.execute(text(current_collectors.RESTORE_TRANSFER_SQL))
                     db.execute(text(current_collectors.RESTORE_ACL_SQL))

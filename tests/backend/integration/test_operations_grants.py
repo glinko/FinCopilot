@@ -9,7 +9,7 @@ from fincopilot_api.platform_management import ManagementDenied
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 from test_analytics_races import run_fenced_read
-from test_platform_management import bind, enroll, query
+from test_platform_management import bind, browser, browser_headers, enroll, query
 from test_platform_management import management_db as management_db
 from test_platform_management import portal as portal
 from test_platform_management import tenant_db as tenant_db
@@ -164,3 +164,81 @@ async def test_wrong_instance_and_identity_cannot_be_used_or_rebound(ops_db):
                 await bind(session, db.actor)
                 await session.execute(text(f"SELECT {operation}('{{}}'::jsonb)"))
         assert failure.value.orig.sqlstate == "42501"
+
+
+async def test_technical_projection_denies_admin_claims_foreign_capabilities_and_revocation(ops_db):
+    db = ops_db
+    path = "/api/v1/operations/status"
+    async with browser(db, db.users[0]) as admin:
+        assert (
+            await admin.client.get(path, headers=browser_headers(admin.proof))
+        ).status_code == 404
+    async with browser(db, db.actor) as current:
+        client = current.client
+        headers = browser_headers(current.proof)
+        assert (await client.get(path, headers=headers)).status_code == 404
+        authorize(db, "incident_read")
+        assert (await client.get(path, headers=headers)).status_code == 404
+        receipt = authorize(db, "technical_read")
+        assert (await client.get(path)).status_code == 404
+        assert (
+            await client.get(path, headers=headers, params={"tenant_id": str(db.target)})
+        ).status_code == 400
+        current.app.state.telemetry.health("identity", 0)
+        current.app.state.telemetry.budget_denied("synthetic_read")
+        response = await client.get(path, headers=headers)
+        assert response.status_code == 200
+        assert "no-store" in response.headers["cache-control"]
+        data = response.json()
+        assert set(data) == {
+            "service",
+            "environment",
+            "identity",
+            "privacy",
+            "cache",
+            "database",
+            "worker",
+            "broker",
+            "process_budget_denials",
+        }
+        assert data["identity"] == "unavailable" and data["process_budget_denials"] == "observed"
+        for denied in ["/api/v1/platform-management/tenants", "/api/v1/workspaces"]:
+            assert (await client.get(denied, headers=headers)).status_code == 404
+        with pytest.raises(ManagementDenied):
+            await read(db, db.target)
+        with db.migration_engine.begin() as owner:
+            owner.scalar(
+                text("SELECT app.operations_revoke(CAST(:p AS jsonb))"),
+                {"p": json.dumps({"grant_id": receipt["grant_id"], "expected_revision": 1})},
+            )
+        assert (await client.get(path, headers=headers)).status_code == 404
+        authorize(db, "technical_read", 2)
+        rotated = await client.post(
+            "/api/auth/tenant",
+            headers=headers,
+            json={"tenant_id": None, "session_generation": current.proof["session_generation"]},
+        )
+        assert rotated.status_code == 200
+        assert (await client.get(path, headers=headers)).status_code == 409
+        assert (await client.get(path, headers=browser_headers(rotated.json()))).status_code == 200
+
+
+async def test_capability_scopes_cannot_be_interchanged(ops_db):
+    db = ops_db
+    for cap in [
+        "finding_read",
+        "finding_write",
+        "statistics_read",
+        "technical_read",
+        "incident_read",
+        "incident_write",
+    ]:
+        wrong = None if cap.startswith(("finding", "statistics")) else db.target
+        payload = {**query(cap, tenant=wrong), "user_id": str(db.actor.id), "expected_revision": 0}
+        with pytest.raises(DBAPIError) as invalid:
+            with db.migration_engine.begin() as owner:
+                owner.execute(
+                    text("SELECT app.operations_enroll(CAST(:p AS jsonb))"),
+                    {"p": json.dumps(payload)},
+                )
+        assert invalid.value.orig.sqlstate == "23514"

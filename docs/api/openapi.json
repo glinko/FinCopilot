@@ -4949,6 +4949,346 @@
         "title": "HistoryRequest",
         "type": "object"
       },
+      "Incident": {
+        "additionalProperties": false,
+        "properties": {
+          "assignee_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignee Id"
+          },
+          "code": {
+            "enum": [
+              "tenant_availability",
+              "restore_review"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "due_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due At"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/IncidentEvent"
+            },
+            "maxItems": 20,
+            "title": "History",
+            "type": "array"
+          },
+          "proof": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Proof",
+            "type": "string"
+          },
+          "reassign": {
+            "title": "Reassign",
+            "type": "boolean"
+          },
+          "revision": {
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "severity": {
+            "enum": [
+              "warning",
+              "critical"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "healthy",
+              "failing",
+              "unknown"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "open",
+              "acknowledged",
+              "in_progress",
+              "resolved"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "state",
+          "severity",
+          "source",
+          "revision",
+          "proof",
+          "assignee_id",
+          "reassign",
+          "due_at",
+          "history"
+        ],
+        "title": "Incident",
+        "type": "object"
+      },
+      "IncidentChange": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "anyOf": [
+              {
+                "enum": [
+                  "assign",
+                  "unassign",
+                  "start",
+                  "acknowledge",
+                  "note",
+                  "resolve",
+                  "reopen"
+                ],
+                "type": "string"
+              },
+              {
+                "enum": [
+                  "remind",
+                  "cancel"
+                ],
+                "type": "string"
+              }
+            ],
+            "title": "Action"
+          },
+          "assignee_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignee Id"
+          },
+          "code": {
+            "enum": [
+              "tenant_availability",
+              "restore_review"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "due_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due At"
+          },
+          "expected_revision": {
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Expected Revision",
+            "type": "integer"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "enum": [
+                  "investigating",
+                  "waiting",
+                  "reviewed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "proof": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Proof",
+            "type": "string"
+          },
+          "tenant_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tenant Id"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "code",
+          "action",
+          "expected_revision",
+          "proof"
+        ],
+        "title": "IncidentChange",
+        "type": "object"
+      },
+      "IncidentEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "assign",
+              "unassign",
+              "start",
+              "acknowledge",
+              "note",
+              "resolve",
+              "reopen"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "actor_id": {
+            "format": "uuid",
+            "title": "Actor Id",
+            "type": "string"
+          },
+          "assignee_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignee Id"
+          },
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "enum": [
+                  "investigating",
+                  "waiting",
+                  "reviewed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "revision": {
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision",
+          "actor_id",
+          "at",
+          "action",
+          "assignee_id",
+          "note"
+        ],
+        "title": "IncidentEvent",
+        "type": "object"
+      },
+      "IncidentQueue": {
+        "additionalProperties": false,
+        "properties": {
+          "can_write": {
+            "title": "Can Write",
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Incident"
+            },
+            "maxItems": 1,
+            "title": "Items",
+            "type": "array"
+          },
+          "responders": {
+            "items": {
+              "$ref": "#/components/schemas/IncidentResponder"
+            },
+            "maxItems": 100,
+            "title": "Responders",
+            "type": "array"
+          },
+          "server_now": {
+            "format": "date-time",
+            "title": "Server Now",
+            "type": "string"
+          }
+        },
+        "required": [
+          "server_now",
+          "items",
+          "responders",
+          "can_write"
+        ],
+        "title": "IncidentQueue",
+        "type": "object"
+      },
+      "IncidentResponder": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "me": {
+            "title": "Me",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "me"
+        ],
+        "title": "IncidentResponder",
+        "type": "object"
+      },
       "IncomeGroupView": {
         "additionalProperties": false,
         "properties": {
@@ -13219,6 +13559,93 @@
           "confirmed"
         ],
         "title": "Start",
+        "type": "object"
+      },
+      "TechnicalStatus": {
+        "additionalProperties": false,
+        "description": "Last API readiness observations and cumulative in-process denial presence.",
+        "properties": {
+          "broker": {
+            "const": "unknown",
+            "default": "unknown",
+            "title": "Broker",
+            "type": "string"
+          },
+          "cache": {
+            "enum": [
+              "ready",
+              "unavailable",
+              "stale",
+              "unknown"
+            ],
+            "title": "Cache",
+            "type": "string"
+          },
+          "database": {
+            "enum": [
+              "ready",
+              "unavailable",
+              "stale",
+              "unknown"
+            ],
+            "title": "Database",
+            "type": "string"
+          },
+          "environment": {
+            "const": "development",
+            "default": "development",
+            "title": "Environment",
+            "type": "string"
+          },
+          "identity": {
+            "enum": [
+              "ready",
+              "unavailable",
+              "stale",
+              "unknown"
+            ],
+            "title": "Identity",
+            "type": "string"
+          },
+          "privacy": {
+            "enum": [
+              "ready",
+              "unavailable",
+              "stale",
+              "unknown"
+            ],
+            "title": "Privacy",
+            "type": "string"
+          },
+          "process_budget_denials": {
+            "enum": [
+              "observed",
+              "unknown"
+            ],
+            "title": "Process Budget Denials",
+            "type": "string"
+          },
+          "service": {
+            "const": "api",
+            "default": "api",
+            "title": "Service",
+            "type": "string"
+          },
+          "worker": {
+            "const": "unknown",
+            "default": "unknown",
+            "title": "Worker",
+            "type": "string"
+          }
+        },
+        "required": [
+          "database",
+          "cache",
+          "identity",
+          "privacy",
+          "process_budget_denials"
+        ],
+        "title": "TechnicalStatus",
         "type": "object"
       },
       "TenantConfiguration": {
@@ -26855,6 +27282,296 @@
         "summary": "Metadata",
         "tags": [
           "foundation"
+        ]
+      }
+    },
+    "/api/v1/operations/incidents": {
+      "get": {
+        "operationId": "read_incident_queue",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "tenant_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tenant Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentQueue"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Read",
+        "tags": [
+          "incidents"
+        ]
+      },
+      "post": {
+        "operationId": "change_incident",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IncidentChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Incident"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Change",
+        "tags": [
+          "incidents"
+        ]
+      }
+    },
+    "/api/v1/operations/status": {
+      "get": {
+        "operationId": "read_technical_status",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TechnicalStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Status",
+        "tags": [
+          "operations"
         ]
       }
     },

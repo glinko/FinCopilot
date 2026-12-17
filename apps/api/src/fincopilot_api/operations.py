@@ -15,7 +15,14 @@ from fincopilot_api.contracts import ApiModel
 from fincopilot_api.identity import Principal
 from fincopilot_api.platform_management import ManagementConflict, ManagementDenied
 
-Capability = Literal["statistics_read"]
+Capability = Literal[
+    "statistics_read",
+    "technical_read",
+    "incident_read",
+    "incident_write",
+    "finding_read",
+    "finding_write",
+]
 
 
 class OperationsProof(ApiModel):

@@ -11,6 +11,7 @@ import {
   type Query,
   type Preferences,
 } from "./client";
+import { Findings } from "./findings";
 import { Statistics } from "./statistics";
 import "./registry.css";
 
@@ -51,7 +52,9 @@ export function Registry() {
       let notice = "";
       if (command && key) {
         const result = await execute(signal, key, command);
-        if ("tenant_id" in result) {
+        if ("code" in result) {
+          notice = "Issue updated.";
+        } else if ("tenant_id" in result) {
           if (command.kind !== "accept") id = result.tenant_id;
           notice =
             result.display_name +
@@ -123,7 +126,22 @@ export function Registry() {
           selected?.tenant_id,
           data.key,
         );
-        if (JSON.stringify(latest) === JSON.stringify(data)) return;
+        // A server clock tick alone must not discard an edit. Only auto-refresh
+        // findings after verifying that every other access boundary is unchanged.
+        const withoutQueue = (key: string, value: unknown) =>
+          key === "findings" ? null : value;
+        if (
+          JSON.stringify(latest, withoutQueue) ===
+          JSON.stringify(data, withoutQueue)
+        ) {
+          if (
+            !controller.signal.aborted &&
+            before === current.current &&
+            latest.registry?.findings
+          )
+            setData(latest);
+          return;
+        }
       } catch {
         /* A failed recheck must also hide prior information. */
       }
@@ -477,6 +495,14 @@ export function Registry() {
                 </form>
               ))}
           </section>
+          {registry.findings && (
+            <Findings
+              queue={registry.findings}
+              tenant={selected.tenant_id}
+              refresh={() => open(query, selected.tenant_id)}
+              submit={(change) => commit({ kind: "incident", change })}
+            />
+          )}
           {registry.statistics && <Statistics snapshot={registry.statistics} />}
           {registry.lifecycle && (
             <Lifecycle tenant={selected} commit={commit} />

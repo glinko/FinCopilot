@@ -11,6 +11,7 @@ import os
 import re
 import stat
 import sys
+from datetime import datetime, timedelta
 from pathlib import Path
 from uuid import UUID
 
@@ -77,6 +78,87 @@ def observed(owner, identifier):
         ).one()
     assert row[1] == USER
     return {"grant_id": str(row[0]), "revision": row[2], "status": row[3]}
+
+
+INCIDENT_TENANT = UUID("23600000-0000-4000-8000-000000000001")
+
+
+def prepare_incident(db):
+    db.execute(
+        text(
+            "INSERT INTO app.tenants(id,slug,display_name,status) VALUES(:t,'qa-restore-236','Incident restore','suspended')"
+        ),
+        {"t": INCIDENT_TENANT},
+    )
+    for cap in ("finding_read", "finding_write"):
+        db.scalar(
+            text("SELECT app.operations_enroll(CAST(:p AS jsonb))"),
+            {
+                "p": json.dumps(
+                    {
+                        "user_id": str(USER),
+                        "capability": cap,
+                        "scope_kind": "tenant",
+                        "tenant_id": str(INCIDENT_TENANT),
+                        "expected_revision": 0,
+                    }
+                )
+            },
+        )
+
+
+async def record_incident(factory):
+    async with session_scope(factory) as session, session.begin():
+        async with platform_management.management_context(
+            session, Principal(id=USER, email=None), ManagementScope.model_validate(SCOPE)
+        ):
+
+            async def perform(**params):
+                return await session.scalar(
+                    text("SELECT app.incident_queue(CAST(:value AS jsonb))"),
+                    {"value": json.dumps({"tenant_id": str(INCIDENT_TENANT), **params})},
+                )
+
+            result = await perform()
+            row = result["items"][0]
+            result = await perform(
+                action="acknowledge",
+                code=row["code"],
+                proof=row["proof"],
+                expected_revision=row["revision"],
+            )
+            row = result["items"][0]
+            due = (datetime.fromisoformat(result["server_now"]) + timedelta(hours=1)).isoformat()
+            result = await perform(
+                action="remind",
+                code=row["code"],
+                proof=row["proof"],
+                expected_revision=row["revision"],
+                due_at=due,
+            )
+            assert result["items"][0]["due_at"]
+
+
+def assert_incident(db, active):
+    params = {"u": USER, "issue": str(INCIDENT_TENANT)}
+    assert db.scalar(
+        text("SELECT count(*) FROM app.incident_due WHERE issue=:issue AND actor=:u"), params
+    ) == int(active)
+    assert (
+        db.scalar(
+            text(
+                "SELECT count(*) FROM app.incident_history WHERE issue=:issue AND action='acknowledge'"
+            ),
+            params,
+        )
+        == 1
+    )
+    assert db.scalar(
+        text(
+            "SELECT count(*) FROM app.operations_grants WHERE tenant_id=CAST(:issue AS uuid) AND user_id=:u AND status='active'"
+        ),
+        params,
+    ) == (2 if active else 0)
 
 
 def prepare_statistics(db):
@@ -177,7 +259,11 @@ async def main(stage):
                     {"value": json.dumps({"user_id": str(USER), **SCOPE, "expected_revision": 0})},
                 )
                 prepare_statistics(db)
+                prepare_incident(db)
                 assert_statistics(db, "active")
+            await record_incident(factory)
+            with owner.connect() as db:
+                assert_incident(db, True)
             assert grant["revision"] == 1 and grant["status"] == "active"
             assert await current(factory) == {"grant_id": grant["grant_id"], **SCOPE, "revision": 1}
             write_record("before", {"instance_id": settings.instance_id, **grant})
@@ -203,6 +289,13 @@ async def main(stage):
                     {"u": USER, "t": STATS_TENANT},
                 )
                 assert_statistics(db, "revoked")
+                db.execute(
+                    text(
+                        "SELECT app.operations_revoke(jsonb_build_object('grant_id',id,'expected_revision',revision)) FROM app.operations_grants WHERE tenant_id=:t AND user_id=:u"
+                    ),
+                    {"t": INCIDENT_TENANT, "u": USER},
+                )
+                assert_incident(db, False)
             assert grant == {"grant_id": before["grant_id"], "revision": 2, "status": "revoked"}
             assert observed(owner, before["grant_id"]) == grant
             try:
@@ -222,12 +315,14 @@ async def main(stage):
             }
             with owner.connect() as db:
                 assert_statistics(db, "active")
+                assert_incident(db, True)
             proof = await current(factory)
             assert proof == {"grant_id": before["grant_id"], **SCOPE, "revision": 1}
             write_record("restored", {"instance_id": settings.instance_id, **proof})
         else:
             with owner.connect() as db:
                 assert_statistics(db, "quarantined")
+                assert_incident(db, False)
             before, latest, restored = (
                 read_record(name) for name in ("before", "latest", "restored")
             )

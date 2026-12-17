@@ -2375,6 +2375,15 @@ elif REGISTRY_MODE and cmd == {'op':'registry_enroll'}:
  actor="(SELECT id FROM app.users WHERE oidc_issuer='http://localhost:18080/realms/fincopilot-dev' AND oidc_subject='"+SUBJECT+"')"
  sql="SELECT app.platform_management_enroll(jsonb_build_object('user_id',"+actor+",'capability',cap,'scope_kind','platform','tenant_id',NULL,'expected_revision',0)) FROM unnest(ARRAY['registry_read','tenant_lifecycle','first_admin_bootstrap']) cap;"
  compose('exec','-T','postgres','psql','-U','fincopilot_migrator','-d','fincopilot_demo','-X','-v','ON_ERROR_STOP=1',stdin=sql)
+elif REGISTRY_MODE and cmd in ({'op':'registry_findings'},{'op':'registry_findings_revoke'}):
+ actor="(SELECT id FROM app.users WHERE oidc_issuer='http://localhost:18080/realms/fincopilot-dev' AND oidc_subject='"+SUBJECT+"')"
+ target="(SELECT id FROM app.tenants WHERE slug='estuary-test')"
+ if cmd['op']=='registry_findings':
+  sql="SELECT app.operations_enroll(jsonb_build_object('user_id',"+actor+",'capability',cap,'scope_kind','tenant','tenant_id',"+target+",'expected_revision',0)) FROM unnest(ARRAY['finding_read','finding_write']) cap;"
+  sql+="SELECT app.operations_enroll(jsonb_build_object('user_id',"+actor+",'capability',cap,'scope_kind','platform','tenant_id',NULL,'expected_revision',0)) FROM unnest(ARRAY['technical_read','incident_read','incident_write']) cap;"
+ else:
+  sql="SELECT app.operations_revoke(jsonb_build_object('grant_id',id,'expected_revision',revision)) FROM app.operations_grants WHERE user_id="+actor+" AND status='active' AND ((scope_kind='tenant' AND tenant_id="+target+" AND capability IN ('finding_read','finding_write')) OR (scope_kind='platform' AND tenant_id IS NULL AND capability IN ('technical_read','incident_read','incident_write')));"
+ compose('exec','-T','postgres','psql','-U','fincopilot_migrator','-d','fincopilot_demo','-X','-v','ON_ERROR_STOP=1',stdin=sql)
 elif REGISTRY_MODE and cmd == {'op':'registry_statistics'}:
  actor="(SELECT id FROM app.users WHERE oidc_issuer='http://localhost:18080/realms/fincopilot-dev' AND oidc_subject='"+SUBJECT+"')"
  target="(SELECT id FROM app.tenants WHERE slug='estuary-test' AND status='active')"

@@ -70,6 +70,8 @@ def guard(db, ledger):
         "p225_0059",  # Owner status cardinality helper preserves financial bodies/ACLs.
         "p248_0060",  # Platform lifecycle preserves financial functions and ACLs.
         "p235_0062",  # Isolated statistics preserve financial contracts.
+        "p235_0063",
+        "p236_0064",  # Operational records leave financial ACLs unchanged.
     }
 
 

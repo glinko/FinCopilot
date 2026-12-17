@@ -155,3 +155,32 @@
     font-size: 0.88rem;
   }
 }
+.org-issue {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-block: 1rem;
+}
+.org-issue span {
+  background: #e1eff4;
+  color: #164966;
+  border-radius: 0.5rem;
+  padding: 0.2rem 0.55rem;
+}
+.org-issue .urgent {
+  background: #fbe6e1;
+  color: #862319;
+}
+.org-registry summary {
+  padding-block: 0.75rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+.org-registry details li {
+  padding: 0.5rem 0;
+  border-top: 1px solid #c9d6df;
+}
+.org-registry details time {
+  font-variant-numeric: tabular-nums;
+}
