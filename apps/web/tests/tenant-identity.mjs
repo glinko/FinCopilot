@@ -103,6 +103,15 @@ async function context() {
       // Closed route categories only: never print a URL, identifier or payload.
       const operation = [
         "/api/auth/session",
+        "/api/auth/tenant",
+        "/api/v1/tenants",
+        "/api/v1/dashboard-presets",
+        "/api/v1/dashboard-presets/navigation",
+        "/api/v1/organization-invitations",
+        "/api/v1/organization-invitations/inbox",
+        "/api/v1/organization-settings",
+        "/api/v1/organization-activity",
+        "/api/v1/users/me/presentation",
         "/api/v1/workspaces",
         "/api/v1/workspaces/scope",
         "/api/v1/demo/activate",
@@ -115,7 +124,25 @@ async function context() {
         ? url.pathname
         : url.pathname.startsWith("/api/v1/analytics/owner/")
           ? "owner-analytics"
-          : "other";
+          : ([
+              "tenants",
+              "privacy",
+              "analytics",
+              "public",
+              "platform-management",
+              "customer-enrollment",
+              "business-shares",
+              "operations",
+              "transactions",
+              "connections",
+              "providers",
+              "workspaces",
+              "accounts",
+              "staff",
+              "users",
+              "demo",
+            ].find((key) => url.pathname.startsWith("/api/v1/" + key + "/")) ??
+            "other");
       serverFailures.push(
         response.status() +
           ":" +

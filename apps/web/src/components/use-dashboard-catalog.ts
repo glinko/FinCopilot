@@ -7,6 +7,7 @@ type Result<T> = { scope: TenantScope; value: T | null };
 export function useDashboardCatalog<T>(
   scope: TenantScope | null,
   read: (scope: TenantScope, signal: AbortSignal) => Promise<T>,
+  shouldPoll?: (value: T) => boolean,
 ) {
   const [result, setResult] = useState<Result<T>>();
   const [saving, setSaving] = useState(false);
@@ -55,8 +56,7 @@ export function useDashboardCatalog<T>(
       if (document.hidden) hide();
       else refresh();
     }
-    const start = setTimeout(refresh, 0),
-      interval = setInterval(refresh, 15000);
+    const start = setTimeout(refresh, 0);
     window.addEventListener("pagehide", hide);
     window.addEventListener("pageshow", refresh);
     window.addEventListener("focus", refresh);
@@ -65,13 +65,24 @@ export function useDashboardCatalog<T>(
       current.current?.abort();
       current.current = null;
       clearTimeout(start);
-      clearInterval(interval);
       window.removeEventListener("pagehide", hide);
       window.removeEventListener("pageshow", refresh);
       window.removeEventListener("focus", refresh);
       document.removeEventListener("visibilitychange", visible);
     };
   }, [scope, enabled, run]);
+  const poll =
+    result?.scope !== scope ||
+    result?.value == null ||
+    !shouldPoll ||
+    shouldPoll(result.value);
+  useEffect(() => {
+    if (!scope || !enabled || !poll) return;
+    const interval = setInterval(() => {
+      if (!document.hidden && !current.current) void run(scope);
+    }, 15000);
+    return () => clearInterval(interval);
+  }, [scope, enabled, poll, run]);
   return {
     enabled,
     value: enabled && result?.scope === scope ? result.value : undefined,

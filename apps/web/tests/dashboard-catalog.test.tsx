@@ -204,3 +204,43 @@ it("orders scoped tools, persists independent accessible groups and active path,
   page.rerender(<Shell identity={null} />);
   expect(screen.queryByText("Retry organization tools")).toBeNull();
 });
+
+it("refreshes an empty menu on focus and polls visible roles for revocation", async () => {
+  vi.useFakeTimers();
+  const empty = { ...nav, tools: [], expanded: [] };
+  const fetcher = vi
+    .fn()
+    .mockResolvedValueOnce(Response.json(empty))
+    .mockResolvedValueOnce(Response.json(nav))
+    .mockResolvedValueOnce(Response.json(empty));
+  vi.stubGlobal("fetch", fetcher);
+  const shell = render(<Shell identity={scope} />);
+  try {
+    const tick = async (ms: number) => {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(ms);
+      });
+    };
+    await tick(0);
+    await tick(30000);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      window.dispatchEvent(new Event("focus"));
+    });
+    await tick(0);
+    expect(
+      screen.getByRole("navigation", { name: "Organization roles" }),
+    ).toBeVisible();
+    await tick(15000);
+    expect(fetcher).toHaveBeenCalledTimes(3);
+    expect(
+      screen.queryByRole("navigation", { name: "Organization roles" }),
+    ).toBeNull();
+    await tick(30000);
+    expect(fetcher).toHaveBeenCalledTimes(3);
+  } finally {
+    shell.unmount();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  }
+});

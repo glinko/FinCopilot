@@ -18,6 +18,9 @@ export function useRoleNavigation(scope: TenantScope | null, path: string) {
   const { value, saving, store, retry } = useDashboardCatalog(
     scope,
     readNavigation,
+    // Empty menus have no visible permissions to revoke. Recheck on
+    // focus, page return and scope change without competing with Owner reads.
+    (navigation) => navigation.tools.length > 0,
   );
   const current = value?.tools.find(
     (t) => t.available && tools[t.key].href === path.replace(/\/$/, ""),
