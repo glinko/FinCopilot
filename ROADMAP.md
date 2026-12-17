@@ -1,5 +1,12 @@
 # Financial Copilot — Development Roadmap
 
+Current published metadata — 2026-12-17: Phase2/P2-49,40completed/11pending/
+1in_progress of52, verified source `80b67760f829aa6a560ed3dcb1484a2f0e8b4f3a`.
+P2-37/P2-49 closure evidence is isolated and unmerged; the [audit/receipt](docs/implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-17.md)
+preserves all previous closures and null mandatory percentage. Main/runtime retain
+the accepted38closure baselineaa73afd1 below. [Actual review publication](docs/implementation/review-environment/P2-48_PUBLICATION.md)
+grants no operator rights and does not deploy later console/publication work.
+
 [Phase 2 organization management](docs/implementation/phase-02/reports/P2-48_REPORT.md) was verified on the isolated stack. P2-46 was accepted for internal Apple tests only. [P2-35](docs/implementation/phase-02/reports/P2-35_REPORT.md) covers technical health and separately protected statistics. [P2-36](docs/implementation/phase-02/reports/P2-36_REPORT.md) covers controlled assignment and verified resolution.
 
 Earlier milestone: [P2-44](docs/implementation/phase-02/reports/P2-44_REPORT.md) is maintainer-accepted for the isolated broker. The maintainer also accepted P2-42 and P2-43.

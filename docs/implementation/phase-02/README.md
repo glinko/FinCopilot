@@ -1,5 +1,13 @@
 # Phase 02 — Core Dashboard and Financial Analytics
 
+Current public metadata — 2026-12-17: P2-49,40completed/11pending/1in_progress
+of52 on isolated local source80b67760. P2-37/P2-49 close under the existing step
+policy; no new review gate, phase acceptance or percentage is invented. The
+[audit/receipt](../review-environment/reports/ROADMAP_AUDIT_2026-12-17.md) separates
+that evidence from this main manifest/runtime's38closure aa73afd1 baseline.
+The [actual shared publication](../review-environment/P2-48_PUBLICATION.md)
+retains default authority boundaries and excludes the later P2-37/P2-49 code.
+
 [P2-35](reports/P2-35_REPORT.md) covers technical health and protected synthetic statistics. [P2-36](reports/P2-36_REPORT.md) covers incident handling, private reminders and verified resolution.
 
 [P2-48](reports/P2-48_REPORT.md) was verified on the isolated development stack. See the [registry runbook](../../operations/PLATFORM_REGISTRY.md) for recovery and first administrator rules.

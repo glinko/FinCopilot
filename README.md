@@ -1,6 +1,14 @@
 # Financial Copilot
 
-Phase 2 has 35 of 52 listed steps completed. [Apple](docs/implementation/phase-02/reports/P2-46_REPORT.md), [Google](docs/implementation/phase-02/reports/P2-45_REPORT.md) and [Facebook](docs/implementation/phase-02/reports/P2-47_REPORT.md) were verified on an isolated issuer. The [shared release](docs/implementation/review-environment/reports/ROADMAP_PUBLICATION_EB45D5B.md) keeps these methods disabled. Direct Plaid and load tests remain deferred.
+Current roadmap evidence — 2026-12-17: Phase2/P2-49,40completed/11pending/
+1in_progress of52, source `80b67760f829aa6a560ed3dcb1484a2f0e8b4f3a`.
+P2-37/P2-49 are verified on the isolated stack; P2-25 remains incomplete.
+The [metadata-only audit](docs/implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-17.md)
+keeps main/runtime at38closures through accepted P2-35/36/48, sourceaa73afd1,
+`review-p225-progress-aa73afd`/schema `p236_0064`. See the [actual release receipt](docs/implementation/review-environment/P2-48_PUBLICATION.md).
+Publication grants no operator rights; no phase percentage/acceptance or load approval.
+
+Historical P2-46 checkpoint: Phase 2 had 35 of 52 listed steps completed. [Apple](docs/implementation/phase-02/reports/P2-46_REPORT.md), [Google](docs/implementation/phase-02/reports/P2-45_REPORT.md) and [Facebook](docs/implementation/phase-02/reports/P2-47_REPORT.md) were verified on an isolated issuer. The [shared release](docs/implementation/review-environment/reports/ROADMAP_PUBLICATION_EB45D5B.md) keeps these methods disabled. Direct Plaid and load tests remain deferred.
 
 Historical published review — 2026-12-15: `review-p225-progress-d1e522d`, source
 `d1e522dc3110efcb4ecf69f88bdae3f70d8c195c`, recorded schema `p225_0059`.
