@@ -38,6 +38,8 @@ from fincopilot_api.management_routes import router as management_router
 from fincopilot_api.manual_import_routes import router as manual_import_router
 from fincopilot_api.oidc import OIDC
 from fincopilot_api.operations_routes import router as operations_router
+from fincopilot_api.organization_invitation_routes import router as invitation_router
+from fincopilot_api.organization_routes import router as organization_router
 from fincopilot_api.platform_tenant_routes import router as platform_tenant_router
 from fincopilot_api.portal_routes import router as portal_router
 from fincopilot_api.presentation_routes import router as presentation_router
@@ -122,6 +124,8 @@ def base_app() -> FastAPI:
     app.include_router(configuration_router)
     app.include_router(incident_router)
     app.include_router(preset_router)
+    app.include_router(invitation_router)
+    app.include_router(organization_router)
     app.include_router(tenant_statistics_router)
     app.include_router(public_brand_router)
     app.include_router(customer_enrollment_router)

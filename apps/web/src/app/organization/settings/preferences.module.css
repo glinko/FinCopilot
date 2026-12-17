@@ -1,0 +1,44 @@
+.editor {
+  display: grid;
+  gap: 1rem;
+  width: min(100%, 34rem);
+}
+.editor label {
+  display: grid;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+.editor input,
+.editor select {
+  min-width: 0;
+  width: 100%;
+  min-height: 46px;
+  font: inherit;
+  font-weight: 400;
+  border: 1px solid #6b7a8c;
+  color: #152e47;
+  background: #fff;
+  border-radius: 0.55rem;
+  padding: 0.65rem 0.85rem;
+}
+.editor input[aria-invalid="true"] {
+  border-color: #a2292d;
+}
+.editor button[type="submit"] {
+  justify-self: start;
+  padding: 0.7rem 1.3rem;
+  background: #24508a;
+  color: #fff;
+  border: 0;
+  border-radius: 0.6rem;
+  text-decoration: none;
+}
+.editor button:disabled {
+  background: #e2e8f0;
+  color: #42526a;
+  cursor: default;
+}
+.editor :is(input, select, button[type="submit"]):focus-visible {
+  outline: 3px solid #234f87;
+  outline-offset: 3px;
+}

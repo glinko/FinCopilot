@@ -1,0 +1,114 @@
+.page {
+  margin: 1rem auto;
+  width: min(100%, 52rem);
+  padding: clamp(0.875rem, 2vw, 1.75rem);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.52;
+  color: var(--ink, #16283f);
+}
+.page h1,
+.page h2,
+.page p,
+.page ol {
+  margin: 0;
+}
+.page h1 {
+  font-size: clamp(1.5rem, 4vw, 2rem);
+}
+.page h2 {
+  font-size: 1.125rem;
+}
+.page :is(header, li),
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+}
+.page ol {
+  list-style: none;
+  padding: 0;
+}
+.page li {
+  border-block-start: 1px solid var(--border, #d9dee7);
+  padding-block: 1rem;
+}
+.page li > div {
+  min-width: 0;
+}
+.page section,
+.page form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.875rem;
+  margin-block: 1.2rem;
+}
+.page form {
+  padding: 1rem;
+  background: white;
+  border: 1px solid var(--border, #d9dee7);
+  border-radius: 1rem;
+}
+.page input[type="text"] {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid #526378;
+  border-radius: 0.45rem;
+  color: inherit;
+  font: inherit;
+  padding: 0.5rem;
+  margin-top: 0.3rem;
+}
+.page input[type="checkbox"] {
+  width: 1.1rem;
+  height: 1.1rem;
+  vertical-align: middle;
+}
+.page button,
+.page a {
+  min-height: 44px;
+  padding: 0.45rem 0.85rem;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+}
+.page button {
+  background: white;
+  border: 1px solid #526378;
+  border-radius: 0.55rem;
+}
+.page button[type="submit"] {
+  background: var(--ink, #16283f);
+  color: white;
+  justify-self: start;
+}
+.page button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.page a {
+  display: inline-flex;
+  align-items: center;
+  padding-inline: 0;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.page :is(button, a, input):focus-visible {
+  outline: 3px solid #245cbd;
+  outline-offset: 3px;
+}
+.page [role="alert"] {
+  font-weight: 600;
+}
+.page small {
+  display: block;
+  font-size: 0.875rem;
+  color: #526378;
+}
+.actions {
+  justify-content: flex-start;
+}

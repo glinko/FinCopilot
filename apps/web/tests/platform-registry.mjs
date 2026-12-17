@@ -1,3 +1,4 @@
+import { verifyAdministration } from "./organization-management.mjs";
 import { verifyOrganizationOverview } from "./organization-overview.mjs";
 import { verifyDashboardPresets } from "./dashboard-presets.mjs";
 import { verifyPublication } from "./publication.mjs";
@@ -375,6 +376,18 @@ export async function verifyPlatformRegistry({
     stage,
   });
   await verifyOrganizationOverview(other, origin, require, stage);
+  await verifyAdministration({
+    context,
+    origin,
+    other,
+    tenant,
+    stage,
+    signIn,
+    api,
+    require,
+    input,
+    choose,
+  });
   stage("save-filter");
   await page.reload();
   await page.locator("[name=q]").fill("estuary-test");

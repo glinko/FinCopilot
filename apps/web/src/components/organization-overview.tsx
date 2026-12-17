@@ -1,4 +1,5 @@
 "use client";
+import { InvitationSummary } from "./invitation-summary";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { useTenant } from "./tenant-provider";
@@ -106,10 +107,7 @@ export function OrganizationOverview() {
       <div className={styles.columns}>
         <section aria-labelledby="invitations-heading">
           <h2 id="invitations-heading">Invitations</h2>
-          <p>
-            Customer enrollment is separate from staff access. Staff invitations
-            and pending invitation totals are unavailable.
-          </p>
+          <InvitationSummary scope={scope} />
           <Link prefetch={false} href={members + "#enrollment"}>
             Customer enrollment <ArrowUpRight size={16} aria-hidden />
           </Link>
@@ -122,7 +120,11 @@ export function OrganizationOverview() {
             <dt>Logo</dt>
             <dd>{brand.logo_asset === "orbit" ? "Orbit" : "Default"}</dd>
           </dl>
-          <p>Read-only settings · Revision {configuration.settings_version}</p>
+          <p>Revision {configuration.settings_version}</p>
+          <Link href="/organization/settings/" prefetch={false}>
+            Edit settings and view history{" "}
+            <ArrowUpRight size={16} aria-hidden />
+          </Link>
           {presets && (
             <Link prefetch={false} href="/dashboard-presets/">
               Dashboard presets <ArrowUpRight size={16} aria-hidden />

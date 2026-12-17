@@ -615,7 +615,9 @@ async def test_matching_index_private_guard_and_owned_ddl_roundtrip_preserve_exi
         "p236_0064",
         "p249_0065",
         "p250_0066",
-        "p234_0067",  # Navigation leaves financial ACLs intact.
+        "p234_0067",
+        "p232_0068",
+        "p233_0069",  # Admin metadata leaves financial ACLs intact.
     }, "Review owned rollback scope at a later schema head"
     peer = await account(ledger, "matching-ddl-peer")
     debit = await write(ledger, "matching-ddl-debit", -1200)
@@ -818,7 +820,9 @@ async def test_matching_index_private_guard_and_owned_ddl_roundtrip_preserve_exi
                     "p236_0064",
                     "p249_0065",
                     "p250_0066",
-                    "p234_0067",  # Navigation leaves financial ACLs intact.
+                    "p234_0067",
+                    "p232_0068",
+                    "p233_0069",  # Admin metadata leaves financial ACLs intact.
                 }:
                     db.execute(text(current_collectors.RESTORE_TRANSFER_SQL))
                     db.execute(text(current_collectors.RESTORE_ACL_SQL))

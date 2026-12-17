@@ -1,3 +1,4 @@
+import { InvitationInboxLink } from "@/components/invitation-inbox-link";
 import Link from "next/link";
 import { ArrowRight, Building2, ShieldCheck, Users } from "lucide-react";
 import { PresentationSettings } from "@/components/presentation-settings";
@@ -14,6 +15,7 @@ export default function Settings() {
       </div>
       <PresentationSettings />
       <div className="settings-grid">
+        <InvitationInboxLink />
         <Link className="panel settings-link" href="/settings/organization">
           <Users aria-hidden="true" />
           <h2>Organization</h2>

@@ -1692,6 +1692,12 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
             )
             invitee["credentials"][0]["value"] = secrets.token_hex(32)
             realm["users"].append(invitee)
+            participant = copy.deepcopy(invitee)
+            participant.update(
+                id=str(uuid4()), username="staff-invitee", email="staff-invitee@example.invalid"
+            )
+            participant["credentials"][0]["value"] = secrets.token_hex(32)
+            realm["users"].append(participant)
         realm["registrationAllowed"] = True
         if email_lifecycle:
             configure_email_lifecycle_realm(realm)
@@ -2552,6 +2558,8 @@ print('ok')
                         **payload,
                         "platform_registry": True,
                         "recipient": invitee["id"],
+                        "participant_subject": participant["id"],
+                        "participant_password": participant["credentials"][0]["value"],
                         "recipient_password": invitee["credentials"][0]["value"],
                     },
                     240,

@@ -85,6 +85,8 @@ beforeEach(() => {
   vi.stubGlobal("fetch", async (r: Request) => {
     requests.push(r);
     const path = new URL(r.url).pathname;
+    if (path.endsWith("/organization-invitations"))
+      return Response.json({ tenant_id: B.id, items: [] });
     return Response.json(
       await (path.endsWith("/navigation")
         ? navigation()
@@ -113,8 +115,10 @@ it("renders verified settings, minimal activity and scoped participants without 
   expect(
     screen.getByRole("link", { name: "Dashboard presets" }),
   ).toHaveAttribute("href", "/dashboard-presets");
+  expect(await screen.findByText("Pending invitations · 0")).toBeVisible();
   expect(requests.map((r) => new URL(r.url).pathname).sort()).toEqual([
     "/api/v1/dashboard-presets/navigation",
+    "/api/v1/organization-invitations",
     "/api/v1/tenants/" + B.id + "/members",
     "/api/v1/tenants/" + B.id + "/members/audit",
   ]);
