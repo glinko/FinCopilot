@@ -1,0 +1,186 @@
+.org-registry {
+  max-width: 60rem;
+  margin: auto;
+  padding: clamp(1rem, 4vw, 3rem);
+  color: #183449;
+  background: #f6f8fb;
+  min-height: 100vh;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.org-registry header,
+.org-registry .org-line,
+.org-registry form {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.org-registry header,
+.org-registry .org-line {
+  justify-content: space-between;
+  border-bottom: 1px solid #c9d6df;
+  padding-block: 0.7rem;
+}
+.org-registry h1 {
+  font-size: clamp(1.75rem, 4vw, 2.4rem);
+  font-weight: 650;
+  margin: 1.5rem 0 0.8rem;
+}
+.org-registry h2 {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+.org-registry section {
+  background: white;
+  border: 1px solid #d3dfe7;
+  border-radius: 0.85rem;
+  padding: clamp(0.85rem, 2vw, 1.4rem);
+  margin-block: 1rem;
+}
+.org-registry nav,
+.org-registry p {
+  margin-block: 0.8rem;
+}
+.org-registry form {
+  align-items: end;
+  margin: 1rem 0;
+}
+.org-registry label {
+  display: grid;
+  gap: 0.25rem;
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+.org-registry :is(button, input, select) {
+  font: inherit;
+  color: inherit;
+  min-height: 44px;
+  max-width: 100%;
+  min-width: 0;
+  border: 1px solid #728596;
+  border-radius: 0.5rem;
+  background: white;
+  padding: 0.5rem 0.75rem;
+}
+.org-registry button {
+  cursor: pointer;
+  font-weight: 550;
+}
+.org-registry button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.org-registry .org-primary {
+  color: white;
+  background: #205075;
+}
+.org-registry .org-link {
+  flex: 1 1 8rem;
+  text-align: left;
+  color: #164f76;
+  border-color: transparent;
+}
+.org-registry .org-link small {
+  display: block;
+  color: #495f70;
+}
+.org-registry button:hover:not(:disabled) {
+  background: #e1f0f8;
+  color: #17344d;
+}
+.org-registry :focus-visible {
+  outline: 3px solid #005f92;
+  outline-offset: 2px;
+}
+.org-registry [role="alert"] {
+  color: #93251f;
+}
+@media (max-width: 34rem) {
+  .org-registry form > * {
+    width: 100%;
+    flex-basis: 100%;
+  }
+}
+.org-registry h3 {
+  margin: 1.4rem 0 0.5rem;
+  font-size: 1.075rem;
+  font-weight: 650;
+}
+.org-registry table {
+  width: 100%;
+  table-layout: fixed;
+  font-variant-numeric: tabular-nums;
+}
+.org-registry caption {
+  text-align: left;
+  margin-bottom: 0.5rem;
+}
+.org-registry :is(th, td) {
+  padding: 0.55rem 0.15rem;
+  text-align: right;
+  border-bottom: 1px solid #c9d6df;
+}
+.org-registry th:first-child {
+  text-align: left;
+  width: 36%;
+}
+.org-distribution {
+  display: grid;
+  grid-template-columns: minmax(9rem, 1fr) 1fr minmax(9rem, auto);
+  gap: 0.6rem;
+  align-items: center;
+  margin: 0.6rem 0;
+}
+.org-distribution meter {
+  width: 100%;
+  height: 1.15rem;
+  accent-color: #205075;
+}
+.org-distribution span:last-child {
+  grid-column: -2;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 39rem) {
+  .org-distribution {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.25rem;
+  }
+  .org-distribution meter {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .org-registry table {
+    font-size: 0.88rem;
+  }
+}
+.org-issue {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-block: 1rem;
+}
+.org-issue span {
+  background: #e1eff4;
+  color: #164966;
+  border-radius: 0.5rem;
+  padding: 0.2rem 0.55rem;
+}
+.org-issue .urgent {
+  background: #fbe6e1;
+  color: #862319;
+}
+.org-registry summary {
+  padding-block: 0.75rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+.org-registry details li {
+  padding: 0.5rem 0;
+  border-top: 1px solid #c9d6df;
+}
+.org-registry details time {
+  font-variant-numeric: tabular-nums;
+}

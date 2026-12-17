@@ -34,7 +34,18 @@ def guard(db, ledger):
     assert (
         db.scalar(text("SELECT version_num FROM app.alembic_version"))
         # Origin/reset/brand/enrollment DDL preserves the0049 source primitive.
-        in {"p225_0054", "p225_0055", "p240_0056", "p241_0057", "p241_0058", "p225_0059"}
+        in {
+            "p225_0054",
+            "p225_0055",
+            "p240_0056",
+            "p241_0057",
+            "p241_0058",
+            "p225_0059",
+            "p248_0060",
+            "p235_0062",  # Isolated statistics preserve financial contracts.
+            "p235_0063",
+            "p236_0064",  # Operational records leave financial ACLs unchanged.
+        }
     )
 
 

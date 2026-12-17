@@ -68,6 +68,10 @@ def guard(db, ledger):
         "p241_0057",  # Additive enrollment DDL owns no financial function or ACL.
         "p241_0058",  # Private enrollment restore hook preserves financial bodies/ACLs.
         "p225_0059",  # Owner status cardinality helper preserves financial bodies/ACLs.
+        "p248_0060",  # Platform lifecycle preserves financial functions and ACLs.
+        "p235_0062",  # Isolated statistics preserve financial contracts.
+        "p235_0063",
+        "p236_0064",  # Operational records leave financial ACLs unchanged.
     }
 
 

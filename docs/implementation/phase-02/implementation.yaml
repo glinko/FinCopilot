@@ -420,7 +420,7 @@ tasks:
   report: reports/P2-34_REPORT.md
 - id: P2-35
   name: System operations grants and technical projections
-  status: pending
+  status: completed
   criticality: critical
   review_required: false
   dependencies:
@@ -431,7 +431,7 @@ tasks:
   report: reports/P2-35_REPORT.md
 - id: P2-36
   name: Sanitized incident workflow and operations audit
-  status: pending
+  status: completed
   criticality: high
   review_required: false
   dependencies:
@@ -562,7 +562,7 @@ tasks:
   report: reports/P2-47_REPORT.md
 - id: P2-48
   name: Platform tenant lifecycle and first-administrator bootstrap
-  status: pending
+  status: completed
   criticality: critical
   review_required: false
   dependencies:

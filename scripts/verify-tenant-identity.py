@@ -1478,7 +1478,21 @@ def main(
     phone_lifecycle=False,
     broker_lifecycle=False,
     social=None,
+    platform_registry=False,
 ):
+    if type(platform_registry) is not bool or (
+        platform_registry
+        and (
+            capture_delivery
+            or email_lifecycle
+            or customer_enrollment_only
+            or phone_lifecycle
+            or broker_lifecycle
+            or social is not None
+            or hosted_run_dir is not None
+        )
+    ):
+        raise S.StackError("Registry verification requires a separate disposable run")
     if social is not None:
         if social not in ("google", "facebook", "apple") or broker_lifecycle is not False:
             raise S.StackError("Select one owned provider")
@@ -1671,6 +1685,13 @@ os.execvp('fincopilot-api',['fincopilot-api','serve'])
         subject = str(uuid4())
         realm["users"][0]["id"] = subject
         realm["users"][0]["credentials"][0]["value"] = values["FINCOPILOT_DEMO_PASSWORD"]
+        if platform_registry:
+            invitee = copy.deepcopy(realm["users"][0])
+            invitee.update(
+                id=str(uuid4()), username="first-admin", email="first-admin@example.invalid"
+            )
+            invitee["credentials"][0]["value"] = secrets.token_hex(32)
+            realm["users"].append(invitee)
         realm["registrationAllowed"] = True
         if email_lifecycle:
             configure_email_lifecycle_realm(realm)
@@ -2350,6 +2371,25 @@ elif cmd['op']=='public_brand':
  else:
   sql="SELECT app.platform_management_revoke(jsonb_build_object('grant_id',id,'expected_revision',revision)) FROM app.platform_management_grants WHERE user_id="+actor+" AND capability='configuration_publish' AND scope_kind='tenant' AND tenant_id IN("+tenants+") AND status='active';"
  compose('exec','-T','postgres','psql','-U','fincopilot_migrator','-d','fincopilot_demo','-X','-v','ON_ERROR_STOP=1',stdin=sql)
+elif REGISTRY_MODE and cmd == {'op':'registry_enroll'}:
+ actor="(SELECT id FROM app.users WHERE oidc_issuer='http://localhost:18080/realms/fincopilot-dev' AND oidc_subject='"+SUBJECT+"')"
+ sql="SELECT app.platform_management_enroll(jsonb_build_object('user_id',"+actor+",'capability',cap,'scope_kind','platform','tenant_id',NULL,'expected_revision',0)) FROM unnest(ARRAY['registry_read','tenant_lifecycle','first_admin_bootstrap']) cap;"
+ compose('exec','-T','postgres','psql','-U','fincopilot_migrator','-d','fincopilot_demo','-X','-v','ON_ERROR_STOP=1',stdin=sql)
+elif REGISTRY_MODE and cmd in ({'op':'registry_findings'},{'op':'registry_findings_revoke'}):
+ actor="(SELECT id FROM app.users WHERE oidc_issuer='http://localhost:18080/realms/fincopilot-dev' AND oidc_subject='"+SUBJECT+"')"
+ target="(SELECT id FROM app.tenants WHERE slug='estuary-test')"
+ if cmd['op']=='registry_findings':
+  sql="SELECT app.operations_enroll(jsonb_build_object('user_id',"+actor+",'capability',cap,'scope_kind','tenant','tenant_id',"+target+",'expected_revision',0)) FROM unnest(ARRAY['finding_read','finding_write']) cap;"
+  sql+="SELECT app.operations_enroll(jsonb_build_object('user_id',"+actor+",'capability',cap,'scope_kind','platform','tenant_id',NULL,'expected_revision',0)) FROM unnest(ARRAY['technical_read','incident_read','incident_write']) cap;"
+ else:
+  sql="SELECT app.operations_revoke(jsonb_build_object('grant_id',id,'expected_revision',revision)) FROM app.operations_grants WHERE user_id="+actor+" AND status='active' AND ((scope_kind='tenant' AND tenant_id="+target+" AND capability IN ('finding_read','finding_write')) OR (scope_kind='platform' AND tenant_id IS NULL AND capability IN ('technical_read','incident_read','incident_write')));"
+ compose('exec','-T','postgres','psql','-U','fincopilot_migrator','-d','fincopilot_demo','-X','-v','ON_ERROR_STOP=1',stdin=sql)
+elif REGISTRY_MODE and cmd == {'op':'registry_statistics'}:
+ actor="(SELECT id FROM app.users WHERE oidc_issuer='http://localhost:18080/realms/fincopilot-dev' AND oidc_subject='"+SUBJECT+"')"
+ target="(SELECT id FROM app.tenants WHERE slug='estuary-test' AND status='active')"
+ sql="SELECT app.operations_enroll(jsonb_build_object('user_id',"+actor+",'capability','statistics_read','scope_kind','tenant','tenant_id',"+target+",'expected_revision',0));"
+ sql+="SELECT app.publish_synthetic_statistics("+target+",clock_timestamp(),'complete',(SELECT jsonb_agg(jsonb_build_object('client',gen_random_uuid(),'kind','customer','permitted',true,'prior',false,'previous',true,'current',true,'activity','week','onboarded',true,'sync','fresh','outcome','success','accounts',jsonb_build_array(jsonb_build_object('canonical',gen_random_uuid(),'usage','personal')))) FROM generate_series(1,10)));"
+ compose('exec','-T','postgres','psql','-U','fincopilot_migrator','-d','fincopilot_demo','-X','-v','ON_ERROR_STOP=1',stdin=sql)
 elif cmd['op'] in ('management_enroll','management_revoke'):
  # Protected operator fixture only, bound to this run's actual OIDC principal.
  actor="(SELECT id FROM app.users WHERE oidc_issuer='http://localhost:18080/realms/fincopilot-dev' AND oidc_subject='"+SUBJECT+"')"
@@ -2414,6 +2454,7 @@ else: raise ValueError('Unsupported fixture action')
 print('ok')
 """.replace("ROOT", repr(str(S.ROOT)))
                 .replace("project=PROJECT", "project=" + repr(project))
+                .replace("REGISTRY_MODE", repr(platform_registry))
                 .replace("NONCE", repr(nonce))
                 .replace("ENV", repr(str(env_file)))
                 .replace("COMPOSE", repr(str(compose_file)))
@@ -2427,7 +2468,10 @@ print('ok')
             # Private, generated synthetic metric DTOs only. Never auth/session
             # material or raw diagnostics on stdout; preserve for adapter replay.
             diagnostic_dir = Path(
-                tempfile.mkdtemp(prefix="p21727-synthetic-ui-", dir=private.parent)
+                tempfile.mkdtemp(
+                    prefix="p21727-synthetic-ui-",
+                    dir=private if platform_registry else private.parent,
+                )
             )
             diagnostic_dir.chmod(0o700)
             (diagnostic_dir / "identity-provider.json").write_text(
@@ -2487,6 +2531,24 @@ print('ok')
                     timeout=seconds,
                 )
 
+            if platform_registry:
+                result = browser_run(
+                    {
+                        **payload,
+                        "platform_registry": True,
+                        "recipient": invitee["id"],
+                        "recipient_password": invitee["credentials"][0]["value"],
+                    },
+                    240,
+                )
+                if result.returncode:
+                    marker = re.search(r"^registry-stage: ([a-z-]{1,48})$", result.stderr, re.M)
+                    print("Registry failure: " + (marker[1] if marker else "browser"), flush=True)
+                    raise S.StackError("Isolated platform registry browser verification failed")
+                if json.loads(result.stdout) != {"platform_registry": True}:
+                    raise S.StackError("Incomplete registry verification")
+                print("Isolated OIDC platform registry verification passed.", flush=True)
+                return
             budget = browser_suite_timeout(
                 capture_delivery, email_lifecycle, customer_enrollment_only
             )
@@ -2904,7 +2966,10 @@ if __name__ == "__main__":
     parser.add_argument("--social-apple", dest="social", action="store_const", const="apple")
     parser.add_argument("--social-google", dest="social", action="store_const", const="google")
     parser.add_argument("--social-facebook", dest="social", action="store_const", const="facebook")
+    parser.add_argument("--platform-registry", action="store_true", help="Isolated P2-48 registry")
     arguments = parser.parse_args()
+    if arguments.platform_registry and len(sys.argv) != 2:
+        parser.error("Select platform registry verification alone")
     if arguments.social and len(sys.argv) != 2:
         parser.error("Select social verification alone")
     if arguments.broker_lifecycle and len(sys.argv) != 2:
@@ -2936,7 +3001,9 @@ if __name__ == "__main__":
                 raise S.StackError(
                     "Another verification run owns the compact-VM resource lock."
                 ) from None
-            if arguments.social:
+            if arguments.platform_registry:
+                main(platform_registry=True)
+            elif arguments.social:
                 main(social=arguments.social)
             elif arguments.broker_lifecycle:
                 main(broker_lifecycle=True)
