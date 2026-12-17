@@ -1,5 +1,7 @@
 # P2-50 — Dashboard catalog and personal navigation
 
+**Maintainer accepted on 2026-12-17** for the isolated scope.
+
 **Completed, implementer_verified** under the [step policy](../../STEP_ACCEPTANCE_POLICY.md) at 994736db on codex/p250-dashboard-presets in p225-plaid, 2026-12-17.
 Maintainer accepted P2-37/49 at 80b67760 (recorded b3cddd37) and assigned
 P2-50 in parallel with a separate CI investigation (7b3aa8f1). Initial

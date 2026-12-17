@@ -556,7 +556,7 @@
     },
     "P2-50": {
       "accepted": true,
-      "evidence": "implementer-verified-p2-50-dashboard-presets",
+      "evidence": "maintainer-accepted-p2-50-dashboard-presets",
       "revision": "994736dbbcff8e213003147d61f3d567ffeb309f"
     }
   },
@@ -1206,6 +1206,7 @@
     }
   ],
   "changelog": [
+    "2026-12-17: Maintainer accepted P2-50 for the isolated synthetic stack.",
     "2026-12-17: P2-50 verified in isolation. Shared review remains at 38 completed steps.",
     "2026-12-17: Maintainer accepted P2-37 and P2-49 for the isolated synthetic stack.",
     "2026-12-17: P2-37 and P2-49 verified in isolation. The separate review deployment covers 38 steps through P2-48.",
