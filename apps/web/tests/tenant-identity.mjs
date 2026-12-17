@@ -473,7 +473,7 @@ function observeFreshUnified(page, dataset) {
     },
   };
 }
-async function choose(page, tenant) {
+async function choose(page, tenant, internalName) {
   const select = page.getByLabel("Organization", { exact: true });
   await select.waitFor();
   const name = await select.locator(`option[value="${tenant}"]`).textContent();
@@ -483,7 +483,7 @@ async function choose(page, tenant) {
       document
         .getElementById("organization-scope-note")
         ?.textContent?.startsWith(name + " ·"),
-    name,
+    internalName ?? name,
   );
   const s = await session(page);
   if (s.active_tenant?.tenant_id !== tenant)

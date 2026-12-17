@@ -84,7 +84,14 @@ export async function verifyAdministration({
     await fits(member);
     stage("invite-new-member");
     await member.goto(origin + "/organization/");
-    await choose(member, tenant);
+    // The stable registry label and the private settings name can differ.
+    await choose(member, tenant, "Estuary Internal");
+    stage("invite-member-access");
+    require(
+      (await member
+        .locator(`#organization-choice option[value="${tenant}"]`)
+        .textContent()) === "Estuary",
+    );
     await message(
       member,
       "Only an active administrator can open this overview.",
@@ -95,6 +102,7 @@ export async function verifyAdministration({
         .count()) === 0,
     );
     await member.goto(origin + "/invitations/");
+    stage("invite-inbox-empty");
     await member.getByRole("heading", { name: "Your invitations" }).waitFor();
     await message(member, "No pending invitations for this account.");
     require((await button(member, "Accept invitation").count()) === 0);
