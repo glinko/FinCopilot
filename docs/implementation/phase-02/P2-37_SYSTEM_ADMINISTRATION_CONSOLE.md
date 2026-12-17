@@ -1,7 +1,7 @@
 # P2-37 — System administration console
 
-Status: proposed task; execution pending. Phase: 2. Criticality: high.
-Source of status: [manifest](implementation.yaml); this static specification is not completion evidence.
+Status: [completed, implementer_verified](reports/P2-37_REPORT.md) on the isolated synthetic stack.
+Source of status: [manifest](implementation.yaml). Phase acceptance remains separate.
 
 ## Objective and functional requirements
 

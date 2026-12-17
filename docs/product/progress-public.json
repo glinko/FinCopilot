@@ -543,6 +543,16 @@
       "accepted": true,
       "evidence": "maintainer-accepted-p2-48-isolated-organization-registry",
       "revision": "5111ab3544aa3b2e7bcac642e1d14753dab33da3"
+    },
+    "P2-37": {
+      "accepted": true,
+      "evidence": "implementer-verified-p2-37-operations-console",
+      "revision": "694d0fe20500084c25f2fcf49e80eeabb74cfbe2"
+    },
+    "P2-49": {
+      "accepted": true,
+      "evidence": "implementer-verified-p2-49-configuration-publication",
+      "revision": "694d0fe20500084c25f2fcf49e80eeabb74cfbe2"
     }
   },
   "report_summaries": {
@@ -613,7 +623,7 @@
     "P2-34": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-35": "Technical health and synthetic statistics require separate permissions. Old or incomplete samples are identified.",
     "P2-36": "Responders can take an issue, record progress and set personal reminders. Resolution requires a new source check.",
-    "P2-37": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-37": "The isolated console shows service status and scoped incidents. Checking one organization requires separate permissions.",
     "P2-25": "In progress: ADR-030 accepted; default-off direct transport and protected Quiltt origin checks are implemented. Browser sign-in recovery and embedded-preview guidance are verified. Actual direct parsing, hosted banking, canonical financial import and full regression remain incomplete. Direct creation stays held pending exact diagnostic cleanup; deployment of disabled support is separate from provider activation or task acceptance.",
     "P2-52": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-38": "Verified L0/L1 identity/enrollment/delivery boundaries and actual separately manually scoped management authority. Current browser, canonical subject/instance, exact scope/capability, transaction revocation and full restored-grant quarantine are verified. No public management writer or actual external delivery/provider activation.",
@@ -627,7 +637,7 @@
     "P2-46": "Apple sign-in verified with a private test issuer. Repeat login preserved the account when the relay address changed or email was absent.",
     "P2-47": "Facebook sign-in verified on the isolated issuer. Linking requires fresh proof. Joining an organization requires an allowed method and explicit confirmation.",
     "P2-48": "Verified organization lifecycle, first administrator invitations and protected issue details on the isolated environment.",
-    "P2-49": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
+    "P2-49": "Verified versioned drafts, private preview, publication and restoration under current permissions.",
     "P2-50": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
     "P2-51": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
     "P1-26": "Maintainer accepted Phase1 and P1-26 with load testing deferred.43 DoD obligations audited; consumer handoff and explicit provider/privacy/performance limits retained."
@@ -856,6 +866,12 @@
     ],
     "P2-48": [
       "Browser and database checks covered onboarding, personal views, protected statistics and incident handling."
+    ],
+    "P2-37": [
+      "Verified denial, exact organization scope, responder actions, revocation and responsive keyboard controls."
+    ],
+    "P2-49": [
+      "Checked public and private separation, immutable documents, concurrent updates, policy limits, current admission and restore quarantine."
     ]
   },
   "limitations": {
@@ -1111,7 +1127,7 @@
       "Test environment only. No automatic repairs, external notifications or production retention policy."
     ],
     "P2-37": [
-      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+      "No operator enrollment, repairs or live infrastructure control."
     ],
     "P2-25": [
       "This is raw direct capability, not a hosted Link/canonical import/application UI or complete history test.",
@@ -1164,7 +1180,7 @@
       "The shared portal is unchanged. Cross-journey checks remain in P2-51."
     ],
     "P2-49": [
-      "Draft pack and explicit phase execution gates remain. Actual later L2/L3 evidence is separate; no finance access follows from membership, brand or management."
+      "Isolated existing asset and registration catalog only. No new identity providers or live activation."
     ],
     "P2-50": [
       "Draft pack and explicit phase execution gates remain. Actual later L2/L3 evidence is separate; no finance access follows from membership, brand or management."
@@ -1182,6 +1198,7 @@
     }
   ],
   "changelog": [
+    "2026-12-17: P2-37 and P2-49 verified in isolation. The separate review deployment covers 38 steps through P2-48.",
     "2026-12-17: Maintainer accepted P2-35, P2-36 and P2-48 for isolated synthetic use.",
     "2026-12-16: P2-35, P2-36 and P2-48 verified on the isolated synthetic stack. No changes to the shared portal.",
     "2026-12-16: P2-46 completed for isolated Apple sign-in. The shared portal has no new login method.",
@@ -1264,6 +1281,6 @@
   ],
   "development": {
     "current_phase": 2,
-    "checkpoint": "P2-48"
+    "checkpoint": "P2-49"
   }
 }

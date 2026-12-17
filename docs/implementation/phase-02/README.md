@@ -1,5 +1,9 @@
 # Phase 02 — Core Dashboard and Financial Analytics
 
+[P2-37](reports/P2-37_REPORT.md) and [P2-49](reports/P2-49_REPORT.md) passed isolated verification. The shared review instance remains at 38 completed steps through P2-48. Local development counts 40 of 52 listed items. The mandatory denominator is unconfirmed, so the public phase percentage stays unset.
+
+For planning, the conservative 52-item count crosses the 39-item preparation threshold. Propose PLAN-03-001 reconciliation and a draft pack covering the approved early access stage, business context, allocation, evidence and tax readiness. Preserve separate manual enrollment until OPS-UI-01. PLAN-04-001 still needs an initial specification under ADR-024. Broader authoring remains deferred under the sequencing decision. No new phase work is authorized.
+
 [P2-35](reports/P2-35_REPORT.md) covers technical health and protected synthetic statistics. [P2-36](reports/P2-36_REPORT.md) covers incident handling, private reminders and verified resolution.
 
 [P2-48](reports/P2-48_REPORT.md) was verified on the isolated development stack. See the [registry runbook](../../operations/PLATFORM_REGISTRY.md) for recovery and first administrator rules.
@@ -9,9 +13,9 @@
 P2-43 is maintainer-accepted under the approved [phone verifier and recovery contract](../../decisions/ADR-032-sandbox-phone-verification.md).
 [Verification](reports/P2-43_REPORT.md) covers signup, challenge limits, key rotation, contact replacement and session revocation on the isolated issuer.
 The maintainer accepted **P2-42** on the isolated synthetic issuer. [Recovery, revocation and expiry evidence](reports/P2-42_REPORT.md)
-covers aa52421 and df5837d. Phase 2 has 38 completed, 13 pending and one in
+covers aa52421 and df5837d. Phase 2 has 40 completed, 11 pending and one in
 progress out of 52 listed steps. P2-25 retains deferred direct Plaid work.
-Load testing remains deferred. [Review publication](../review-environment/P2-46_PUBLICATION.md) covers the accepted baseline only. P2-48 is isolated and Phase 2 remains open.
+Load testing remains deferred. [Review publication](../review-environment/P2-48_PUBLICATION.md) covers main through P2-48. Operator features remain isolated. Phase 2 stays open.
 
 Prior verified step P2-41: **completed, implementer_verified**, approved
 internal L0/L1 customer enrollment/agreement scope. Current v2 SQL/API, actual

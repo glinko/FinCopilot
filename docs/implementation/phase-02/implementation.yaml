@@ -441,7 +441,7 @@ tasks:
   report: reports/P2-36_REPORT.md
 - id: P2-37
   name: System administration console
-  status: pending
+  status: completed
   criticality: high
   review_required: false
   dependencies:
@@ -575,7 +575,7 @@ tasks:
   report: reports/P2-48_REPORT.md
 - id: P2-49
   name: Versioned brand publication and tenant capability policies
-  status: pending
+  status: completed
   criticality: critical
   review_required: false
   dependencies:
