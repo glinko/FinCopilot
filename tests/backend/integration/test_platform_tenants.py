@@ -551,7 +551,8 @@ async def test_reactivated_tenant_rejects_worker_deliveries_from_both_previous_g
     tenant = workspace.tenant_id
     worker = WorkerConfig(
         "amqp://fincopilot:" + secrets.token_hex(32) + "@localhost:5672/fincopilot_demo",
-        os.environ["FINCOPILOT_SCENARIO_WORKER_DATABASE_URL"],
+        os.environ.get("FINCOPILOT_SCENARIO_WORKER_DATABASE_URL")
+        or os.environ["FINCOPILOT_WORKER_DATABASE_URL"],
         uuid4(),
         load_settings().instance_id,
     )

@@ -133,3 +133,29 @@ P0-14 scanner command still failed earlier at API82 High; this web result is
 an independent run, not a passing full pipeline or task acceptance. Non-amd64
 builds remain unexecuted. Detailed identities/commands/receipts are in the
 [P0-14 report](../implementation/phase-00/reports/P0-14_REPORT.md).
+
+## 2026-12-17 · CI follow-up
+
+[Run 50036838961](https://github.com/glinko/FinCopilot/actions/runs/50036838961)
+on aa73afd1 stopped before scanning at an Alpine HTTP 404. The quiet log
+omitted the package. The old x86_64 BusyBox r32 URL worked on one CDN edge
+but returned 404 on dl-2 through dl-5. Alpine v3.24 main on dl-2 listed r35
+for x86_64 and r32 for aarch64. Pin busybox, busybox-binsh and ssl_client
+together at 1.37.0-r35 on x86_64 only. Exact hashes in apps/web/Dockerfile
+matched dl-cdn, dl-2 and dl-3. Keep HTTPS, SHA256 and apk signature checks.
+A failed download now identifies package, architecture and mirror. Never
+fall back to an unverified package. Refresh version and hashes together
+if mirrors retire another build.
+
+On the isolated Linux VM, docker build --target base --no-cache --progress=plain
+against the release context with the corrected Dockerfile exited 0 twice,
+including an unavailable first mirror fixture. All six checks matched each
+time. No ARM execution, hosted rerun or scanner clearance claimed.
+
+The separate worker job failed on a missing scenario-only database variable.
+The suspended-tenant regression now follows the worker harness configuration,
+requiring the worker URL when the scenario URL is absent. A focused run of
+scripts/verify-workers.py with the isolated image and current source mounted
+read-only ran test_platform_tenants.py and test_tenant_configuration.py
+against PostgreSQL and RabbitMQ (20 passed, zero skips, exit 0).
+No scanner thresholds or test exclusions changed.

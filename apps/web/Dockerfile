@@ -5,13 +5,15 @@ RUN set -eu; \
     alpine_arch="$(apk --print-arch)"; \
     case "$alpine_arch" in \
         x86_64) \
+            busybox_version=1.37.0-r35; \
             zlib_sha=7b05bc778b8b25cd880835b40114182bd4d1581717504d0129c810c0a14291cb; \
-            busybox_sha=5aa726009dd00e4b0f07cc78b8ed7310c02dd628e2cc093cd8d2af577538b88b; \
-            binsh_sha=d07c503fd58968b3246c37a03084f053e58aaa81e7317a89983e603e93c30b8b; \
-            ssl_client_sha=4e3079af6bfb7ff406283fca446100744543defdbae4baa61b1787028e4d7739; \
+            busybox_sha=a3b1ce37f7196f6996a01815b530cbabbef2240880d453302b5a6e5bc9f24dc2; \
+            binsh_sha=be137b9cc3e728ce2535d1f32eaeb7700865e7595562c61a2962913e21bf7b6e; \
+            ssl_client_sha=80d68aab6e9dbab419e3c0b1db4ad09ba3bd383fcb70661508fc2f1a2625bbcf; \
             libcrypto_sha=4d83ddbbfb98473a7a203abcef0388a1ded210d9e08d9605cc3efb1f5904c817; \
             libssl_sha=f854b75592662f5cf4057386deda2af70b88cf24c688ab516c45bb08039534a4 ;; \
         aarch64) \
+            busybox_version=1.37.0-r32; \
             zlib_sha=d3e30d012a3445222b0b4a28f1d4d97ce67387f8b48561921111696da174f0de; \
             busybox_sha=eaeb4010d202044699cf0d58dcf4359bc05091d30cc32f1697daa984a7ec1d00; \
             binsh_sha=532756e34e7416f67a49a95823a37930657edb122b59c43f4c30488558ad52c5; \
@@ -28,21 +30,28 @@ RUN set -eu; \
         *) echo "Unsupported Alpine architecture" >&2; exit 1 ;; \
     esac; \
     apk_dir="$(mktemp -d)"; \
-    for package in zlib-1.4-r0 busybox-1.37.0-r32 busybox-binsh-1.37.0-r32 ssl_client-1.37.0-r32 libcrypto3-3.5.10-r0 libssl3-3.5.10-r0; do \
-        wget -q -O "$apk_dir/$package.apk" "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/$alpine_arch/$package.apk"; \
+    for package in zlib-1.4-r0 busybox-${busybox_version} busybox-binsh-${busybox_version} ssl_client-${busybox_version} libcrypto3-3.5.10-r0 libssl3-3.5.10-r0; do \
+        fetched=false; \
+        for mirror in dl-cdn dl-2 dl-3; do \
+            if wget -T 30 -q -O "$apk_dir/$package.apk" "https://$mirror.alpinelinux.org/alpine/v3.24/main/$alpine_arch/$package.apk"; then \
+                fetched=true; break; \
+            fi; \
+            echo "Download failed: $package ($alpine_arch) on $mirror.alpinelinux.org" >&2; \
+        done; \
+        test "$fetched" = true; \
     done; \
     printf '%s  %s\n' \
         "$zlib_sha" "$apk_dir/zlib-1.4-r0.apk" \
-        "$busybox_sha" "$apk_dir/busybox-1.37.0-r32.apk" \
-        "$binsh_sha" "$apk_dir/busybox-binsh-1.37.0-r32.apk" \
-        "$ssl_client_sha" "$apk_dir/ssl_client-1.37.0-r32.apk" \
+        "$busybox_sha" "$apk_dir/busybox-${busybox_version}.apk" \
+        "$binsh_sha" "$apk_dir/busybox-binsh-${busybox_version}.apk" \
+        "$ssl_client_sha" "$apk_dir/ssl_client-${busybox_version}.apk" \
         "$libcrypto_sha" "$apk_dir/libcrypto3-3.5.10-r0.apk" \
         "$libssl_sha" "$apk_dir/libssl3-3.5.10-r0.apk" | sha256sum -c -; \
     apk add --no-cache --no-network --upgrade \
         "$apk_dir/zlib-1.4-r0.apk" \
-        "$apk_dir/busybox-1.37.0-r32.apk" \
-        "$apk_dir/busybox-binsh-1.37.0-r32.apk" \
-        "$apk_dir/ssl_client-1.37.0-r32.apk" \
+        "$apk_dir/busybox-${busybox_version}.apk" \
+        "$apk_dir/busybox-binsh-${busybox_version}.apk" \
+        "$apk_dir/ssl_client-${busybox_version}.apk" \
         "$apk_dir/libcrypto3-3.5.10-r0.apk" \
         "$apk_dir/libssl3-3.5.10-r0.apk"; \
     rm -rf "$apk_dir"
