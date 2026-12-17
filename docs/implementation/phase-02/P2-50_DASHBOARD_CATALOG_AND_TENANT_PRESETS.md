@@ -1,7 +1,7 @@
 # P2-50 — Approved dashboard widget catalog and tenant presets
 
-Status: proposed Phase02 step; execution pending. Date: 2026-12-08.
-Source of status: [manifest](implementation.yaml); no completion is claimed.
+Status: [completed, implementer_verified](reports/P2-50_REPORT.md) on the isolated synthetic stack.
+Source of status: [manifest](implementation.yaml). Phase acceptance remains separate.
 Authority: [ADR-026](../../decisions/ADR-026-phase-02-registration-and-tenant-management.md).
 
 ## Objective and functional requirements
@@ -79,7 +79,7 @@ not silently passed, waived or counted as delivered by a fixture.
 
 Source-bound contracts/code/tests and required generated API/client/runbooks,
 scope/upgrade/recovery/privacy evidence, actual results and `reports/P2-50_REPORT.md`
-when execution begins. No execution report exists yet. A pure UI fake cannot
+record the isolated implementation. A pure UI fake cannot
 close a required real internal integration; missing capability stays blocked.
 
 Review_required: false. Normal implementer-verified step closure follows the

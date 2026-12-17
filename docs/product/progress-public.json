@@ -139,8 +139,8 @@
     "P2-46": "Verify the internal Apple adapter, subject continuity, relay address handling, browser callback and signing key lifecycle using synthetic data.",
     "P2-47": "Verify Facebook sign-in using the internal broker. Check active app-scoped identity, permissions and matching profile.",
     "P2-48": "Platform tenant lifecycle and first-administrator bootstrap. Implement minimum paginated platform tenant registry/create/detail and scoped suspend/archive/reactivate through explicitly protected manually granted management authority. No customer lookup, financial counts or blanket cross-tenant finance query. Planning only; required scope is internal L0/L1, not actual external delivery or hosted provider readiness.",
-    "P2-49": "Versioned brand publication and tenant capability policies. Implement separate versioned draft/validate/preview/publish/history/restore brand and registration/capability policy snapshots with immutable approved assets and explicit management publication authority. Planning only; required scope is internal L0/L1, not actual external delivery or hosted provider readiness.",
-    "P2-50": "Approved dashboard widget catalog and tenant presets. Deliver versioned approved widget/template catalog and own-tenant layout/order/visibility/default-template presets with bounded schema/parameters and safe synthetic preview. Planning only; required scope is internal L0/L1, not actual external delivery or hosted provider readiness.",
+    "P2-49": "Authorized publishers can preview, publish and restore approved branding, registration settings and capability policies.",
+    "P2-50": "Organizations can arrange approved dashboard sections without changing personal display preferences or access to financial data.",
     "P2-51": "Registration and tenant-management integration and readiness. Run full assigned L0/L1 registration/management/capture catalogue on real owned internal issuer/BFF/DB/browser, current API/client and both branded presentation destinations; preserve financial/identity/privacy regressions and nonce-owned cleanup. Planning only; required scope is internal L0/L1, not actual external delivery or hosted provider readiness."
   },
   "acceptance": {
@@ -553,6 +553,11 @@
       "accepted": true,
       "evidence": "maintainer-accepted-p2-49-configuration-publication",
       "revision": "694d0fe20500084c25f2fcf49e80eeabb74cfbe2"
+    },
+    "P2-50": {
+      "accepted": true,
+      "evidence": "implementer-verified-p2-50-dashboard-presets",
+      "revision": "994736dbbcff8e213003147d61f3d567ffeb309f"
     }
   },
   "report_summaries": {
@@ -638,7 +643,7 @@
     "P2-47": "Facebook sign-in verified on the isolated issuer. Linking requires fresh proof. Joining an organization requires an allowed method and explicit confirmation.",
     "P2-48": "Verified organization lifecycle, first administrator invitations and protected issue details on the isolated environment.",
     "P2-49": "Verified versioned drafts, private preview, publication and restoration under current permissions.",
-    "P2-50": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
+    "P2-50": "Verified private preview, draft publication, revision restoration and role navigation on an isolated test site.",
     "P2-51": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
     "P1-26": "Maintainer accepted Phase1 and P1-26 with load testing deferred.43 DoD obligations audited; consumer handoff and explicit provider/privacy/performance limits retained."
   },
@@ -872,6 +877,9 @@
     ],
     "P2-49": [
       "Checked public and private separation, immutable documents, concurrent updates, policy limits, current admission and restore quarantine."
+    ],
+    "P2-50": [
+      "Verified organization boundaries, current permissions, stale edits, recovery and mobile keyboard interaction."
     ]
   },
   "limitations": {
@@ -1183,7 +1191,7 @@
       "Isolated existing asset and registration catalog only. No new identity providers or live activation."
     ],
     "P2-50": [
-      "Draft pack and explicit phase execution gates remain. Actual later L2/L3 evidence is separate; no finance access follows from membership, brand or management."
+      "Role dashboards remain separate work. No rollout on the shared site."
     ],
     "P2-51": [
       "Draft pack and explicit phase execution gates remain. Actual later L2/L3 evidence is separate; no finance access follows from membership, brand or management."
@@ -1198,6 +1206,7 @@
     }
   ],
   "changelog": [
+    "2026-12-17: P2-50 verified in isolation. Shared review remains at 38 completed steps.",
     "2026-12-17: Maintainer accepted P2-37 and P2-49 for the isolated synthetic stack.",
     "2026-12-17: P2-37 and P2-49 verified in isolation. The separate review deployment covers 38 steps through P2-48.",
     "2026-12-17: Maintainer accepted P2-35, P2-36 and P2-48 for isolated synthetic use.",
@@ -1282,6 +1291,6 @@
   ],
   "development": {
     "current_phase": 2,
-    "checkpoint": "P2-49"
+    "checkpoint": "P2-50"
   }
 }

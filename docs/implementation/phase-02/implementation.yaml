@@ -587,7 +587,7 @@ tasks:
   report: reports/P2-49_REPORT.md
 - id: P2-50
   name: Approved dashboard widget catalog and tenant presets
-  status: pending
+  status: completed
   criticality: high
   review_required: false
   dependencies:
