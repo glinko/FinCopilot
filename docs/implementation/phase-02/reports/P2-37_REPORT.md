@@ -1,5 +1,7 @@
 # P2-37 — System administration console
 
+**Maintainer accepted on 2026-12-17** for the isolated scope.
+
 **Completed, implementer_verified** under the [step policy](../../STEP_ACCEPTANCE_POLICY.md) at 694d0fe2 on codex/p237-49-console-publication in p225-plaid. Baseline aa73afd1, 2026-12-17. Parallel steps explicitly assigned by the maintainer after acceptance of P2-35/36/48. Only isolated synthetic verification. Release aa73afd1 excludes this step. Direct Plaid and load tests remain deferred.
 
 ## Scope and evidence map
