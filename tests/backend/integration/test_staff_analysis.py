@@ -526,6 +526,13 @@ async def test_account_reviewer_does_not_gain_transaction_or_delegation_writes(s
     body, grant = await delegate(fixture, profile="account_reviewer", fields=ACCOUNT_FIELDS)
     assert grant.status_code == 200, grant.text
     specialist_headers = await fixture.login(fixture.specialist)
+    nav = await fixture.client.get(
+        "/api/v1/dashboard-presets/navigation", headers=specialist_headers
+    )
+    assert nav.status_code == 200
+    assert nav.json()["tools"] == [
+        {"profile": "account_reviewer", "key": "account_dashboard", "available": True}
+    ]
     accounts = await read(fixture, specialist_headers, "accounts")
     assert accounts.status_code == 200, accounts.text
     assert {row["id"] for row in accounts.json()["items"]} == {str(fixture.ledger[8].id)}
@@ -1060,7 +1067,7 @@ async def test_personal_navigation_tracks_current_delegation_only(staff_http):
     _, grant = await delegate(fixture)
     assert grant.status_code == 200
     assert await tools() == [
-        {"profile": "transaction_analyst", "key": "transaction_dashboard", "available": False}
+        {"profile": "transaction_analyst", "key": "transaction_dashboard", "available": True}
     ]
     _, revoked = await delegate(fixture, revision=grant.json()["revision"], active=False)
     assert revoked.status_code == 200

@@ -11,7 +11,9 @@ export default function OrganizationSettings() {
         </div>
       </div>
       <TenantMembers />
-      <CustomerEnrollmentAdmin />
+      <div id="enrollment">
+        <CustomerEnrollmentAdmin />
+      </div>
     </div>
   );
 }

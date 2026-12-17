@@ -112,7 +112,7 @@ it("checks the exact scope, template and widget permutation before mounting", ()
         tools: [
           {
             key: "transaction_dashboard",
-            profile: "transaction_analyst",
+            profile: "statistics_analyst",
             available: true,
           },
         ],

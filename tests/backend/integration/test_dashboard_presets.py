@@ -140,7 +140,13 @@ async def test_navigation_personal_scope_and_disabled_tools(tenant_db):
     db = tenant_db
     admin = await run(db, nav=True)
     assert admin["expanded"] == ["tenant_admin"]
-    assert [t["key"] for t in admin["tools"] if t["available"]] == ["members", "dashboard_presets"]
+    assert [t["key"] for t in admin["tools"] if t["available"]] == [
+        "admin_dashboard",
+        "members",
+        "dashboard_presets",
+        "account_dashboard",
+        "transaction_dashboard",
+    ]
     assert len(admin["tools"]) == 6 and admin["tools"][0]["key"] == "admin_dashboard"
     ordinary = await run(db, nav=True, user=0)
     assert ordinary["expanded"] == ordinary["tools"] == []
@@ -169,6 +175,9 @@ async def test_capability_loss_regrant_and_recovery_cannot_revive_layout(
         conn.execute(
             text("INSERT INTO app.configuration_ceiling VALUES(:t,1,true,false)"), {"t": target}
         )
+    off_nav = await run(db, nav=True)
+    assert not next(t["available"] for t in off_nav["tools"] if t["key"] == "dashboard_presets")
+    await denied(run(db, navigation(off_nav, [], "dashboard_presets"), True), "23514")
     off = await run(db)
     assert off["fallback"] and off["effective"] is None and not off["analytics_enabled"]
     await denied(run(db, request(off, "save", preset=layout())))
@@ -213,3 +222,59 @@ async def test_browser_generation_selector_and_csrf(tenant_db):
                     await client.post(path, json=cmd, headers={**h, key: value})
                 ).status_code == status
             assert (await client.post(path, json=cmd, headers=h)).status_code == 200
+
+
+async def test_exact_tenant_statistics_navigation_cannot_survive_revocation(
+    tenant_db, migration_engine
+):
+    db = tenant_db
+    actor = db[1][0].id
+    tenant = db[2][1]
+
+    async def tools():
+        return await run(db, nav=True, user=0)
+
+    assert (await tools())["tools"] == []
+    other = await run(db, nav=True, user=0, tenant=0)
+    try:
+        with migration_engine.begin() as conn:
+            receipt = conn.scalar(
+                text("SELECT app.operations_enroll(CAST(:scope AS jsonb))"),
+                {
+                    "scope": json.dumps(
+                        {
+                            "capability": "statistics_read",
+                            "scope_kind": "tenant",
+                            "tenant_id": str(tenant),
+                            "user_id": str(actor),
+                            "expected_revision": 0,
+                        }
+                    )
+                },
+            )
+        scoped = await tools()
+        assert scoped["tools"] == [
+            {"profile": "statistics_analyst", "key": "statistics_dashboard", "available": True}
+        ]
+        assert await run(db, nav=True, user=0, tenant=0) == other
+        await denied(
+            run(db, navigation(scoped, [], "transaction_dashboard"), True, user=0), "23514"
+        )
+        saved = await run(
+            db, navigation(scoped, ["statistics_analyst"], "statistics_dashboard"), True, user=0
+        )
+        assert saved["active_tool"] == "statistics_dashboard"
+        with migration_engine.begin() as conn:
+            conn.execute(
+                text("SELECT app.operations_revoke(CAST(:scope AS jsonb))"),
+                {"scope": json.dumps({"grant_id": receipt["grant_id"], "expected_revision": 1})},
+            )
+        revoked = await tools()
+        assert revoked["expanded"] == revoked["tools"] == [] and revoked["active_tool"] is None
+        await denied(run(db, navigation(saved, [], "statistics_dashboard"), True, user=0), "23514")
+    finally:
+        with migration_engine.begin() as conn:
+            conn.execute(
+                text("DELETE FROM app.operations_grants WHERE tenant_id=:t AND user_id=:u"),
+                {"t": tenant, "u": actor},
+            )

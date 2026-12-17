@@ -1,3 +1,4 @@
+import { verifyOrganizationOverview } from "./organization-overview.mjs";
 import { verifyDashboardPresets } from "./dashboard-presets.mjs";
 import { verifyPublication } from "./publication.mjs";
 // Two different real OIDC subjects and browser contexts, disposable issuer only.
@@ -373,6 +374,7 @@ export async function verifyPlatformRegistry({
     require,
     stage,
   });
+  await verifyOrganizationOverview(other, origin, require, stage);
   stage("save-filter");
   await page.reload();
   await page.locator("[name=q]").fill("estuary-test");

@@ -25,6 +25,7 @@ export const tools: Record<
   admin_dashboard: {
     profile: "tenant_admin",
     label: "Administrator dashboard",
+    href: "/organization",
   },
   members: {
     profile: "tenant_admin",
@@ -39,11 +40,17 @@ export const tools: Record<
   statistics_dashboard: {
     profile: "statistics_analyst",
     label: "Organization statistics",
+    href: "/staff/statistics",
   },
-  account_dashboard: { profile: "account_reviewer", label: "Account review" },
+  account_dashboard: {
+    profile: "account_reviewer",
+    label: "Account review",
+    href: "/staff/accounts",
+  },
   transaction_dashboard: {
     profile: "transaction_analyst",
     label: "Transaction analysis",
+    href: "/staff/transactions",
   },
 };
 

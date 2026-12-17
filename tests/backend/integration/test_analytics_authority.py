@@ -73,7 +73,8 @@ def guard(db, ledger):
         "p235_0063",
         "p236_0064",
         "p249_0065",
-        "p250_0066",  # Layout presets do not change financial ACLs.
+        "p250_0066",
+        "p234_0067",  # Navigation leaves financial ACLs intact.
     }
 
 
