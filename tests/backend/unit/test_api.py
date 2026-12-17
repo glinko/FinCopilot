@@ -127,6 +127,8 @@ def test_openapi_is_offline_stable_and_does_not_invent_financial_data():
         "/api/v1/operations/tenants/{tenant_id}/statistics",
         "/api/v1/operations/incidents",
         "/api/v1/operations/status",
+        "/api/v1/operations/tenant",
+        "/api/v1/platform-management/tenants/{tenant_id}/configuration",
         "/api/v1/platform-management/context",
         "/api/v1/platform-management/tenants",
         "/api/v1/platform-management/tenants/{tenant_id}",

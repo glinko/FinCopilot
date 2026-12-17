@@ -49,6 +49,7 @@ async def operation(
         # Selected tenant, current generation and POST CSRF are checked here.
         # Never resolve source Owner scope or substitute the recipient identity.
         async with recipient_operation(request, principal, tenant) as context:
+            await analytics_scope.require_dashboard(context)
             yield context
     except FinancialAccessDenied:
         raise HTTPException(404) from None

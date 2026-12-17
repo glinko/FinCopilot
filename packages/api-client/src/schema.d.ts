@@ -1499,6 +1499,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/operations/tenant": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Technical Tenant
+         * @description Expose lifecycle availability only to a separately authorized operator.
+         */
+        get: operations["read_technical_tenant"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/operations/tenants/{tenant_id}/statistics": {
         parameters: {
             query?: never;
@@ -1682,6 +1702,24 @@ export interface paths {
         get: operations["read_current_brand_publication"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform-management/tenants/{tenant_id}/configuration": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read */
+        get: operations["read_tenant_configuration"];
+        put?: never;
+        /** Write */
+        post: operations["change_tenant_configuration"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3538,6 +3576,68 @@ export interface components {
              * @enum {string}
              */
             tax_review_status: "not_reviewed" | "candidate" | "excluded" | "professional_review_needed";
+        };
+        /** ConfigurationChange */
+        ConfigurationChange: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "save" | "preview" | "publish" | "restore";
+            /** Draft Revision */
+            draft_revision: number;
+            /** Expected Revision */
+            expected_revision: number;
+            /** Proof */
+            proof: string;
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "branding" | "policy" | "recovery";
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+            /** Restore Revision */
+            restore_revision?: number | null;
+            snapshot?: components["schemas"]["ConfigurationSnapshot"] | null;
+            /** Tenant Revision */
+            tenant_revision: number;
+        };
+        /** ConfigurationPublication */
+        ConfigurationPublication: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Published */
+            published: boolean;
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "branding" | "policy" | "recovery" | "legacy" | "withdrawn";
+            /** Revision */
+            revision: number;
+            snapshot: components["schemas"]["ConfigurationSnapshot"];
+        };
+        /** ConfigurationResult */
+        ConfigurationResult: {
+            /** Draft Revision */
+            draft_revision: number;
+            /** Expires At */
+            expires_at: string | null;
+            preview: components["schemas"]["ConfigurationSnapshot"] | null;
+            /** Revision */
+            revision: number;
+        };
+        /** ConfigurationSnapshot */
+        ConfigurationSnapshot: {
+            brand: components["schemas"]["PublicBrandPayload"];
+            capabilities: components["schemas"]["TenantCapabilities"];
         };
         /** Consent */
         Consent: {
@@ -6005,6 +6105,33 @@ export interface components {
              */
             user_id: string;
         };
+        /** PublicationConfiguration */
+        PublicationConfiguration: {
+            /**
+             * Catalog Version
+             * @constant
+             */
+            catalog_version: 1;
+            ceiling: components["schemas"]["TenantCapabilities"];
+            current: components["schemas"]["ConfigurationSnapshot"] | null;
+            documents: components["schemas"]["EnrollmentDocuments"];
+            draft: components["schemas"]["ConfigurationSnapshot"] | null;
+            /** Draft Revision */
+            draft_revision: number;
+            /** History */
+            history: components["schemas"]["ConfigurationPublication"][];
+            /** Proof */
+            proof: string;
+            /** Publication Revision */
+            publication_revision: number;
+            /**
+             * Tenant Id
+             * Format: uuid
+             */
+            tenant_id: string;
+            /** Tenant Revision */
+            tenant_revision: number;
+        };
         /** PublicationView */
         PublicationView: {
             payload: components["schemas"]["PublicBrandPayload"];
@@ -7852,6 +7979,28 @@ export interface components {
              * @constant
              */
             worker: "unknown";
+        };
+        /** TechnicalTenant */
+        TechnicalTenant: {
+            /** Display Name */
+            display_name: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "active" | "suspended" | "archived";
+            /**
+             * Technical Condition
+             * @enum {string}
+             */
+            technical_condition: "healthy" | "failing" | "unknown";
+        };
+        /** TenantCapabilities */
+        TenantCapabilities: {
+            /** Customer Registration */
+            customer_registration: boolean;
+            /** Dashboard Analytics */
+            dashboard_analytics: boolean;
         };
         /** TenantConfiguration */
         TenantConfiguration: {
@@ -16317,6 +16466,91 @@ export interface operations {
             };
         };
     };
+    read_technical_tenant: {
+        parameters: {
+            query: {
+                tenant_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TechnicalTenant"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     read_tenant_statistics: {
         parameters: {
             query?: never;
@@ -17358,6 +17592,180 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublicationView"] | null;
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    read_tenant_configuration: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicationConfiguration"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    change_tenant_configuration: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfigurationChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfigurationResult"];
                 };
             };
             /** @description Bad Request */

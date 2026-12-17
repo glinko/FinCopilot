@@ -544,6 +544,7 @@ def main(
                 "entry-checks",
                 [
                     "tests/backend/integration/test_public_brand.py",
+                    "tests/backend/integration/test_tenant_configuration.py",
                     "tests/backend/integration/test_customer_enrollment.py",
                 ],
             )

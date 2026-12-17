@@ -3,11 +3,13 @@
 import math
 import time
 from typing import Annotated, Literal
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from prometheus_client import Gauge
 from sqlalchemy.exc import DBAPIError
 
+from fincopilot_api import platform_tenants
 from fincopilot_api.browser_tenants import locked_session
 from fincopilot_api.contracts import ApiModel, ErrorEnvelope
 from fincopilot_api.identity import Principal
@@ -119,5 +121,49 @@ async def status(
             generation(request, locked.data)
             async with operations_context(locked.database, principal, "technical_read"):
                 return project_technical(request.app.state.telemetry, time.time())
+    except (DBAPIError, ManagementDenied, ManagementConflict) as exc:
+        raise closed(exc) from None
+
+
+class TechnicalTenant(ApiModel):
+    display_name: str
+    status: platform_tenants.Status
+    technical_condition: Literal["healthy", "failing", "unknown"]
+
+
+@router.get("/api/v1/operations/tenant", operation_id="read_technical_tenant")
+async def technical_tenant(
+    request: Request,
+    response: Response,
+    principal: Annotated[Principal, Depends(require_principal)],
+    tenant_id: UUID,
+) -> TechnicalTenant:
+    """Expose lifecycle availability only to a separately authorized operator."""
+    settings = request.app.state.settings
+    if settings.app_env != "development" or settings.data_mode != "synthetic":
+        raise HTTPException(404)
+    if len(request.query_params.multi_items()) != 1:
+        raise HTTPException(400)
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    try:
+        async with locked_session(request, principal) as locked:
+            generation(request, locked.data)
+            async with (
+                operations_context(locked.database, principal, "technical_read"),
+                operations_context(locked.database, principal, "finding_read", tenant_id),
+            ):
+                tenant = await platform_tenants.call(
+                    locked.database,
+                    principal,
+                    "detail",
+                    platform_tenants.PlatformTenant,
+                    tenant_id=tenant_id,
+                )
+                return TechnicalTenant(
+                    display_name=tenant.display_name,
+                    status=tenant.status,
+                    technical_condition="healthy" if tenant.status == "active" else "failing",
+                )
     except (DBAPIError, ManagementDenied, ManagementConflict) as exc:
         raise closed(exc) from None

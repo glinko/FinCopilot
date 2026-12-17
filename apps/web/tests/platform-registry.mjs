@@ -1,3 +1,4 @@
+import { verifyPublication } from "./publication.mjs";
 // Two different real OIDC subjects and browser contexts, disposable issuer only.
 export async function verifyPlatformRegistry({
   context,
@@ -161,6 +162,109 @@ export async function verifyPlatformRegistry({
   await openEstuary();
   await detail("draft");
   await operations(true);
+  stage("operations-console");
+  const listing = await api(
+    page,
+    "/api/v1/platform-management/tenants?q=estuary-test",
+    {
+      headers: {
+        "X-Session-Generation": (await session(page)).session_generation,
+      },
+    },
+  );
+  require(
+    listing.status === 200 &&
+      listing.data.items.length === 1 &&
+      listing.data.items[0].slug === "estuary-test",
+  );
+  const tenant = listing.data.items[0].tenant_id;
+  const consoleUrl = origin + "/operations";
+  const consoleDenied = async (target) => {
+    await target
+      .getByText("Service health access is unavailable.", { exact: true })
+      .waitFor();
+    await target
+      .getByText("Incident access is unavailable.", { exact: true })
+      .waitFor();
+    require((await target.getByLabel("Organization reference").count()) === 0);
+    require(
+      (await target
+        .getByRole("heading", { name: "Restore review" })
+        .count()) === 0,
+    );
+  };
+  await other.goto(consoleUrl);
+  await consoleDenied(other);
+  await page.goto(consoleUrl);
+  await page.getByText(/No restore review incident/).waitFor();
+  await page.getByRole("heading", { name: "Usage", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "Runbooks", exact: true }).waitFor();
+  await checkLayout(page);
+  stage("operations-tenant");
+  await page.getByLabel("Organization reference").fill(tenant);
+  await page.keyboard.press("Tab");
+  require(
+    await button(page, "Check organization").evaluate(
+      (el) =>
+        el === document.activeElement &&
+        getComputedStyle(el).outlineStyle !== "none",
+    ),
+  );
+  await page.keyboard.press("Enter");
+  const scoped = page.getByRole("region", {
+    name: "Tenant operations",
+    exact: true,
+  });
+  await scoped.getByRole("heading", { name: "Estuary", exact: true }).waitFor();
+  await scoped.getByText("failing", { exact: true }).waitFor();
+  stage("operations-incident");
+  control("registry_incident_open");
+  await click("Refresh status");
+  await page.getByText(/Grants remain in quarantine/).waitFor();
+  require((await button(page, "Resolve incident").count()) === 0);
+  const size = page.viewportSize() ?? { width: 1280, height: 900 };
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await checkLayout(page);
+  }
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "200%";
+  });
+  await checkLayout(page);
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "";
+  });
+  await page.setViewportSize(size);
+  const send = async (name, state) => {
+    const [response] = await Promise.all([
+      page.waitForResponse(
+        (r) =>
+          new URL(r.url()).pathname === "/api/v1/operations/incidents" &&
+          r.request().method() === "POST",
+      ),
+      click(name),
+    ]);
+    require(response.status() === 200);
+    const record = await response.json();
+    require(record.code === "restore_review" && record.state === state);
+    await page
+      .getByText("Revision " + record.revision, { exact: false })
+      .waitFor();
+    await page.getByText("Incident updated.", { exact: true }).waitFor();
+  };
+  await send("Acknowledge", "acknowledged");
+  await send("Assign to me", "acknowledged");
+  await send("Start work", "in_progress");
+  await page.getByLabel("Team note").selectOption("investigating");
+  await send("Add sanitized note", "in_progress");
+  await page.getByText("Recent incident history", { exact: true }).click();
+  await page.getByText(/Added note · Investigating/).waitFor();
+  control("registry_incident_clear");
+  await click("Refresh status");
+  await send("Resolve incident", "resolved");
+  await page.goto(url);
+  await openEstuary();
+  await detail("draft");
   stage("finding-assign");
   const assigned = await action("Assign to me");
   require(
@@ -247,6 +351,18 @@ export async function verifyPlatformRegistry({
       })
     ).status === 404,
   );
+  await verifyPublication({
+    context,
+    page,
+    other,
+    origin,
+    control,
+    require,
+    session,
+    api,
+    stage,
+    tenant,
+  });
   stage("save-filter");
   await page.reload();
   await page.locator("[name=q]").fill("estuary-test");
@@ -316,7 +432,12 @@ export async function verifyPlatformRegistry({
       0,
   );
   stage("finding-revocation");
+  await page.goto(consoleUrl);
+  await page.getByRole("heading", { name: "Restore review" }).waitFor();
   control("registry_findings_revoke");
+  await click("Refresh status");
+  await consoleDenied(page);
+  await page.goto(url);
   await openEstuary();
   await detail("active");
   await denied();

@@ -134,6 +134,12 @@ def digest(*parts: object) -> str:
     return hashlib.sha256(encoded.encode()).hexdigest()
 
 
+async def require_dashboard(context: VerifiedTenantTransaction) -> None:
+    """A tenant switch may narrow dashboard access, never authorize a source."""
+    if await context.session.scalar(text("SELECT app.tenant_dashboard_enabled()")) is not True:
+        raise FinancialAccessDenied()
+
+
 def require(context: VerifiedTenantTransaction, tenant: TenantScope | None = None) -> None:
     try:
         context.require_scope(tenant or context.scope)

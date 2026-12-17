@@ -1,0 +1,157 @@
+.ops-console {
+  max-width: 74rem;
+  margin: auto;
+  padding: clamp(1rem, 4vw, 3rem);
+  color: #152e46;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.ops-console :is(header, .ops-line, .ops-actions, form, dl > div) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+.ops-console :is(header, .ops-line, dl > div) {
+  justify-content: space-between;
+}
+.ops-console header {
+  border-bottom: 1px solid #cbd6df;
+  padding-bottom: 1rem;
+  color: #415b70;
+}
+.ops-console header a {
+  font-weight: 700;
+  color: #174d73;
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+}
+.ops-console > .ops-line {
+  margin: 1.8rem 0;
+}
+.ops-console h1 {
+  font-weight: 650;
+  font-size: clamp(1.65rem, 4vw, 2.4rem);
+  letter-spacing: -0.035em;
+}
+.ops-console h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 1.25rem;
+  font-weight: 620;
+  margin-bottom: 0.8rem;
+}
+.ops-console h3 {
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+.ops-console section {
+  border: 1px solid #dae3ec;
+  border-radius: 1rem;
+  padding: clamp(0.9rem, 2vw, 1.5rem);
+  background: white;
+  min-width: 0;
+}
+.ops-console .ops-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.ops-console p,
+.ops-console li {
+  margin: 0.75rem 0;
+  color: #415b70;
+}
+.ops-console :is([role="alert"], [data-state="unavailable"]) {
+  color: #9b3024;
+}
+.ops-console [data-state="ready"] {
+  color: #006351;
+}
+.ops-console [data-state="stale"] {
+  color: #834104;
+}
+.ops-console [data-state="unknown"] {
+  color: #526378;
+}
+.ops-console dl > div {
+  padding: 0.65rem 0;
+  border-bottom: 1px solid #dbe3ed;
+}
+.ops-console dd {
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.ops-console button,
+.ops-console input,
+.ops-console select {
+  min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid #71829a;
+  border-radius: 0.6rem;
+  padding: 0.55rem 0.8rem;
+  color: inherit;
+  background: white;
+  font: inherit;
+}
+.ops-console button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  justify-content: center;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ops-console button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.ops-console .ops-primary {
+  background: #15496f;
+  border-color: #15496f;
+  color: white;
+}
+.ops-console button:hover:not(:disabled) {
+  background: #e3f1ff;
+  color: #123552;
+}
+.ops-console form {
+  align-items: end;
+  margin: 1rem 0;
+}
+.ops-console label {
+  min-width: 0;
+  flex: 1 1 12rem;
+  display: grid;
+  gap: 0.3rem;
+}
+.ops-console details {
+  border-top: 1px solid #dbe3ed;
+  margin-top: 0.8rem;
+}
+.ops-console summary {
+  min-height: 44px;
+  padding: 0.7rem 0;
+  font-weight: 600;
+  color: #174d73;
+  cursor: pointer;
+}
+.ops-console :focus-visible {
+  outline: 3px solid #005f92;
+  outline-offset: 3px;
+}
+@media (max-width: 55rem) {
+  .ops-console .ops-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 32rem) {
+  .ops-console form > *,
+  .ops-console button {
+    width: 100%;
+    flex-basis: 100%;
+  }
+}

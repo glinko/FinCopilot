@@ -2823,6 +2823,199 @@
         "title": "ClassificationWrite",
         "type": "object"
       },
+      "ConfigurationChange": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "save",
+              "preview",
+              "publish",
+              "restore"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "draft_revision": {
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Draft Revision",
+            "type": "integer"
+          },
+          "expected_revision": {
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Expected Revision",
+            "type": "integer"
+          },
+          "proof": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Proof",
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "branding",
+              "policy",
+              "recovery"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "restore_revision": {
+            "anyOf": [
+              {
+                "maximum": 2147483647.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Restore Revision"
+          },
+          "snapshot": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConfigurationSnapshot"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tenant_revision": {
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Tenant Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "action",
+          "request_id",
+          "expected_revision",
+          "draft_revision",
+          "tenant_revision",
+          "proof",
+          "reason"
+        ],
+        "title": "ConfigurationChange",
+        "type": "object"
+      },
+      "ConfigurationPublication": {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "published": {
+            "title": "Published",
+            "type": "boolean"
+          },
+          "reason": {
+            "enum": [
+              "branding",
+              "policy",
+              "recovery",
+              "legacy",
+              "withdrawn"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "revision": {
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/ConfigurationSnapshot"
+          }
+        },
+        "required": [
+          "revision",
+          "published",
+          "at",
+          "reason",
+          "snapshot"
+        ],
+        "title": "ConfigurationPublication",
+        "type": "object"
+      },
+      "ConfigurationResult": {
+        "additionalProperties": false,
+        "properties": {
+          "draft_revision": {
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Draft Revision",
+            "type": "integer"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "preview": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConfigurationSnapshot"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "revision": {
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision",
+          "draft_revision",
+          "preview",
+          "expires_at"
+        ],
+        "title": "ConfigurationResult",
+        "type": "object"
+      },
+      "ConfigurationSnapshot": {
+        "additionalProperties": false,
+        "properties": {
+          "brand": {
+            "$ref": "#/components/schemas/PublicBrandPayload"
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/TenantCapabilities"
+          }
+        },
+        "required": [
+          "brand",
+          "capabilities"
+        ],
+        "title": "ConfigurationSnapshot",
+        "type": "object"
+      },
       "Consent": {
         "additionalProperties": false,
         "properties": {
@@ -9316,6 +9509,93 @@
         "title": "PublicBrandView",
         "type": "object"
       },
+      "PublicationConfiguration": {
+        "additionalProperties": false,
+        "properties": {
+          "catalog_version": {
+            "const": 1,
+            "title": "Catalog Version",
+            "type": "integer"
+          },
+          "ceiling": {
+            "$ref": "#/components/schemas/TenantCapabilities"
+          },
+          "current": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConfigurationSnapshot"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "documents": {
+            "$ref": "#/components/schemas/EnrollmentDocuments"
+          },
+          "draft": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConfigurationSnapshot"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "draft_revision": {
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Draft Revision",
+            "type": "integer"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/ConfigurationPublication"
+            },
+            "maxItems": 25,
+            "title": "History",
+            "type": "array"
+          },
+          "proof": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Proof",
+            "type": "string"
+          },
+          "publication_revision": {
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Publication Revision",
+            "type": "integer"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "tenant_revision": {
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Tenant Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "tenant_revision",
+          "proof",
+          "publication_revision",
+          "draft_revision",
+          "catalog_version",
+          "ceiling",
+          "draft",
+          "current",
+          "history",
+          "documents"
+        ],
+        "title": "PublicationConfiguration",
+        "type": "object"
+      },
       "PublicationView": {
         "additionalProperties": false,
         "properties": {
@@ -13646,6 +13926,60 @@
           "process_budget_denials"
         ],
         "title": "TechnicalStatus",
+        "type": "object"
+      },
+      "TechnicalTenant": {
+        "additionalProperties": false,
+        "properties": {
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "active",
+              "suspended",
+              "archived"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "technical_condition": {
+            "enum": [
+              "healthy",
+              "failing",
+              "unknown"
+            ],
+            "title": "Technical Condition",
+            "type": "string"
+          }
+        },
+        "required": [
+          "display_name",
+          "status",
+          "technical_condition"
+        ],
+        "title": "TechnicalTenant",
+        "type": "object"
+      },
+      "TenantCapabilities": {
+        "additionalProperties": false,
+        "properties": {
+          "customer_registration": {
+            "title": "Customer Registration",
+            "type": "boolean"
+          },
+          "dashboard_analytics": {
+            "title": "Dashboard Analytics",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "customer_registration",
+          "dashboard_analytics"
+        ],
+        "title": "TenantCapabilities",
         "type": "object"
       },
       "TenantConfiguration": {
@@ -27575,6 +27909,110 @@
         ]
       }
     },
+    "/api/v1/operations/tenant": {
+      "get": {
+        "description": "Expose lifecycle availability only to a separately authorized operator.",
+        "operationId": "read_technical_tenant",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "tenant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Tenant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TechnicalTenant"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Technical Tenant",
+        "tags": [
+          "operations"
+        ]
+      }
+    },
     "/api/v1/operations/tenants/{tenant_id}/statistics": {
       "get": {
         "operationId": "read_tenant_statistics",
@@ -28986,6 +29424,220 @@
         "summary": "Current",
         "tags": [
           "published-tenant-entry"
+        ]
+      }
+    },
+    "/api/v1/platform-management/tenants/{tenant_id}/configuration": {
+      "get": {
+        "operationId": "read_tenant_configuration",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tenant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Tenant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicationConfiguration"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Read",
+        "tags": [
+          "tenant-configuration"
+        ]
+      },
+      "post": {
+        "operationId": "change_tenant_configuration",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tenant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Tenant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfigurationChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigurationResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Write",
+        "tags": [
+          "tenant-configuration"
         ]
       }
     },

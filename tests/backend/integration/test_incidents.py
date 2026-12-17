@@ -200,6 +200,24 @@ async def test_http_command_csrf_revision_and_no_data_echo(issue):
     db = issue
     async with browser(db, db.manager) as view:
         h = browser_headers(view.proof)
+        # Technical access is independent of finding and registry authority.
+        endpoint = "/api/v1/operations/tenant"
+        params = {"tenant_id": db.target}
+        assert (await view.client.get(endpoint, params=params, headers=h)).status_code == 404
+        grant(db, db.manager, "technical_read")
+        observation = await view.client.get(endpoint, params=params, headers=h)
+        assert observation.status_code == 200
+        assert observation.headers["cache-control"] == "no-store"
+        assert observation.json() == {
+            "display_name": db.original["display_name"],
+            "status": "suspended",
+            "technical_condition": "failing",
+        }
+        foreign = {"tenant_id": str(db.tenants[1])}
+        assert (await view.client.get(endpoint, params=foreign, headers=h)).status_code == 404
+        assert (
+            await view.client.get(endpoint, params={**params, "q": "x"}, headers=h)
+        ).status_code == 400
         result = await view.client.get(PATH, params={"tenant_id": db.target}, headers=h)
         assert result.status_code == 200
         row = first(result.json())

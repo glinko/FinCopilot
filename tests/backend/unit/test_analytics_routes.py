@@ -118,6 +118,10 @@ def install_ports(monkeypatch, *, failure=None):
             raise failure
         return OwnerSelection(query, SCOPE, (UUID(int=101),), "a" * 64, "b" * 64)
 
+    async def enabled(actual):
+        assert actual is context
+
+    monkeypatch.setattr(routes.analytics_scope, "require_dashboard", enabled)
     monkeypatch.setattr(routes, "recipient_operation", operation)
     monkeypatch.setattr(routes.analytics_scope, "select_owner", selected)
     return context, observed
@@ -409,3 +413,15 @@ async def test_comparison_http_rejects_datetime_and_epoch_coercion_before_financ
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "validation_error"
     assert observed == []
+
+
+async def test_disabled_dashboard_denies_before_owner_selection(monkeypatch):
+    _, observed = install_ports(monkeypatch)
+
+    async def denied(context):
+        raise routes.FinancialAccessDenied()
+
+    monkeypatch.setattr(routes.analytics_scope, "require_dashboard", denied)
+    response = await post(application(authenticated=True), "spending")
+    assert response.status_code == 404
+    assert [name for name, _ in observed] == ["transaction"]

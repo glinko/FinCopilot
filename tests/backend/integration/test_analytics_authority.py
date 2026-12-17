@@ -71,7 +71,8 @@ def guard(db, ledger):
         "p248_0060",  # Platform lifecycle preserves financial functions and ACLs.
         "p235_0062",  # Isolated statistics preserve financial contracts.
         "p235_0063",
-        "p236_0064",  # Operational records leave financial ACLs unchanged.
+        "p236_0064",
+        "p249_0065",  # Publication does not change financial ACLs.
     }
 
 

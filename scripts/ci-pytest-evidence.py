@@ -2040,6 +2040,16 @@ WORKER_TASK_CHECK_IDENTITIES = (
     | ANALYTICS_JOB_BROKER_IDENTITIES
 )
 ENTRY_CASES = {
+    "test_tenant_configuration": (
+        "test_private_preview_and_safe_versioned_publish_restore",
+        "test_exact_target_and_draft_conflicts",
+        "test_ceiling_restrictions_restore_and_direct_acl",
+        "test_db_rejects_unsafe_snapshot_and_forged_capabilities",
+        "test_revocation_fences_draft_and_retry",
+        "test_http_configuration_session_and_documents",
+        "test_live_agreement_drift_blocks_even_prepared_publish",
+        "test_governed_restore_quarantine_does_not_revive_entitlements",
+    ),
     "test_public_brand": (
         "test_publications_are_distinct_from_settings_private_drafts_and_membership",
         "test_customer_tenant_admin_and_other_management_scope_cannot_publish",

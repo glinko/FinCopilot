@@ -21,6 +21,7 @@ SOURCE = ROOT / "scripts/verify-backend.py"
 TREE = ast.parse(SOURCE.read_text(encoding="utf-8"))
 ENTRY_PATHS = [
     "tests/backend/integration/test_public_brand.py",
+    "tests/backend/integration/test_tenant_configuration.py",
     "tests/backend/integration/test_customer_enrollment.py",
 ]
 

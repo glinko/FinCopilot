@@ -108,6 +108,10 @@ def recipient_http(settings, monkeypatch):
     def no_owner(*args, **kwargs):
         raise AssertionError("Recipient route must never enter source Owner resolver")
 
+    async def enabled(actual):
+        assert actual is context
+
+    monkeypatch.setattr(routes.analytics_scope, "require_dashboard", enabled)
     monkeypatch.setattr(routes, "recipient_operation", operation)
     monkeypatch.setattr(analytics_scope, "select_recipient", select)
     monkeypatch.setattr(analytics_scope, "recipient_summary", summary)
@@ -288,3 +292,15 @@ def test_schema_uses_closed_selected_grant_contracts_only():
         assert schemas[name]["additionalProperties"] is False
     assert schemas["RecipientEvidencePageRequest"]["properties"]["limit"]["maximum"] == 25
     assert schemas["RecipientEvidencePageRequest"]["properties"]["offset"]["maximum"] == 100
+
+
+def test_disabled_dashboard_denies_before_recipient_selection(recipient_http, monkeypatch):
+    client, headers, selection, _, calls = recipient_http
+
+    async def denied(context):
+        raise routes.FinancialAccessDenied()
+
+    monkeypatch.setattr(analytics_scope, "require_dashboard", denied)
+    response = client.post(BASE + "/summary", headers=headers, json=selection)
+    assert response.status_code == 404
+    assert calls == ["recipient"]

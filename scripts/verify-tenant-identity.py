@@ -2384,6 +2384,21 @@ elif REGISTRY_MODE and cmd in ({'op':'registry_findings'},{'op':'registry_findin
  else:
   sql="SELECT app.operations_revoke(jsonb_build_object('grant_id',id,'expected_revision',revision)) FROM app.operations_grants WHERE user_id="+actor+" AND status='active' AND ((scope_kind='tenant' AND tenant_id="+target+" AND capability IN ('finding_read','finding_write')) OR (scope_kind='platform' AND tenant_id IS NULL AND capability IN ('technical_read','incident_read','incident_write')));"
  compose('exec','-T','postgres','psql','-U','fincopilot_migrator','-d','fincopilot_demo','-X','-v','ON_ERROR_STOP=1',stdin=sql)
+elif REGISTRY_MODE and cmd in ({'op':'registry_incident_open'},{'op':'registry_incident_clear'},{'op':'registry_publication'},{'op':'registry_publication_revoke'}):
+ actor="(SELECT id FROM app.users WHERE oidc_issuer='http://localhost:18080/realms/fincopilot-dev' AND oidc_subject='"+SUBJECT+"')"
+ incident=cmd['op'].startswith('registry_incident')
+ slug='fincopilot' if incident else 'estuary-test'
+ target="(SELECT id FROM app.tenants WHERE slug='"+slug+"' AND status='active')"
+ where=" WHERE user_id="+actor+" AND tenant_id="+target+" AND capability='configuration_publish' AND scope_kind='tenant'"
+ def enroll_config(rev):
+  return "SELECT app.platform_management_enroll(jsonb_build_object('user_id',"+actor+",'capability','configuration_publish','scope_kind','tenant','tenant_id',"+target+",'expected_revision',"+str(rev)+"));"
+ if cmd['op']=='registry_incident_open':
+  sql=enroll_config(0)+"UPDATE app.platform_management_grants SET status='quarantined', revision=revision+1"+where+" AND status='active' AND revision=1;"
+ elif cmd['op']=='registry_publication':
+  sql=enroll_config(0)
+ else:
+  sql=(enroll_config(2) if incident else '')+"SELECT app.platform_management_revoke(jsonb_build_object('grant_id',id,'expected_revision',revision)) FROM app.platform_management_grants"+where+" AND status='active';"
+ compose('exec','-T','postgres','psql','-U','fincopilot_migrator','-d','fincopilot_demo','-X','-v','ON_ERROR_STOP=1',stdin='BEGIN;'+sql+'COMMIT;')
 elif REGISTRY_MODE and cmd == {'op':'registry_statistics'}:
  actor="(SELECT id FROM app.users WHERE oidc_issuer='http://localhost:18080/realms/fincopilot-dev' AND oidc_subject='"+SUBJECT+"')"
  target="(SELECT id FROM app.tenants WHERE slug='estuary-test' AND status='active')"

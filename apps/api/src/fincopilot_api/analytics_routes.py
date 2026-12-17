@@ -138,6 +138,7 @@ async def owner_operation(
 ) -> AsyncIterator[tuple[VerifiedTenantTransaction, OwnerSelection]]:
     try:
         async with recipient_operation(request, principal, tenant) as context:
+            await analytics_scope.require_dashboard(context)
             yield context, await analytics_scope.select_owner(context, query)
     except FinancialAccessDenied:
         raise HTTPException(404) from None
