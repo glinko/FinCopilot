@@ -117,7 +117,7 @@
     "P2-26": "Shared presentation contracts with one persisted principal-wide preference across tenant contexts; new users MODERN after availability, existing users CLASSIC until explicit switch.",
     "P2-27": "MODERN Present and Past desktop and mobile. Deliver the first useful MODERN Present/Past slice on shared APIs after the first verified CLASSIC Personal dashboard. Do not wait for every Classic chart; later contexts extend the same shared components.",
     "P2-28": "Quiltt MX and Finicity Sandbox capability contracts. Reconcile each upstream through Quiltt against actual owned Sandbox configuration, pinned transport/schema, allowed products, rights and cost limits; keep configuration evidence separate from app connectivity.",
-    "P2-29": "Quiltt MX and Finicity connect and canonical ingestion. Extend the existing protected Sandbox reader/Connector lifecycle for approved MX and Finicity origins: connect, server verification, discovery, initial/history/incremental acquisition and authorized local reads.",
+    "P2-29": "Connect one selected source through Quiltt and import its authorized accounts, balances and transactions.",
     "P2-30": "MX and Finicity hosted Sandbox evidence and handoff. Prove browser-to-Quiltt-to-backend-to-PostgreSQL-to-API/UI separately for MX and Finicity. Record per-upstream connect, canonical import, history, lifecycle, cleanup and unsupported scenarios.",
     "P2-31": "Tenant participant and role management with deactivation/reactivation and last-admin protection; no permanent removal, identity deletion or financial ownership transfer.",
     "P2-32": "Administrators can invite a participant through a private test inbox.",
@@ -583,6 +583,11 @@
       "accepted": true,
       "evidence": "maintainer-accepted-p2-28-capabilities",
       "revision": "a6fe38fc15a4c4eb6e8329dd56cc3c80c5c3e4f0"
+    },
+    "P2-29": {
+      "accepted": true,
+      "evidence": "implementer-verified-p2-29-quiltt-ingestion",
+      "revision": "ad9189502e2615748f51163635380e12d3047eb3"
     }
   },
   "report_summaries": {
@@ -645,7 +650,7 @@
     "P2-26": "Verified account-wide presentation metadata and shared contracts, now reused by the first P2-27 consumer. Hosted Modern remains unavailable until separate protected activation; tenant presets and whole-phase parity retain their own tasks.",
     "P2-27": "Verified first shared Modern Present/Past, canonical routes and financial DOM, principal-wide preference, explicit Save/Discard/Cancel, concurrent-write protection and Classic fallback. Same financial APIs/components; The original unavailable Future slice is extended by verified P2-20; PROFESSIONAL remains unavailable. Hosted activation and whole-phase parity are separate.",
     "P2-28": "Confirmed the MX and Finicity schema. Recheck the dedicated test connector before connecting any bank.",
-    "P2-29": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-29": "Verified separate MX and Finicity paths with simulated bank responses. Both are off by default.",
     "P2-30": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-31": "Verified bounded selected-tenant participants and confirmed role/status changes with current browser/administrator checks, revision/idempotency and atomic last-admin protection. Self-demotion rotates browser authority; off/on does not revive old staff/job grants. Financial facts and ownership remain separate. Current full synthetic checks pass; no runtime activation.",
     "P2-32": "The intended account can accept once. Invitations expire after 24 hours and can be canceled.",
@@ -920,6 +925,9 @@
     ],
     "P2-28": [
       "Verified the schema, origin isolation, permissions, exact amounts and pagination with synthetic tests."
+    ],
+    "P2-29": [
+      "Checked consent, provider substitution, account repair, exact amounts, signed test notifications, retries and withdrawal."
     ]
   },
   "limitations": {
@@ -1149,7 +1157,7 @@
       "No bank connected. Product settings, costs and actual history remain separate from schema support."
     ],
     "P2-29": [
-      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+      "Recheck configuration, rights and costs before connecting a test bank. Hosted verification and cleanup are pending for both providers."
     ],
     "P2-30": [
       "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
@@ -1246,6 +1254,7 @@
     }
   ],
   "changelog": [
+    "2026-12-18: P2-29 passed isolated ingestion checks. External bank connections remain off.",
     "2026-12-18: P2-28 accepted with a configuration recheck before any test bank connection.",
     "2026-12-18: Verified MX and Finicity schema contracts. Both new connections remain disabled.",
     "2026-12-18: Maintainer accepted P2-51 for the isolated synthetic stack.",
@@ -1338,6 +1347,6 @@
   ],
   "development": {
     "current_phase": 2,
-    "checkpoint": "P2-28"
+    "checkpoint": "P2-29"
   }
 }

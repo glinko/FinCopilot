@@ -93,3 +93,32 @@ a matching complete post-connect inventory for the same attempt. It does not
 measure elapsed time or validate external grants. Only a trusted caller can
 establish freshness, current quota, cost, consent and exclusive ownership.
 No execution grant is issued. The application still denies both new routes.
+
+## P2-29 · isolated reader configuration
+
+The denial above describes the P2-28 baseline. Both new routes remain off
+by default. Before connecting any test institution, repeat the Dashboard
+check for the dedicated FinCopilot Multi-provider Sandbox Connector. Confirm
+only MX and Finicity, only Account Balances & Transactions, extended history
+settings for both and MX Enrichment off. Do not enable Express, ownership,
+numbers, investments, liabilities or statements. Recheck the schema above.
+Stop on drift, unknown rights or possible charges. An unchanged Dashboard
+reported by an operator does not establish any of these facts.
+
+For a single authorized attempt, trusted configuration must set
+`expected_connectivity_origin` to MX or FINICITY and include an immutable
+`reviewed_sandbox` matching tenant_id, configuration_id, reference,
+environment_id, connector_id, origin and schema_sha256. Set dashboard_rechecked,
+rights_confirmed and no_charge_confirmed true only after independent checks.
+Keep mx_enrichment false. These fields record operator attestations. They
+cannot query the Dashboard or approve a paid integration. Do not reuse the
+attestation following any configuration change or restore.
+
+Use a new owned empty Profile. Show the selected origin before consent,
+verify the complete inventory server-side and stop on a mismatch. Never
+switch the route in repair. Reconnect separately if the origin changes.
+Keep existing FinGoal permissions independent. Remove the opt-in and stop
+the isolated reader to disable new activity. Preserve verified local
+history under current rights and track remote cleanup separately. The P2-25
+browser launcher remains restricted to its original route. P2-30 must
+verify each new hosted route independently before reporting readiness.

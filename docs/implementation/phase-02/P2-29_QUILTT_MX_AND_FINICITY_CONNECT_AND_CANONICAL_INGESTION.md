@@ -1,7 +1,7 @@
 # P2-29 — Quiltt MX and Finicity connect and canonical ingestion
 
-Status: proposed task; execution pending. Phase: 2. Criticality: critical.
-Source of status: [manifest](implementation.yaml); this static specification is not completion evidence.
+Status: [completed, implementer_verified](reports/P2-29_REPORT.md) for isolated ingestion. Phase: 2. Criticality: critical.
+Source of status: [manifest](implementation.yaml). Hosted proof remains with P2-30.
 
 ## Objective and functional requirements
 

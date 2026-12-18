@@ -355,7 +355,7 @@ tasks:
   report: reports/P2-28_REPORT.md
 - id: P2-29
   name: Quiltt MX and Finicity connect and canonical ingestion
-  status: pending
+  status: completed
   criticality: critical
   review_required: false
   dependencies:
