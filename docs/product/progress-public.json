@@ -561,17 +561,17 @@
     },
     "P2-32": {
       "accepted": true,
-      "evidence": "implementer-verified-p2-32-organization",
+      "evidence": "maintainer-accepted-p2-32-organization",
       "revision": "0a2412f875a1e5c793d9b013aa51f97dc7d7f9bd"
     },
     "P2-33": {
       "accepted": true,
-      "evidence": "implementer-verified-p2-33-organization",
+      "evidence": "maintainer-accepted-p2-33-organization",
       "revision": "0a2412f875a1e5c793d9b013aa51f97dc7d7f9bd"
     },
     "P2-34": {
       "accepted": true,
-      "evidence": "implementer-verified-p2-34-organization",
+      "evidence": "maintainer-accepted-p2-34-organization",
       "revision": "0a2412f875a1e5c793d9b013aa51f97dc7d7f9bd"
     }
   },
@@ -1230,6 +1230,7 @@
     }
   ],
   "changelog": [
+    "2026-12-17: Maintainer accepted P2-32, P2-33 and P2-34 for the isolated synthetic stack.",
     "2026-12-17: Verified P2-32, P2-33 and P2-34 on the isolated test site. Shared review published through P2-50 with 41 listed steps complete.",
     "2026-12-17: Maintainer accepted P2-50 for the isolated synthetic stack.",
     "2026-12-17: P2-50 verified in isolation. Shared review remains at 38 completed steps.",

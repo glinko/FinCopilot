@@ -1,5 +1,7 @@
 # P2-32 — Tenant invitation lifecycle
 
+**Maintainer accepted on 2026-12-17** for the isolated synthetic scope.
+
 **Completed, implementer_verified** under the [step policy](../../STEP_ACCEPTANCE_POLICY.md) at 0a2412f8 on codex/p234-organization in p225-plaid from e3423570,
 2026-12-17. The maintainer explicitly included this work with P2-34 and
 approved [ADR-036](../../../decisions/ADR-036-isolated-organization-administration.md)
