@@ -578,6 +578,11 @@
       "accepted": true,
       "evidence": "maintainer-accepted-p2-51-registration-management",
       "revision": "5839bae3c37f295d8d2e9bedfd656df67b24664d"
+    },
+    "P2-28": {
+      "accepted": true,
+      "evidence": "maintainer-accepted-p2-28-capabilities",
+      "revision": "a6fe38fc15a4c4eb6e8329dd56cc3c80c5c3e4f0"
     }
   },
   "report_summaries": {
@@ -639,7 +644,7 @@
     "P2-24": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-26": "Verified account-wide presentation metadata and shared contracts, now reused by the first P2-27 consumer. Hosted Modern remains unavailable until separate protected activation; tenant presets and whole-phase parity retain their own tasks.",
     "P2-27": "Verified first shared Modern Present/Past, canonical routes and financial DOM, principal-wide preference, explicit Save/Discard/Cancel, concurrent-write protection and Classic fallback. Same financial APIs/components; The original unavailable Future slice is extended by verified P2-20; PROFESSIONAL remains unavailable. Hosted activation and whole-phase parity are separate.",
-    "P2-28": "Confirmed MX and Finicity in the test environment schema. Checking the current connector settings.",
+    "P2-28": "Confirmed the MX and Finicity schema. Recheck the dedicated test connector before connecting any bank.",
     "P2-29": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-30": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-31": "Verified bounded selected-tenant participants and confirmed role/status changes with current browser/administrator checks, revision/idempotency and atomic last-admin protection. Self-demotion rotates browser authority; off/on does not revive old staff/job grants. Financial facts and ownership remain separate. Current full synthetic checks pass; no runtime activation.",
@@ -1241,6 +1246,7 @@
     }
   ],
   "changelog": [
+    "2026-12-18: P2-28 accepted with a configuration recheck before any test bank connection.",
     "2026-12-18: Verified MX and Finicity schema contracts. Both new connections remain disabled.",
     "2026-12-18: Maintainer accepted P2-51 for the isolated synthetic stack.",
     "2026-12-18: P2-51 verified in isolation. Shared review shows 44 completed steps.",
@@ -1332,6 +1338,6 @@
   ],
   "development": {
     "current_phase": 2,
-    "checkpoint": "P2-51"
+    "checkpoint": "P2-28"
   }
 }

@@ -1,6 +1,6 @@
 # P2-28 · Quiltt MX and Finicity capability contracts
 
-2026-12-18, in_progress. Branch codex/p228-quiltt-capabilities, p225-plaid
+2026-12-18, completed by maintainer acceptance of a6fe38fc. The maintainer confirmed no changes in Quiltt since the December 7 receipt. Recheck the dedicated Connector and both integrations **before** any test bank connection. No fresh Dashboard observation is claimed. Branch codex/p228-quiltt-capabilities, p225-plaid
 worktree. Clean base ceb2d272, code and tests cc8aaef0. P2-01 and P2-02
 are verified. Phase 1 and CR-0001 are closed. P2-28 has no dependency on
 direct Plaid or load tests. P2-23 still needs downstream coverage.

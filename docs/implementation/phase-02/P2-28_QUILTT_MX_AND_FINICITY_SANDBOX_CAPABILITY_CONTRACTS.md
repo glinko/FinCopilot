@@ -1,6 +1,6 @@
 # P2-28 — Quiltt MX and Finicity Sandbox capability contracts
 
-Status: [in progress](reports/P2-28_REPORT.md). Phase: 2. Criticality: critical.
+Status: [accepted with pre-connect follow-up](reports/P2-28_REPORT.md). Phase: 2. Criticality: critical.
 Source of status: [manifest](implementation.yaml); this static specification is not completion evidence.
 
 ## Objective and functional requirements
