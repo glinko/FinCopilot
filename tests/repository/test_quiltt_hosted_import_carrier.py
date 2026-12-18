@@ -593,3 +593,35 @@ def test_bootstrap_wrong_requested_origin_denied_before_descriptor(requested):
 def test_reviewed_origin_cannot_enable_unspecified_hosted_run(origin):
     with pytest.raises(PARENT.S.StackError, match="requires an owned hosted run"):
         PARENT.main(quiltt_expected_origin=origin)
+
+
+@pytest.mark.parametrize("origin", ["MX", "FINICITY"])
+@pytest.mark.parametrize("confirmation", [None, False, 1, "true", "missing"])
+def test_unconfirmed_cost_stops_issuer_before_startup(monkeypatch, tmp_path, origin, confirmation):
+    raw = reviewed_intake(origin)
+    if confirmation == "missing":
+        del raw["reviewed_sandbox"]["no_charge_confirmed"]
+    else:
+        raw["reviewed_sandbox"]["no_charge_confirmed"] = confirmation
+    directory = tmp_path / "deployment-records" / "p225-hosted" / ("quiltt-hosted-" + NONCE)
+    fixture = HOSTED.HostedFixture(
+        directory, {"phase": "prepared", "nonce": NONCE, "source_revision": "a" * 40}
+    )
+    monkeypatch.setattr(PARENT.S, "ROOT", tmp_path / "checkout")
+    monkeypatch.setattr(PARENT, "hosted_module", lambda: HOSTED)
+    monkeypatch.setattr(HOSTED.HostedFixture, "open", Mock(return_value=fixture))
+    read = Mock(return_value=raw)
+    monkeypatch.setattr(HOSTED, "read_private", read)
+    revision = Mock(side_effect=[SimpleNamespace(stdout="a" * 40)])
+    monkeypatch.setattr(PARENT.subprocess, "run", revision)
+    startup = Mock(side_effect=AssertionError("unexpected issuer startup"))
+    monkeypatch.setattr(PARENT, "start_identity_services", startup)
+
+    with pytest.raises(HOSTED.FixtureFailure) as failure:
+        PARENT.main(hosted_run_dir=directory, quiltt_expected_origin=origin)
+    assert raw["api_key"] not in str(failure.value)
+    read.assert_called_once_with(fixture.intake_path)
+    revision.assert_called_once()
+    assert revision.call_args.args[0] == ["git", "rev-parse", "HEAD"]
+    startup.assert_not_called()
+    assert not directory.exists()
