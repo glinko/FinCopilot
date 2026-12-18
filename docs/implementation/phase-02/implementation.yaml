@@ -344,7 +344,7 @@ tasks:
   report: reports/P2-27_REPORT.md
 - id: P2-28
   name: Quiltt MX and Finicity Sandbox capability contracts
-  status: pending
+  status: in_progress
   criticality: critical
   review_required: false
   dependencies:

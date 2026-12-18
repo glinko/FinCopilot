@@ -639,7 +639,7 @@
     "P2-24": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-26": "Verified account-wide presentation metadata and shared contracts, now reused by the first P2-27 consumer. Hosted Modern remains unavailable until separate protected activation; tenant presets and whole-phase parity retain their own tasks.",
     "P2-27": "Verified first shared Modern Present/Past, canonical routes and financial DOM, principal-wide preference, explicit Save/Discard/Cancel, concurrent-write protection and Classic fallback. Same financial APIs/components; The original unavailable Future slice is extended by verified P2-20; PROFESSIONAL remains unavailable. Hosted activation and whole-phase parity are separate.",
-    "P2-28": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-28": "Confirmed MX and Finicity in the test environment schema. Checking the current connector settings.",
     "P2-29": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-30": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-31": "Verified bounded selected-tenant participants and confirmed role/status changes with current browser/administrator checks, revision/idempotency and atomic last-admin protection. Self-demotion rotates browser authority; off/on does not revive old staff/job grants. Financial facts and ownership remain separate. Current full synthetic checks pass; no runtime activation.",
@@ -912,6 +912,9 @@
     ],
     "P2-51": [
       "Checked synthetic accounts and transactions, scoped staff access, withdrawal, protected statistics, recovery and release configuration."
+    ],
+    "P2-28": [
+      "Verified the schema, origin isolation, permissions, exact amounts and pagination with synthetic tests."
     ]
   },
   "limitations": {
@@ -1138,7 +1141,7 @@
       "Nonblocking polish: dense narrow first viewport, compact Future label, and brand wrapping at CSS zoom 200%."
     ],
     "P2-28": [
-      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+      "No bank connected. Product settings, costs and actual history remain separate from schema support."
     ],
     "P2-29": [
       "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
@@ -1238,6 +1241,7 @@
     }
   ],
   "changelog": [
+    "2026-12-18: Verified MX and Finicity schema contracts. Both new connections remain disabled.",
     "2026-12-18: Maintainer accepted P2-51 for the isolated synthetic stack.",
     "2026-12-18: P2-51 verified in isolation. Shared review shows 44 completed steps.",
     "2026-12-17: Maintainer accepted P2-32, P2-33 and P2-34 for the isolated synthetic stack.",

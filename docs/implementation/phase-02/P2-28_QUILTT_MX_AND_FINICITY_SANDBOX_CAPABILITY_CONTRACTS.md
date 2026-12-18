@@ -1,6 +1,6 @@
 # P2-28 — Quiltt MX and Finicity Sandbox capability contracts
 
-Status: proposed task; execution pending. Phase: 2. Criticality: critical.
+Status: [in progress](reports/P2-28_REPORT.md). Phase: 2. Criticality: critical.
 Source of status: [manifest](implementation.yaml); this static specification is not completion evidence.
 
 ## Objective and functional requirements
@@ -70,8 +70,7 @@ Acceptance requires source-bound actual results, existing financial/access/conse
 ## Deliverables, exclusions and documentation
 
 Deliver reviewed source/tests and required contracts/runbooks in existing paths,
-plus `reports/P2-28_REPORT.md` when work starts. The report may be
-absent before execution. No new orchestration framework, duplicated domain store,
+plus `reports/P2-28_REPORT.md` for the current run. No new orchestration framework, duplicated domain store,
 speculative provider entitlement or unrelated future-phase feature belongs here.
 Update relevant API/OpenAPI/client, metric/scope, privacy/retention, migration/
 recovery, UI and readiness documents with implementation. Assess downstream impact;
