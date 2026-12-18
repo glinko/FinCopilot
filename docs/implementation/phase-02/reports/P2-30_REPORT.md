@@ -10,7 +10,7 @@ Implementation and tests 5f16c168133f80170c2e801fec7153623ed3b634.
 | Check | MX | Finicity |
 |---|---|---|
 | QMF-01, PROV-01 owned environment and schema | passed metadata | passed metadata |
-| Dedicated Connector settings | confirmed by maintainer | confirmed by maintainer |
+| Dedicated Connector settings | maintainer and published HTML | maintainer and published HTML |
 | No-charge terms including extended history | unconfirmed | unconfirmed |
 | QMF-02/13 login, SDK exit, verified selection, import and second login | not_run | not_run |
 | QMF-03–12 canonical reads, amounts, replay, history, scope, recovery, outage, enrichment and overlap | isolated P2-29 only | isolated P2-29 only |
@@ -103,8 +103,8 @@ The maintainer confirmed the dedicated settings and authorized only tests
 with no additional charges. See [product bundling and cost checks](../../../providers/QUILTT_MX_FINICITY_CAPABILITIES.md).
 No new Profile or bank link, no paid operation and no Dashboard edit.
 The Linux custody directory contained zero pending run directories.
-The prior mediated route's Connector ID is unsuitable. Confirm the public
-ID of the dedicated Connector separately. No operator credential should be
+The prior mediated route's Connector ID is unsuitable. The maintainer later supplied the dedicated public ID.
+The published settings check below supersedes the pending ID check. No operator credential should be
 sent through chat.
 
 At 14eb1095 the four-file pytest command above passed on Windows and Linux,
@@ -113,3 +113,33 @@ Ten new cases passed the real issuer entry point a simulated prepared
 intake with missing, null, false, numeric or string cost confirmation.
 Both providers stopped before startup. No live provider was exercised.
 Ruff passed. No change to the default-off runtime, database or API.
+
+## Published Connector verification
+
+At 510b7023 the maintainer supplied the dedicated public ID and reported
+no linked card and no confirmed exemption from usage charges. An operator
+check may proceed until an error or payment request, subject to zero
+additional spend. The ID stays in local ignored configuration only.
+
+```sh
+python scripts/verify-quiltt-capabilities.py --private-directory <protected-directory> --connector-file <local-selection>
+```
+
+Windows exit 0. Owned Sandbox API version and schema matched. The unauthenticated
+Connector page returned HTTP 200. Its Connector and Environment match. The
+page declares Sandbox, no live data, debug off, only MX and Finicity,
+only required balances and transactions, Express and exit metadata off.
+The observed depth value 3 is an opaque setting, not evidence of months,
+coverage or an exemption. No session token issued by FinCopilot. No payment
+prompt or provider rejection during these read-only requests. The page
+does not attest to history pricing. Extended history is an integration
+setting. No documented per-attempt fee exclusion established. Keep
+no_charge_confirmed false. Neither hosted bank launch was attempted.
+No cleanup owed. Browser automation also failed to initialize on this host.
+
+Added tests/backend/unit/test_quiltt_capabilities.py to the four-file
+command above. The first run exposed two test harness mistakes around
+the duplicate-key exception and redirect handler construction. After
+correction Windows and Linux each passed 347 tests and 44 subtests with
+exit 0. These include 14 cases for metadata drift and HTTP handling.
+No new hosted transaction, repair, webhook or fallback evidence.

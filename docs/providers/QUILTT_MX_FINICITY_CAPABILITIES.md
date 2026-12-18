@@ -144,3 +144,13 @@ the isolated reader to disable new activity. Preserve verified local
 history under current rights and track remote cleanup separately. The P2-25
 browser launcher remains restricted to its original route. P2-30 must
 verify each new hosted route independently before reporting readiness.
+
+## Checking the published Connector without a bank link
+
+Pass --connector-file followed by a private JSON path containing connector_id
+to the metadata check above. Only the ID is used from that file. The probe
+uses a separate credential-free GET to the validated Quiltt app host, refuses
+redirects and compares the observed HTML against the known configuration.
+Do not treat the published HTML as a stable provider API. Investigate a
+mismatch before changing the check. The check grants no runtime permission,
+executes no JavaScript and cannot establish fees or extended history status.
