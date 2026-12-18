@@ -196,7 +196,7 @@ class PytestEvidence(unittest.TestCase):
     def test_quiltt_origin_profile_requires_all_real_sql_cases_with_no_omissions(self):
         profile = "backend-quiltt-origin"
         self.write(self.fixture(profile))
-        self.assertEqual(GUARD.validate(self.report, profile), (39, 0))
+        self.assertEqual(GUARD.validate(self.report, profile), (83, 0))
         with self.assertRaises(ValueError):
             GUARD.validate(self.report, "backend-current")
         for kind in ("missing", "substituted", "skipped", "failed"):

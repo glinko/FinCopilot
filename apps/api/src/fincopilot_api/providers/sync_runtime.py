@@ -42,10 +42,14 @@ class SyncSource(DataModel):
         self.provider.require_reviewed_scope(self.tenant_id, self.environment_id)
         return self
 
-    def require_reviewed_scope(self) -> None:
+    def require_reviewed_scope(self, configuration_id: UUID | None) -> None:
         # Recheck even when an internal caller used Pydantic's unchecked model_copy.
         try:
-            self.provider.require_reviewed_scope(self.tenant_id, self.environment_id)
+            if self.provider.reviewed_sandbox and configuration_id is None:
+                raise ValueError
+            self.provider.require_reviewed_scope(
+                self.tenant_id, self.environment_id, configuration_id=configuration_id
+            )
         except ValueError:
             raise TerminalFailure("reader_configuration_denied") from None
 
@@ -88,7 +92,7 @@ class SyncRuntime(DataModel):
             or source.provider.expected_connectivity_origin.lower() != scope.connectivity_origin
         ):
             raise TerminalFailure("reader_configuration_denied")
-        source.require_reviewed_scope()
+        source.require_reviewed_scope(scope.configuration_id)
         profiles = QuilttProfileClient(source.provider, source.environment_id)
         client = QuilttClient(source.provider)
         try:
@@ -120,7 +124,7 @@ class SyncRuntime(DataModel):
             or source.provider.expected_connectivity_origin.lower() != scope.connectivity_origin
         ):
             raise TerminalFailure("reader_configuration_denied")
-        source.require_reviewed_scope()
+        source.require_reviewed_scope(scope.configuration_id)
         profiles = QuilttProfileClient(source.provider, source.environment_id)
         client = QuilttClient(source.provider)
         try:
@@ -152,7 +156,7 @@ class SyncRuntime(DataModel):
             or source.provider.expected_connectivity_origin.lower() != claim.connectivity_origin
         ):
             raise TerminalFailure("reader_configuration_denied")
-        source.require_reviewed_scope()
+        source.require_reviewed_scope(claim.configuration_id)
         profiles = QuilttProfileClient(source.provider, source.environment_id)
         client = QuilttClient(source.provider)
         try:

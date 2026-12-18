@@ -126,7 +126,7 @@ async def test_origin_survives_complete_discover_parallel_replay_without_financi
 
 
 def replay_upgrade(engine, tenant, monkeypatch):
-    # The previous schema differs from this head by these two constraints.
+    # Restore previous pin constraints. Reapply readers in place to verify ACLs.
     # Roll back DDL after testing the actual upgrade with populated receipts.
     tables = ("provider_configurations", "sandbox_connector_attempts")
 
@@ -141,8 +141,21 @@ def replay_upgrade(engine, tenant, monkeypatch):
             for table in tables
         ]
 
+    def reader_permissions(db):
+        return db.execute(
+            text("""
+            SELECT oid,proowner,proacl::text FROM pg_proc WHERE oid IN (
+              'app.balance_prepare(uuid)'::regprocedure,
+              'app.enrichment_prepare(uuid,uuid)'::regprocedure,
+              'worker.sync_claim(uuid,uuid,uuid)'::regprocedure
+            ) ORDER BY oid
+        """)
+        ).all()
+
     with engine.connect() as db:
         assert db.scalar(text("SELECT version_num FROM app.alembic_version")) == origins.revision
+        acl = reader_permissions(db)
+        assert len(acl) == 3
         before = snapshot(db)
         assert all(before)
         for table in tables:
@@ -156,6 +169,13 @@ def replay_upgrade(engine, tenant, monkeypatch):
             patch.setattr(origins, "op", Operations(MigrationContext.configure(db)))
             origins.upgrade()
         assert snapshot(db) == before
+        assert reader_permissions(db) == acl
+        assert not db.scalar(
+            text("""
+            SELECT EXISTS(SELECT 1 FROM pg_roles WHERE rolname IN ('fincopilot_app','fincopilot_worker')
+                AND has_function_privilege(oid,'app.provider_reader_pin(uuid,uuid)','EXECUTE'))
+        """)
+        )
         for table in tables:
             assert db.scalar(
                 text(
@@ -234,6 +254,13 @@ async def test_backend_wrong_origin_cannot_stage_or_bind_account(
     reader.connected = True
     reader.currency = "USD"
     original = reader.origin
+    if original in ("MX", "FINICITY") and target == "both":
+        reader.status = "CONNECTED"
+        with pytest.raises(ConnectorFailure):
+            await sandbox[0].complete(
+                ledger[1], ledger[3].tenant_id, attempt.id, callback(value, attempt), GENERATION
+            )
+        reader.status = "SYNCING"
     opposite = different(original)
     if target in {"connection", "both"}:
         reader.origin = opposite

@@ -81,3 +81,39 @@ def test_native_secret_descriptor_permissions_symlinks_and_redacted_errors(tmp_p
     with pytest.raises(ValueError) as error:
         load_connector_config(path)
     assert "private-validation-canary" not in str(error.value)
+
+
+@pytest.mark.parametrize("origin", ["MX", "FINICITY"])
+def test_reviewed_route_bound_to_exact_private_connector_before_launch(origin):
+    from fincopilot_api.providers.quiltt import SCHEMA_SHA256
+    from fincopilot_api.sandbox_connector import SandboxConnector
+    from pydantic import ValidationError
+
+    data = config().model_dump()
+    data["provider"].update(
+        expected_connectivity_origin=origin,
+        reviewed_sandbox={
+            **{
+                name: data[name]
+                for name in ("tenant_id", "configuration_id", "connector_id", "environment_id")
+            },
+            "reference": "fixture",
+            "origin": origin,
+            "schema_sha256": SCHEMA_SHA256,
+            "dashboard_rechecked": True,
+            "rights_confirmed": True,
+            "no_charge_confirmed": True,
+            "mx_enrichment": False,
+        },
+    )
+    approved = SandboxConfig.model_validate(data)
+    for key, replacement in (
+        ("connector_id", "differentfixture"),
+        ("environment_id", "env_Other"),
+        ("configuration_id", uuid4()),
+        ("tenant_id", uuid4()),
+    ):
+        with pytest.raises(ValidationError):
+            SandboxConfig.model_validate({**data, key: replacement})
+        with pytest.raises(ValueError, match="Sandbox capability scope mismatch"):
+            SandboxConnector(None, approved.model_copy(update={key: replacement}))

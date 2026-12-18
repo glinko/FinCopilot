@@ -613,7 +613,12 @@ class SandboxConnector:
         if (
             len(receipt.connections) != 1
             or receipt.connections[0].id != value.connection_id
-            or receipt.connections[0].status not in {"SYNCED", "SYNCING", "CONNECTED"}
+            or receipt.connections[0].status
+            not in (
+                {"SYNCED", "SYNCING"}
+                if self.config.provider.reviewed_sandbox is not None
+                else {"SYNCED", "SYNCING", "CONNECTED"}
+            )
             or not receipt.accounts
             or any(a.connection.id != value.connection_id for a in receipt.accounts)
         ):

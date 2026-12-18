@@ -1,5 +1,7 @@
 """Origin is an authorization input before any runtime transport is constructed."""
 
+from uuid import uuid4
+
 import httpx2 as httpx
 import pytest
 from fincopilot_api.providers import sync_runtime
@@ -8,21 +10,30 @@ from fincopilot_api.providers.sync_pages import (
     QuilttBalanceReader,
     QuilttBankReader,
     QuilttEnrichmentReader,
+    check_inventory,
 )
 from fincopilot_api.worker.store import TerminalFailure
-from pydantic import SecretStr
+from pydantic import SecretStr, ValidationError
 from test_balance_sync import scope as balance_scope
 from test_enrichment import scope as enrichment_scope
 from test_initial_sync import claim as bank_scope
-from test_quiltt_client import approval
+from test_quiltt_client import approval, origin_payload, reply
 
 
 def selected(kind, origin):
     scope = {"bank": bank_scope, "balance": balance_scope, "enrichment": enrichment_scope}[kind]()
-    return scope.model_copy(update={"connectivity_origin": origin.lower()})
+    return scope.model_copy(
+        update={
+            "connectivity_origin": origin.lower(),
+            "configuration_id": uuid4() if origin in ("MX", "FINICITY") else None,
+        }
+    )
 
 
 def registry(scope, origin):
+    pin = approval(origin, scope.tenant, scope.configuration_ref)
+    if pin and scope.configuration_id:
+        pin["configuration_id"] = scope.configuration_id
     return sync_runtime.SyncRuntime(
         cursor_key=SecretStr("a" * 64),
         sources=(
@@ -34,7 +45,7 @@ def registry(scope, origin):
                     reference=scope.configuration_ref,
                     api_key=SecretStr("synthetic-server-secret"),
                     expected_connectivity_origin=origin,
-                    reviewed_sandbox=approval(origin, scope.tenant, scope.configuration_ref),
+                    reviewed_sandbox=pin,
                 ),
             ),
         ),
@@ -135,5 +146,55 @@ async def test_reader_rechecks_origin_before_inventory_or_financial_http(kind, o
                 await reader.fetch(scope, None)
             else:
                 await reader.fetch(scope)
+    finally:
+        await client.aclose()
+
+
+@pytest.mark.parametrize("kind", ["bank", "balance", "enrichment"])
+@pytest.mark.parametrize("origin", ["MX", "FINICITY"])
+async def test_current_binding_requires_exact_config_id_even_with_same_reference(
+    monkeypatch, kind, origin
+):
+    scope = selected(kind, origin)
+    runtime = registry(scope, origin)
+    validated = type(scope).model_validate(scope.model_dump())
+    assert validated.configuration_id is not None
+    with pytest.raises(ValidationError):
+        type(scope).model_validate(scope.model_dump(exclude={"configuration_id"}))
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("Mismatched source reached the provider")
+
+    monkeypatch.setattr(sync_runtime, "QuilttProfileClient", forbidden)
+    client = QuilttClient(runtime.sources[0].provider, transport=httpx.MockTransport(forbidden))
+    session = ServerProfile(configuration_ref=scope.configuration_ref, profile_id=scope.profile_id)
+    try:
+        for replacement in (uuid4(), None):
+            wrong = scope.model_copy(update={"configuration_id": replacement})
+            with pytest.raises(TerminalFailure, match="reader_configuration_denied"):
+                async with reader_factory(runtime, kind)(wrong):
+                    pytest.fail("Reader yielded with wrong binding")
+            with pytest.raises(TerminalFailure, match="reader_scope_denied"):
+                await check_inventory(client, session, wrong)
+    finally:
+        await client.aclose()
+
+
+@pytest.mark.parametrize("origin", ["MX", "FINICITY", "MOCK", "PLAID"])
+async def test_initializing_inventory_is_not_a_reviewed_read(origin):
+    scope = selected("bank", origin)
+    runtime = registry(scope, origin)
+    data = origin_payload("connector", origin)
+    data["connections"][0]["status"] = "INITIALIZING"
+    client = QuilttClient(
+        runtime.sources[0].provider, transport=httpx.MockTransport(lambda request: reply(data))
+    )
+    session = ServerProfile(configuration_ref=scope.configuration_ref, profile_id=scope.profile_id)
+    try:
+        if origin in ("MOCK", "PLAID"):
+            await check_inventory(client, session, scope)
+        else:
+            with pytest.raises(TerminalFailure, match="profile_inventory_changed"):
+                await check_inventory(client, session, scope)
     finally:
         await client.aclose()

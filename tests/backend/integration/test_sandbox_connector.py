@@ -49,6 +49,7 @@ class Reader(QuilttClient):
     wrong_connection = False
     calls = 0
     origin = "MOCK"
+    status = "SYNCING"
     account_origin = None
     currency = None
 
@@ -59,7 +60,7 @@ class Reader(QuilttClient):
         return ConnectorSnapshot.model_validate(
             {
                 "connections": [
-                    {"id": "conn_Synthetic", "provider": self.origin, "status": "SYNCING"}
+                    {"id": "conn_Synthetic", "provider": self.origin, "status": self.status}
                 ]
                 if self.connected
                 else [],

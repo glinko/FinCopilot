@@ -2,6 +2,7 @@
 
 import json
 from contextlib import asynccontextmanager
+from uuid import uuid4
 
 import httpx2 as httpx
 import pytest
@@ -230,6 +231,9 @@ async def test_actual_origin_claim_http_normalization_and_canonical_writer_pipel
             quiltt.ACCOUNTS,
         ]
         if origin in {"MX", "FINICITY"}:
+            pin = client.config.reviewed_sandbox
+            assert pin.configuration_id == sandbox[0].config.configuration_id
+            assert claims[0].configuration_id == balances.configuration_id == pin.configuration_id
             # Re-read the inventory on the same claim. A new sibling must
             # block even a previously authorized account before data reads.
             mixed_inventory = True
@@ -242,28 +246,37 @@ async def test_actual_origin_claim_http_normalization_and_canonical_writer_pipel
                     await read()
                 assert queries[start_index:] == [quiltt.CONNECTOR]
         opposite = "PLAID" if origin == "MOCK" else "MOCK"
-        runtime = sync_runtime.SyncRuntime(
-            cursor_key=SecretStr("a" * 64),
-            sources=(
-                sync_runtime.SyncSource(
-                    tenant_id=workspace.tenant_id,
-                    binding_id=binding,
-                    environment_id="env_Synthetic",
-                    provider=client.config.model_copy(
-                        update={"expected_connectivity_origin": opposite, "reviewed_sandbox": None}
-                    ),
-                ),
-            ),
-        )
+        denied_providers = [
+            client.config.model_copy(
+                update={"expected_connectivity_origin": opposite, "reviewed_sandbox": None}
+            )
+        ]
+        if origin in {"MX", "FINICITY"}:
+            # A valid private config for the same route, ref and tenant but
+            # another configuration UUID must fail before network access.
+            foreign = pin.model_copy(update={"configuration_id": uuid4()})
+            denied_providers.append(client.config.model_copy(update={"reviewed_sandbox": foreign}))
 
         def forbidden(*args, **kwargs):
-            pytest.fail("Actual SQL origin mismatch constructed a transport")
+            pytest.fail("Actual SQL origin/configuration mismatch constructed a transport")
 
         monkeypatch.setattr(sync_runtime, "QuilttProfileClient", forbidden)
         monkeypatch.setattr(sync_runtime, "QuilttClient", forbidden)
-        for reader in (runtime.reader(claims[0]), runtime.balance_reader(balances)):
-            with pytest.raises(TerminalFailure, match="reader_configuration_denied"):
-                async with reader:
-                    pytest.fail("Actual SQL origin mismatch yielded a reader")
+        for provider in denied_providers:
+            runtime = sync_runtime.SyncRuntime(
+                cursor_key=SecretStr("a" * 64),
+                sources=(
+                    sync_runtime.SyncSource(
+                        tenant_id=workspace.tenant_id,
+                        binding_id=binding,
+                        environment_id=sandbox[0].config.environment_id,
+                        provider=provider,
+                    ),
+                ),
+            )
+            for reader in (runtime.reader(claims[0]), runtime.balance_reader(balances)):
+                with pytest.raises(TerminalFailure, match="reader_configuration_denied"):
+                    async with reader:
+                        pytest.fail("Actual SQL origin/configuration mismatch yielded a reader")
     finally:
         await client.aclose()

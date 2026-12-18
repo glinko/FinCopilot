@@ -14,7 +14,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from fincopilot_api.identity import Principal
-from fincopilot_api.initial_sync import InventoryRef
+from fincopilot_api.initial_sync import InventoryRef, SourceConfiguration
 from fincopilot_api.provider_usage import OwnerMeter, UsageUnavailable, metered
 from fincopilot_api.providers.contracts import ErrorCode, ProviderError
 from fincopilot_api.providers.quiltt import DataModel, Transaction
@@ -29,13 +29,11 @@ class BankIdentity(DataModel):
     status: Literal["pending", "posted", "removed"]
 
 
-class EnrichmentScope(DataModel):
+class EnrichmentScope(SourceConfiguration):
     tenant: UUID
     binding: UUID
     adapter: Literal["mock", "quiltt"]
     environment: Literal["synthetic", "sandbox"]
-    configuration_ref: str
-    connectivity_origin: Literal["mock", "plaid", "mx", "finicity"] = "mock"
     profile_id: str
     external_id: str
     external_account_id: str

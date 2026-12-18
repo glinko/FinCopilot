@@ -15,7 +15,7 @@ from uuid import UUID
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from fincopilot_financial_domain.history_coverage import HistoryAttestation
 from fincopilot_financial_domain.normalization import NormalizationContext, SourceScope
-from pydantic import Field, StrictInt
+from pydantic import Field, StrictInt, model_validator
 from sqlalchemy import Engine, text
 from sqlalchemy.exc import DBAPIError
 
@@ -47,7 +47,21 @@ class InventoryRef(DataModel):
     account: str = Field(min_length=1, max_length=128)
 
 
-class SyncClaim(DataModel):
+class SourceConfiguration(DataModel):
+    """Protected source identity shared by SQL claims and both read-only scopes."""
+
+    configuration_ref: str
+    connectivity_origin: Literal["mock", "plaid", "mx", "finicity"] = "mock"
+    configuration_id: UUID | None = None
+
+    @model_validator(mode="after")
+    def require_configuration_id(self) -> "SourceConfiguration":
+        if self.connectivity_origin in ("mx", "finicity") and self.configuration_id is None:
+            raise ValueError("Missing reviewed source configuration")
+        return self
+
+
+class SyncClaim(SourceConfiguration):
     id: UUID
     tenant: UUID
     binding: UUID
@@ -56,8 +70,6 @@ class SyncClaim(DataModel):
     namespace: UUID
     adapter: Literal["mock", "quiltt"]
     environment: Literal["synthetic", "sandbox"]
-    configuration_ref: str
-    connectivity_origin: Literal["mock", "plaid", "mx", "finicity"] = "mock"
     profile_id: str
     profile_uuid: UUID | None
     inventory: tuple[InventoryRef, ...] = Field(max_length=100)

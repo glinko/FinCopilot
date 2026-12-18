@@ -44,7 +44,7 @@ vi.mock("@/lib/quiltt-sdk", async (importOriginal) => ({
   loadPinnedQuiltt: f.load,
   openQuiltt: f.open,
 }));
-const result = (origin: "MOCK" | "PLAID" = "MOCK") => ({
+const result = (origin: "MOCK" | "PLAID" | "MX" | "FINICITY" = "MOCK") => ({
   id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
   workspace_id: workspace,
   issuer: "quiltt",
@@ -191,6 +191,8 @@ it("ignores a token response from a superseded BFF generation", async () => {
 it.each([
   ["MOCK", "Mock"],
   ["PLAID", "Plaid"],
+  ["MX", "MX"],
+  ["FINICITY", "Finicity"],
 ])(
   "shows the server-selected %s provider before consent or token issuance",
   async (origin, label) => {
@@ -215,7 +217,16 @@ it.each([
   },
 );
 
-it.each([undefined, null, "UNKNOWN", "plaid", { private: "canary" }])(
+it.each([
+  undefined,
+  null,
+  "UNKNOWN",
+  "plaid",
+  "finicity",
+  "toString",
+  ["MX"],
+  { private: "canary" },
+])(
   "cannot issue a session when the availability origin is missing or unknown (%j)",
   async (origin) => {
     f.origin = origin;
@@ -227,27 +238,34 @@ it.each([undefined, null, "UNKNOWN", "plaid", { private: "canary" }])(
   },
 );
 
-it("pins the displayed Plaid route in consent without exposing a token", async () => {
-  f.origin = "PLAID";
-  f.post.mockResolvedValue({
-    data: result("PLAID"),
-    response: { status: 200 },
-  });
-  render(<QuilttPanel />);
-  await start();
-  await screen.findByText(
-    "Quiltt Sandbox is open. Use synthetic Plaid data only.",
-  );
-  expect(f.post.mock.calls[0][1].body).toMatchObject({
-    expected_connectivity_origin: "PLAID",
-    consent_version: "sandbox-connect-v1",
-    workspace_id: workspace,
-  });
-  expect(
-    screen.queryByText(/synthetic-browser-canary/),
-  ).not.toBeInTheDocument();
-  expect(localStorage.length + sessionStorage.length).toBe(0);
-});
+it.each([
+  ["PLAID", "Plaid"],
+  ["MX", "MX"],
+  ["FINICITY", "Finicity"],
+] as const)(
+  "pins the displayed %s route in consent without exposing a token",
+  async (origin, label) => {
+    f.origin = origin;
+    f.post.mockResolvedValue({
+      data: result(origin),
+      response: { status: 200 },
+    });
+    render(<QuilttPanel />);
+    await start();
+    await screen.findByText(
+      `Quiltt Sandbox is open. Use synthetic ${label} data only.`,
+    );
+    expect(f.post.mock.calls[0][1].body).toMatchObject({
+      expected_connectivity_origin: origin,
+      consent_version: "sandbox-connect-v1",
+      workspace_id: workspace,
+    });
+    expect(
+      screen.queryByText(/synthetic-browser-canary/),
+    ).not.toBeInTheDocument();
+    expect(localStorage.length + sessionStorage.length).toBe(0);
+  },
+);
 
 it("rejects and clears a returned session for a different origin before opening the SDK", async () => {
   f.origin = "PLAID";

@@ -14,7 +14,14 @@ import {
 
 type Attempt = components["schemas"]["SandboxView"];
 type Intent = components["schemas"]["SandboxStart"];
-type Origin = "MOCK" | "PLAID";
+type Origin =
+  components["schemas"]["SandboxAvailability"]["expected_connectivity_origin"];
+const labels: Record<Origin, string> = {
+  MOCK: "Mock",
+  PLAID: "Plaid",
+  MX: "MX",
+  FINICITY: "Finicity",
+};
 type Hint = { connector_id: string; profile_id: string; connection_id: string };
 
 export function QuilttPanel() {
@@ -34,7 +41,9 @@ export function QuilttPanel() {
         if (!control.signal.aborted && isCurrent()) {
           const origin = data?.expected_connectivity_origin;
           setAvailability(
-            data?.enabled === true && (origin === "MOCK" || origin === "PLAID")
+            data?.enabled === true &&
+              typeof origin === "string" &&
+              Object.hasOwn(labels, origin)
               ? { scope: tenantScope, origin }
               : null,
           );
@@ -71,7 +80,7 @@ function QuilttAttempt({
   origin: Origin;
 }) {
   const { tenantScope, isCurrent } = useWorkspaces();
-  const provider = origin === "PLAID" ? "Plaid" : "Mock";
+  const provider = labels[origin];
   const [confirmed, setConfirmed] = useState(false);
   const [working, setWorking] = useState(false);
   const [attempt, setAttempt] = useState<Attempt | null>(null);

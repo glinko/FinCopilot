@@ -42,11 +42,12 @@ async def check_inventory(
         raise TerminalFailure("reader_scope_denied")
     # Profile-wide facts require an exact single-Owner inventory before reading.
     pin = client.config.reviewed_sandbox
-    if pin and pin.tenant_id != claim.tenant:
+    if pin and (pin.tenant_id != claim.tenant or pin.configuration_id != claim.configuration_id):
         raise TerminalFailure("reader_scope_denied")
     snapshot = await client.connector_snapshot(session)
     expected = {(item.connection, item.account) for item in claim.inventory}
     actual = {(item.connection.id, item.id) for item in snapshot.accounts}
+    allowed_status = {"SYNCED", "SYNCING"} if pin else {"SYNCED", "SYNCING", "INITIALIZING"}
     if (
         not expected
         or len(expected) != len(claim.inventory)
@@ -54,10 +55,7 @@ async def check_inventory(
         or actual != expected
         or len(actual) != len(snapshot.accounts)
         or {item.id for item in snapshot.connections} != {item[0] for item in expected}
-        or any(
-            item.status not in {"SYNCED", "SYNCING", "INITIALIZING"}
-            for item in snapshot.connections
-        )
+        or any(item.status not in allowed_status for item in snapshot.connections)
     ):
         raise TerminalFailure("profile_inventory_changed")
 

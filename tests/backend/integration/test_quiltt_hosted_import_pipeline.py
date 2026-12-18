@@ -327,6 +327,22 @@ async def test_explicit_owned_import_real_bff_worker_canonical_balances_and_curr
             async with tenant_transaction(factory, actor) as context:
                 with pytest.raises(MODULE.ImportUnavailable):
                     await controller.guard(context, {**config, "provider": wrong_provider})
+            # A self-consistent control with a foreign configuration cannot
+            # take over an existing local Profile even on the same route.
+            foreign_id = str(uuid4())
+            other_config = dict(
+                config,
+                configuration_id=foreign_id,
+                provider=dict(
+                    config["provider"],
+                    reviewed_sandbox=dict(
+                        config["provider"]["reviewed_sandbox"], configuration_id=foreign_id
+                    ),
+                ),
+            )
+            async with tenant_transaction(factory, actor) as context:
+                with pytest.raises(MODULE.ImportUnavailable):
+                    await controller.guard(context, other_config)
             assert calls == metadata_calls
         response = await client.post(MODULE.PREFIX + "/initial", headers=headers, json={})
         assert response.status_code == 200 and response.json()["balance_observations"] == 1

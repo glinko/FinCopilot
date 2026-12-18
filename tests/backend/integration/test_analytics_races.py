@@ -251,7 +251,7 @@ async def test_analytics_function_only_downgrade_upgrade_preserves_nonempty_data
         "p234_0067",
         "p232_0068",
         "p233_0069",  # Admin metadata leaves financial ACLs intact.
-        "p229_0070",  # Only the Quiltt pin checks change.
+        "p229_0070",  # Quiltt pin metadata preserves financial ACLs.
     }, "Review scope before testing a later head"
     transaction = await imported(ledger, "analytics-roundtrip-preserved", -12000)
     async with tenant_transaction(ledger[0], ledger[1]) as context:
@@ -404,7 +404,7 @@ async def test_analytics_function_only_downgrade_upgrade_preserves_nonempty_data
                 "p234_0067",
                 "p232_0068",
                 "p233_0069",  # Admin metadata leaves financial ACLs intact.
-                "p229_0070",  # Only the Quiltt pin checks change.
+                "p229_0070",  # Quiltt pin metadata preserves financial ACLs.
             }:
                 # Exercise the old DDL, then replay the actual compatible forward
                 # definition. Keep every all-function/ACL/data fingerprint exact.
@@ -434,7 +434,7 @@ async def test_analytics_function_only_downgrade_upgrade_preserves_nonempty_data
                 "p234_0067",
                 "p232_0068",
                 "p233_0069",  # Admin metadata leaves financial ACLs intact.
-                "p229_0070",  # Only the Quiltt pin checks change.
+                "p229_0070",  # Quiltt pin metadata preserves financial ACLs.
             }:
                 db.execute(text(current_collectors.RESTORE_ANALYTICS_AUTHORITY_SQL))
                 db.execute(text(current_collectors.RESTORE_ACL_SQL))

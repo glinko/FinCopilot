@@ -16,7 +16,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from fincopilot_api.identity import Principal
-from fincopilot_api.initial_sync import InventoryRef
+from fincopilot_api.initial_sync import InventoryRef, SourceConfiguration
 from fincopilot_api.provider_usage import OwnerMeter, metered
 from fincopilot_api.providers.contracts import ErrorCode, ProviderBalance, ProviderError
 from fincopilot_api.providers.quiltt import Account, DataModel
@@ -31,13 +31,11 @@ class BalanceAccount(DataModel):
     account_type: Literal["checking", "savings", "credit_card", "loan", "other"]
 
 
-class BalanceScope(DataModel):
+class BalanceScope(SourceConfiguration):
     tenant: UUID
     binding: UUID
     adapter: Literal["mock", "quiltt"]
     environment: Literal["synthetic", "sandbox"]
-    configuration_ref: str
-    connectivity_origin: Literal["mock", "plaid", "mx", "finicity"] = "mock"
     profile_id: str
     proof: dict[str, object] = Field(repr=False)
     inventory: tuple[InventoryRef, ...] = Field(min_length=1, max_length=100)
