@@ -926,6 +926,19 @@ print('ok')
 """
 
 
+HOSTED_REFERENCES = {"PLAID": "p225_hosted", "MX": "p230_mx", "FINICITY": "p230_finicity"}
+
+
+def hosted_reference(fixture, expected_origin):
+    if (
+        type(expected_origin) is not str
+        or expected_origin not in HOSTED_REFERENCES
+        or fixture.planned_origin() != expected_origin
+    ):
+        raise S.StackError("Owned hosted origin mismatch")
+    return HOSTED_REFERENCES[expected_origin]
+
+
 class HostedControl:
     """Fixed operator fixture operations; genuine login and connect stay in the UI."""
 
@@ -968,7 +981,20 @@ class HostedControl:
         except Exception:
             raise S.StackError("Owned hosted database operation unavailable") from None
 
-    def bootstrap(self, assign_api_owner):
+    @property
+    def expected_connectivity_origin(self):
+        provider = self.configuration["provider"]
+        origin = provider.get("expected_connectivity_origin")
+        if (
+            type(origin) is not str
+            or origin not in HOSTED_REFERENCES
+            or provider.get("reference") != HOSTED_REFERENCES[origin]
+            or self.configuration.get("configuration_id") != self.configuration_id
+        ):
+            raise S.StackError("Owned hosted configuration mismatch")
+        return origin
+
+    def bootstrap(self, assign_api_owner, *, expected_origin="PLAID"):
         existing = self.db(
             "SELECT to_jsonb(count(*)) FROM app.users WHERE oidc_issuer='http://localhost:18080/realms/fincopilot-dev';"
         )
@@ -976,15 +1002,21 @@ class HostedControl:
             raise S.StackError("Owned hosted issuer must have no pre-enrolled application users")
         tenant = self.db("SELECT to_jsonb(id::text) FROM app.tenants WHERE slug='fincopilot';")
         tenant = str(UUID(tenant))
-        self.fixture.configure(tenant, self.configuration_id, "p225_hosted", assign_api_owner)
+        reference = hosted_reference(self.fixture, expected_origin)
+        self.fixture.configure(tenant, self.configuration_id, reference, assign_api_owner)
         self.configuration = self.fixture.operator_configuration()
+        if (
+            self.expected_connectivity_origin != expected_origin
+            or self.configuration.get("tenant_id") != tenant
+        ):
+            raise S.StackError("Owned hosted configuration mismatch")
         capability = hashlib.sha256(self.configuration["cleanup_key"].encode()).hexdigest()
         self.db(
             "INSERT INTO app.provider_configurations(id,tenant_id,adapter,environment,configuration_ref,status,expected_connectivity_origin) VALUES('"
             + self.configuration_id
             + "','"
             + tenant
-            + "','quiltt','sandbox','p225_hosted','disabled','plaid');"
+            + f"','quiltt','sandbox','{reference}','disabled','{expected_origin.lower()}');"
             + "INSERT INTO app.sandbox_connector_controls(tenant_id,configuration_id,capability_digest) VALUES('"
             + tenant
             + "','"
@@ -1045,16 +1077,20 @@ class HostedControl:
         if not isinstance(rows, list) or len(rows) != 1:
             raise S.StackError("Create exactly one owned workspace before hosted connection")
         workspace = str(UUID(rows[0]))
+        origin = self.expected_connectivity_origin
+        reference = HOSTED_REFERENCES[origin]
         self.fixture.arm(actor, workspace)  # Durable retention fence BEFORE enabling reservation.
         activated = self.db(
             "WITH changed AS (UPDATE app.provider_configurations SET status='active',generation=generation+1 WHERE id='"
             + self.configuration_id
-            + "' AND status='disabled' RETURNING id) SELECT to_jsonb(count(*)=1) FROM changed;"
+            + f"' AND tenant_id='{tenant}' AND adapter='quiltt' AND environment='sandbox'"
+            + f" AND configuration_ref='{reference}' AND expected_connectivity_origin='{origin.lower()}'"
+            + " AND status='disabled' RETURNING id) SELECT to_jsonb(count(*)=1) FROM changed;"
         )
         if activated is not True:
             raise S.StackError("Owned hosted configuration could not be activated")
         self.actor, self.workspace = actor, workspace
-        return {"phase": "connect_ready", "expected_connectivity_origin": "PLAID"}
+        return {"phase": "connect_ready", "expected_connectivity_origin": origin}
 
     def projection(self):
         count = self.db(
@@ -1479,7 +1515,10 @@ def main(
     broker_lifecycle=False,
     social=None,
     platform_registry=False,
+    quiltt_expected_origin=None,
 ):
+    if quiltt_expected_origin is not None and hosted_run_dir is None:
+        raise S.StackError("Expected origin requires an owned hosted run")
     if type(platform_registry) is not bool or (
         platform_registry
         and (
@@ -1533,6 +1572,8 @@ def main(
             or not fixture.teardown_safe
         ):
             raise S.StackError("Hosted fixture requires its owned prepared run directory")
+        expected_origin = "PLAID" if quiltt_expected_origin is None else quiltt_expected_origin
+        hosted_reference(fixture, expected_origin)
     syntax = subprocess.run(
         ["node", "--check", "apps/web/tests/tenant-identity.mjs"],
         cwd=S.ROOT,
@@ -2137,7 +2178,7 @@ enrollment_control.chmod(0o600)
                     hosted = HostedControl(
                         fixture, module, compose, ownership, nonce, subject, str(uuid4())
                     )
-                    hosted.bootstrap(assign_api_owner)
+                    hosted.bootstrap(assign_api_owner, expected_origin=expected_origin)
                     module.write_private(
                         private / "runtime.private.json",
                         {
@@ -2330,7 +2371,7 @@ enrollment_control.chmod(0o600)
                         "web_binding": ports[0],
                         "issuer_binding": ports[1],
                         "run_directory": str(private),
-                        "expected_connectivity_origin": "PLAID",
+                        "expected_connectivity_origin": hosted.expected_connectivity_origin,
                     },
                 )
                 return
@@ -2979,6 +3020,11 @@ if __name__ == "__main__":
         help="Owned prepared private Quiltt carrier directory; interactive operator pipe",
     )
     parser.add_argument(
+        "--quiltt-expected-origin",
+        choices=tuple(HOSTED_REFERENCES),
+        help="Required for MX and Finicity. Must match the private prepared fixture.",
+    )
+    parser.add_argument(
         "--quiltt-hosted-cleanup",
         type=Path,
         help="Cleanup only an exact retained owned Quiltt carrier",
@@ -2999,6 +3045,8 @@ if __name__ == "__main__":
     parser.add_argument("--social-facebook", dest="social", action="store_const", const="facebook")
     parser.add_argument("--platform-registry", action="store_true", help="Isolated P2-48 registry")
     arguments = parser.parse_args()
+    if arguments.quiltt_expected_origin is not None and arguments.quiltt_hosted_run_dir is None:
+        parser.error("--quiltt-expected-origin requires --quiltt-hosted-run-dir")
     if arguments.platform_registry and len(sys.argv) != 2:
         parser.error("Select platform registry verification alone")
     if arguments.social and len(sys.argv) != 2:
@@ -3055,6 +3103,7 @@ if __name__ == "__main__":
                 main(
                     capture_delivery=arguments.capture_delivery,
                     hosted_run_dir=arguments.quiltt_hosted_run_dir,
+                    quiltt_expected_origin=arguments.quiltt_expected_origin,
                     email_lifecycle=arguments.email_lifecycle,
                     customer_enrollment_only=arguments.customer_enrollment,
                 )

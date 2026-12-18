@@ -6,6 +6,7 @@ import importlib.util
 import json
 import logging
 import os
+import stat
 import sys
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
@@ -430,3 +431,165 @@ def test_failed_api_stop_cannot_delete_profile():
     with pytest.raises(PARENT.S.StackError, match="^Owned hosted API shutdown unavailable$"):
         c.cleanup()
     fixture.cleanup.assert_not_called()
+
+
+HOSTED = module("hosted_reviewed_fixture", "quiltt-hosted-fixture.py")
+DIGEST = "c9e8fa059d3c2328f7a3a272e46b8e74f86e956032e58cf4966e69f62d06dac1"
+
+
+def reviewed_intake(origin):
+    return {
+        "api_key": "synthetic-key-" + "x" * 32,
+        "environment": "sandbox",
+        "environment_id": "env_Synthetic",
+        "connector_id": "syntheticconnector",
+        "api_version": "2026-04-01",
+        "expected_connectivity_origin": origin,
+        "reviewed_sandbox": {
+            "environment_id": "env_Synthetic",
+            "connector_id": "syntheticconnector",
+            "origin": origin,
+            "schema_sha256": DIGEST,
+            "dashboard_rechecked": True,
+            "rights_confirmed": True,
+            "no_charge_confirmed": True,
+            "mx_enrichment": False,
+        },
+    }
+
+
+@pytest.mark.parametrize("origin", ["MX", "FINICITY"])
+@pytest.mark.parametrize(
+    "key,value",
+    [
+        ("origin", "PLAID"),
+        ("connector_id", "unreviewed"),
+        ("environment_id", "env_unreviewed"),
+        ("schema_sha256", "a" * 64),
+        ("dashboard_rechecked", False),
+        ("rights_confirmed", False),
+        ("no_charge_confirmed", False),
+        ("mx_enrichment", True),
+        ("mx_enrichment", 0),
+        ("dashboard_rechecked", 1),
+        ("rights_confirmed", "true"),
+        ("tenant_id", ID(1)),
+        ("configuration_id", ID(4)),
+        ("reference", "p230_mx"),
+    ],
+)
+def test_no_ambiguous_or_prebound_review(origin, key, value):
+    raw = reviewed_intake(origin)
+    raw["reviewed_sandbox"][key] = value
+    with pytest.raises(HOSTED.FixtureFailure) as error:
+        HOSTED.intake(raw)
+    assert raw["api_key"] not in str(error.value)
+
+
+@pytest.fixture(params=["MX", "FINICITY"])
+def reviewed_launch(request, tmp_path, monkeypatch):
+    # Exercise the real fixture/issuer interface in memory, without POSIX custody claims.
+    origin = request.param
+    raw = reviewed_intake(origin)
+    fixture = HOSTED.HostedFixture(
+        tmp_path,
+        {
+            "phase": "prepared",
+            "source_revision": "b" * 40,
+            "nonce": NONCE,
+            "profile": None,
+            "binding": None,
+            "version": 1,
+            "delete_attempted": False,
+        },
+    )
+    fixture._save = Mock()
+    private = {fixture.intake_path: raw}
+    monkeypatch.setattr(HOSTED, "read_private", lambda p: copy.deepcopy(private[p]))
+    monkeypatch.setattr(HOSTED, "write_private", lambda p, v: private.update({p: copy.deepcopy(v)}))
+    info = SimpleNamespace(st_mode=stat.S_IFREG | 0o600, st_uid=10001, st_nlink=1)
+    with monkeypatch.context() as scope:
+        scope.setattr(Path, "lstat", lambda p: info)
+        scope.setattr(Path, "unlink", lambda p: private.pop(p))
+        owner = Mock()
+        c = PARENT.HostedControl(fixture, HOSTED, Mock(), Mock(), NONCE, ID(2), ID(4))
+        c.db = Mock(side_effect=[0, ID(1), True])
+        c.bootstrap(owner, expected_origin=origin)
+    owner.assert_called_once_with(fixture.descriptor_path)
+    assert fixture.intake_path not in private
+    assert c.configuration == private[fixture.descriptor_path] == private[fixture.operator_path]
+    return origin, c, private[fixture.operator_path]
+
+
+def test_reviewed_launch_bootstraps_arms_and_imports_only_chosen_origin(reviewed_launch, tmp_path):
+    from fincopilot_api.sandbox_connector import SandboxConfig
+
+    origin, issuer, descriptor = reviewed_launch
+    assert SandboxConfig.model_validate(descriptor).provider.expected_connectivity_origin == origin
+    ref = "p230_" + origin.lower()
+    assert descriptor["provider"]["reviewed_sandbox"] == {
+        **reviewed_intake(origin)["reviewed_sandbox"],
+        "tenant_id": ID(1),
+        "configuration_id": ID(4),
+        "reference": ref,
+    }
+    sql = issuer.db.call_args.args[0]
+    assert f"'{ref}','disabled','{origin.lower()}'" in sql
+    issuer.actor_identity = Mock(return_value=ID(2))
+    issuer.db = Mock(side_effect=[[ID(3)], True])
+    assert issuer.arm() == {"phase": "connect_ready", "expected_connectivity_origin": origin}
+    assert f"expected_connectivity_origin='{origin.lower()}'" in issuer.db.call_args.args[0]
+    c, operator, runner = control(tmp_path)
+    c.configuration = descriptor
+    assert operator.prepare()["phase"] == "import_action_ready"
+    sql = c.db.call_args.args[0]
+    assert f"b.connectivity_origin='{origin.lower()}'" in sql
+    assert f"cfg.expected_connectivity_origin='{origin.lower()}'" in sql
+    runner.assert_called_once()
+
+
+@pytest.mark.parametrize(
+    "key,value",
+    [
+        ("configuration_id", ID(99)),
+        ("tenant_id", ID(99)),
+        ("reference", "p225_hosted"),
+        ("connector_id", "foreignconnector"),
+        ("environment_id", "env_foreign"),
+        ("rights_confirmed", False),
+        ("dashboard_rechecked", False),
+        ("no_charge_confirmed", False),
+        ("mx_enrichment", True),
+        ("schema_sha256", "0" * 64),
+        ("origin", "PLAID"),
+    ],
+)
+def test_changed_review_fails_before_discovery_or_writer(reviewed_launch, tmp_path, key, value):
+    _, issuer, descriptor = reviewed_launch
+    descriptor["provider"]["reviewed_sandbox"][key] = value
+    with pytest.raises(HOSTED.FixtureFailure):
+        issuer.fixture.operator_configuration()
+    c, operator, runner = control(tmp_path)
+    c.configuration = descriptor
+    with pytest.raises(IMPORT.CarrierFailure):
+        operator.prepare()
+    c.db.assert_not_called()
+    runner.assert_not_called()
+
+
+@pytest.mark.parametrize("requested", ["PLAID", "MX", "FINICITY", "mx", "UNSUPPORTED"])
+def test_bootstrap_wrong_requested_origin_denied_before_descriptor(requested):
+    source = Mock()
+    source.planned_origin.return_value = "FINICITY" if requested == "MX" else "MX"
+    c = PARENT.HostedControl(source, HOSTED, Mock(), Mock(), NONCE, ID(2), ID(4))
+    c.db = Mock(side_effect=[0, ID(1), True])
+    with pytest.raises(PARENT.S.StackError):
+        c.bootstrap(Mock(), expected_origin=requested)
+    source.configure.assert_not_called()
+    assert c.db.call_count <= 2
+
+
+@pytest.mark.parametrize("origin", ["MX", "FINICITY"])
+def test_reviewed_origin_cannot_enable_unspecified_hosted_run(origin):
+    with pytest.raises(PARENT.S.StackError, match="requires an owned hosted run"):
+        PARENT.main(quiltt_expected_origin=origin)

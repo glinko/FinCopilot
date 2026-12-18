@@ -215,11 +215,13 @@ class HostedParentCleanupTests(unittest.TestCase):
 
 
 class HostedCustodyTests(unittest.TestCase):
-    def test_intake_is_closed_sandbox_plaid_only(self):
+    def test_legacy_intake_without_review_allows_only_sandbox_plaid(self):
         self.assertEqual(H.intake(intake()), intake())
         for name, value in (
             ("environment", "production"),
             ("expected_connectivity_origin", "MOCK"),
+            ("expected_connectivity_origin", "MX"),
+            ("expected_connectivity_origin", "FINICITY"),
             ("api_version", "future"),
             ("connector_id", "../foreign"),
             ("environment_id", "other"),
@@ -393,6 +395,15 @@ class HostedCustodyTests(unittest.TestCase):
         port.get.assert_not_called()
 
     def test_native_file_custody_is_exclusive_and_restart_retains_fence(self):
+        for origin, reference in (
+            ("PLAID", "owned_plaid"),
+            ("MX", "p230_mx"),
+            ("FINICITY", "p230_finicity"),
+        ):
+            with self.subTest(origin=origin):
+                self._verify_native_restart(origin, reference)
+
+    def _verify_native_restart(self, origin, reference):
         with tempfile.TemporaryDirectory() as temporary:
             parent = Path(temporary).resolve()
             parent.chmod(0o700)
@@ -404,7 +415,21 @@ class HostedCustodyTests(unittest.TestCase):
             self.assertEqual(stat.S_IMODE(fixture.directory.stat().st_mode), 0o700)
             with self.assertRaises(FileExistsError):
                 H.HostedFixture.create(parent, "a" * 32, "b" * 40)
-            H.write_private(fixture.intake_path, intake())
+            value = intake()
+            value["expected_connectivity_origin"] = origin
+            if origin != "PLAID":
+                value["reviewed_sandbox"] = {
+                    "origin": origin,
+                    "connector_id": value["connector_id"],
+                    "environment_id": value["environment_id"],
+                    "schema_sha256": H.SCHEMA_SHA256,
+                    "dashboard_rechecked": True,
+                    "rights_confirmed": True,
+                    "no_charge_confirmed": True,
+                    "mx_enrichment": False,
+                }
+            H.write_private(fixture.intake_path, value)
+            self.assertEqual(fixture.planned_origin(), origin)
             # A fake ownership transfer permits an unprivileged deterministic
             # test; actual native lstat/mode validation remains enabled below.
             real_lstat = Path.lstat
@@ -418,11 +443,11 @@ class HostedCustodyTests(unittest.TestCase):
                 return info
 
             with patch.object(Path, "lstat", descriptor_owner):
-                path = fixture.configure(uuid4(), uuid4(), "owned_plaid", lambda path: None)
+                path = fixture.configure(uuid4(), uuid4(), reference, lambda path: None)
             self.assertEqual(path, fixture.descriptor_path)
             self.assertFalse(fixture.intake_path.exists())
             config = fixture.operator_configuration()
-            self.assertEqual(config["provider"]["expected_connectivity_origin"], "PLAID")
+            self.assertEqual(config["provider"]["expected_connectivity_origin"], origin)
             self.assertEqual(
                 len({config["vault_key"], config["cleanup_key"], intake()["api_key"]}), 3
             )
@@ -432,6 +457,7 @@ class HostedCustodyTests(unittest.TestCase):
             port.get.return_value = (404, None)
             self.assertEqual(fixture.cleanup(port, sessions_revoked=True), "pending")
             resumed = H.HostedFixture.open(fixture.directory, "b" * 40)
+            self.assertEqual(resumed.operator_configuration(), config)
             self.assertFalse(resumed.teardown_safe)
             self.assertEqual(resumed._metadata, fixture._metadata)
             self.assertEqual(resumed.cleanup(port, sessions_revoked=True), "pending")

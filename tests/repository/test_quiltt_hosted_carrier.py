@@ -44,7 +44,12 @@ def control():
         "tenant_id": TENANT,
         "cleanup_key": "not-real",
         "environment_id": "sandbox-fixture",
-        "provider": {"api_key": "not-real"},
+        "configuration_id": CONFIG,
+        "provider": {
+            "api_key": "not-real",
+            "reference": "p225_hosted",
+            "expected_connectivity_origin": "PLAID",
+        },
     }
     return value
 

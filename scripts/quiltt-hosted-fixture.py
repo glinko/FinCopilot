@@ -17,6 +17,9 @@ from pathlib import Path
 from uuid import UUID
 
 LIMIT = 16384
+# The custody script also runs outside the API virtual environment.
+SCHEMA_SHA256 = "c9e8fa059d3c2328f7a3a272e46b8e74f86e956032e58cf4966e69f62d06dac1"
+REVIEWED_REFERENCES = {"MX": "p230_mx", "FINICITY": "p230_finicity"}
 INTAKE_FIELDS = {
     "api_key",
     "environment_id",
@@ -92,11 +95,42 @@ def write_private(path, value):
 
 
 def intake(value):
-    require(isinstance(value, dict) and set(value) == INTAKE_FIELDS)
+    require(isinstance(value, dict))
+    origin = value.get("expected_connectivity_origin")
+    require(type(origin) is str and origin in ("PLAID", *REVIEWED_REFERENCES))
+    reviewed = origin in REVIEWED_REFERENCES
+    require(set(value) == INTAKE_FIELDS | ({"reviewed_sandbox"} if reviewed else set()))
     require(value["environment"] == "sandbox")
     require(value["api_version"] == "2026-04-01")
-    require(value["expected_connectivity_origin"] == "PLAID")
-    require(isinstance(value["api_key"], str) and 16 <= len(value["api_key"]) <= 256)
+    if reviewed:
+        pin = value["reviewed_sandbox"]
+        require(
+            type(pin) is dict
+            and set(pin)
+            == {
+                "origin",
+                "environment_id",
+                "connector_id",
+                "schema_sha256",
+                "dashboard_rechecked",
+                "rights_confirmed",
+                "no_charge_confirmed",
+                "mx_enrichment",
+            }
+        )
+        require(
+            pin["origin"] == origin
+            and pin["environment_id"] == value["environment_id"]
+            and pin["connector_id"] == value["connector_id"]
+            and pin["schema_sha256"] == SCHEMA_SHA256
+            and pin["dashboard_rechecked"] is True
+            and pin["rights_confirmed"] is True
+            and pin["no_charge_confirmed"] is True
+            and pin["mx_enrichment"] is False
+        )
+    # The owned import reader enforces a 22-character minimum. Fail before launch.
+    minimum = 22 if reviewed else 16
+    require(isinstance(value["api_key"], str) and minimum <= len(value["api_key"]) <= 256)
     require(all(33 <= ord(char) <= 126 for char in value["api_key"]))
     require(
         isinstance(value["environment_id"], str)
@@ -344,7 +378,10 @@ class HostedFixture:
                 "profile",
                 "delete_attempted",
             }
+            | ({"reviewed_sandbox"} if "reviewed_sandbox" in metadata else set())
         )
+        if "reviewed_sandbox" in metadata:
+            require(metadata["phase"] != "prepared" and type(metadata["reviewed_sandbox"]) is dict)
         require(type(metadata["version"]) is int and metadata["version"] == 1)
         require(
             isinstance(metadata["nonce"], str) and re.fullmatch(r"[a-f0-9]{32}", metadata["nonce"])
@@ -432,10 +469,19 @@ class HostedFixture:
         finally:
             os.close(descriptor)
 
+    def planned_origin(self):
+        require(self._metadata["phase"] == "prepared")
+        return intake(read_private(self.intake_path))["expected_connectivity_origin"]
+
     def configure(self, tenant_id, configuration_id, reference, assign_api_owner):
         require(self._metadata["phase"] == "prepared")
         require(isinstance(reference, str) and re.fullmatch(r"[a-z][a-z0-9_-]{0,62}", reference))
         value = intake(read_private(self.intake_path))
+        origin = value["expected_connectivity_origin"]
+        if origin in REVIEWED_REFERENCES:
+            require(reference == REVIEWED_REFERENCES[origin])
+        else:
+            require(reference not in REVIEWED_REFERENCES.values())
         vault_key, cleanup_key = secrets.token_hex(32), secrets.token_hex(32)
         require(len({vault_key, cleanup_key, value["api_key"]}) == 3)
         descriptor = {
@@ -448,11 +494,18 @@ class HostedFixture:
                 "api_key": value["api_key"],
                 "environment": "sandbox",
                 "api_version": "2026-04-01",
-                "expected_connectivity_origin": "PLAID",
+                "expected_connectivity_origin": origin,
             },
             "vault_key": vault_key,
             "cleanup_key": cleanup_key,
         }
+        if origin in REVIEWED_REFERENCES:
+            descriptor["provider"]["reviewed_sandbox"] = {
+                **value["reviewed_sandbox"],
+                "tenant_id": descriptor["tenant_id"],
+                "configuration_id": descriptor["configuration_id"],
+                "reference": reference,
+            }
         write_private(self.operator_path, descriptor)
         write_private(self.descriptor_path, descriptor)
         assign_api_owner(self.descriptor_path)
@@ -471,6 +524,8 @@ class HostedFixture:
             "actor_id": None,
             "workspace_id": None,
         }
+        if origin in REVIEWED_REFERENCES:
+            self._metadata["reviewed_sandbox"] = descriptor["provider"]["reviewed_sandbox"]
         self._metadata["phase"] = "configured"
         self._save()
         self.intake_path.unlink()
@@ -498,6 +553,7 @@ class HostedFixture:
             and value["configuration_id"] == self._metadata["binding"]["configuration_id"]
         )
         provider = value["provider"]
+        reviewed = "reviewed_sandbox" in self._metadata
         require(
             isinstance(provider, dict)
             and set(provider)
@@ -508,7 +564,23 @@ class HostedFixture:
                 "api_version",
                 "expected_connectivity_origin",
             }
+            | ({"reviewed_sandbox"} if reviewed else set())
         )
+        extra = {}
+        if reviewed:
+            pin = provider["reviewed_sandbox"]
+            require(type(pin) is dict and pin == self._metadata["reviewed_sandbox"])
+            require(all(pin.get(k) == value[k] for k in ("tenant_id", "configuration_id")))
+            origin = provider["expected_connectivity_origin"]
+            require(type(origin) is str and origin in REVIEWED_REFERENCES)
+            require(pin.get("reference") == provider["reference"] == REVIEWED_REFERENCES[origin])
+            extra["reviewed_sandbox"] = {
+                k: v
+                for k, v in pin.items()
+                if k not in ("tenant_id", "configuration_id", "reference")
+            }
+        else:
+            require(provider["reference"] not in REVIEWED_REFERENCES.values())
         intake(
             {
                 **{
@@ -522,6 +594,7 @@ class HostedFixture:
                 },
                 "environment_id": value["environment_id"],
                 "connector_id": value["connector_id"],
+                **extra,
             }
         )
         require(

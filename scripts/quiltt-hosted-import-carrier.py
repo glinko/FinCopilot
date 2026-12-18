@@ -1,4 +1,4 @@
-"""Closed parent wiring for the explicit P2-25 owned import fixture only."""
+"""Closed parent wiring for the explicit P2-25 and P2-30 owned import fixtures only."""
 
 import importlib.util
 import json
@@ -284,6 +284,30 @@ class ImportControl:
                 uuid_text(c.configuration["tenant_id"]),
                 uuid_text(c.configuration_id),
             )
+            provider = c.configuration["provider"]
+            origin = provider["expected_connectivity_origin"]
+            # Only fixed literals from this table may enter the operator SQL.
+            upstream, reference = {
+                "PLAID": ("plaid", "p225_hosted"),
+                "MX": ("mx", "p230_mx"),
+                "FINICITY": ("finicity", "p230_finicity"),
+            }[origin]
+            require(provider["reference"] == reference)
+            if origin != "PLAID":
+                from fincopilot_api.providers.quiltt import QuilttConfig
+
+                connector = c.configuration["connector_id"]
+                require(
+                    type(connector) is str and c.configuration["configuration_id"] == configuration
+                )
+                QuilttConfig.model_validate(provider).require_reviewed_scope(
+                    UUID(tenant),
+                    c.configuration["environment_id"],
+                    connector_id=connector,
+                    configuration_id=UUID(configuration),
+                )
+            else:
+                require("reviewed_sandbox" not in provider)
             rows = c.db(
                 "SELECT COALESCE(jsonb_agg(to_jsonb(x)),'[]') FROM (SELECT b.id AS binding_id,b.profile_id,"
                 "ctx.id AS context_id,ctx.remote_uuid AS remote_profile_uuid,p.external_id AS external_profile_id "
@@ -294,7 +318,8 @@ class ImportControl:
                 "AND b.workspace_id='"
                 + workspace
                 + "' AND b.status='verified' AND b.proof_digest IS NOT NULL "
-                "AND b.connectivity_origin='plaid' AND cfg.expected_connectivity_origin='plaid' AND cfg.status='active' "
+                f"AND b.connectivity_origin='{upstream}' AND cfg.expected_connectivity_origin='{upstream}' "
+                f"AND cfg.configuration_ref='{reference}' AND cfg.status='active' "
                 "AND cfg.adapter='quiltt' AND cfg.environment='sandbox' AND ctx.state='active' "
                 "AND ctx.actor_user_id='"
                 + actor
