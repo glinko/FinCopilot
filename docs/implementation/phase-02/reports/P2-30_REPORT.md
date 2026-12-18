@@ -11,7 +11,8 @@ Implementation and tests 5f16c168133f80170c2e801fec7153623ed3b634.
 |---|---|---|
 | QMF-01, PROV-01 owned environment and schema | passed metadata | passed metadata |
 | Dedicated Connector settings | maintainer and published HTML | maintainer and published HTML |
-| No-charge terms including extended history | unconfirmed | unconfirmed |
+| Temporary Extended Transactions History switch-off | awaiting Dashboard verification | awaiting Dashboard verification |
+| Basic test with zero additional spend | not launched | not launched |
 | QMF-02/13 login, SDK exit, verified selection, import and second login | not_run | not_run |
 | QMF-03–12 canonical reads, amounts, replay, history, scope, recovery, outage, enrichment and overlap | isolated P2-29 only | isolated P2-29 only |
 | QMF-14 notification, QMF-17 same-attempt fallback | not_run | not_run |
@@ -45,8 +46,10 @@ ADR-016/018/019/020, canonical amounts and current consent checks.
    establish this account's entitlement. Stop on unknown cost or drift.
 2. Use a new private directory per provider under the existing p225-hosted
    custody root. Prepare HostedFixture with a fresh nonce and tested revision.
-   Supply the six established fields plus reviewed_sandbox through the
-   private intake. Only pass the operator-verified origin, environment_id,
+   Supply the six established fields plus reviewed_sandbox and extended_history
+   through the private intake. Record extended_history as
+   `{"MX": false, "FINICITY": false}` only after verifying both switches off.
+   This is operator evidence and cannot change Quiltt settings. Only pass the operator-verified origin, environment_id,
    connector_id, schema_sha256 and attestation flags to that object.
    The issuer assigns tenant, configuration and reference. Never pass keys
    on the command line. Use the API environment with current API and domain
@@ -143,3 +146,29 @@ the duplicate-key exception and redirect handler construction. After
 correction Windows and Linux each passed 347 tests and 44 subtests with
 exit 0. These include 14 cases for metadata drift and HTTP handling.
 No new hosted transaction, repair, webhook or fallback evidence.
+
+## Basic-only attempt at 2d62fb99
+
+The maintainer requested temporarily disabling Extended Transactions History
+on both Sandbox integrations and keeping additional spend at zero. The last
+confirmed settings had it enabled. The browser controller and Windows helper
+both failed before opening the Dashboard, including after restarting their
+sessions. No switch change or restoration is claimed. The published metadata
+check above passed again. It cannot see those environment-level switches.
+The dedicated Connector must stay unchanged. Do not use a new launch to
+infer the price. Direct Plaid and load testing remain deferred.
+
+The private launch checks both settings for both origins before setup and
+again when configuring the run. Missing, malformed or enabled settings stop
+the run. Do not pass those values on to the vendor. The existing descriptor
+and cleanup path remain independent of the new launch requirement.
+SDK tests constrain the new connection options to the three callbacks.
+Negative tests cover changed depth and refresh mutations.
+
+At 2d62fb99 Windows and Linux each passed 465 tests and 44 subtests.
+Used the four-file pytest command above plus
+tests/backend/unit/test_quiltt_client.py and
+tests/backend/unit/test_quiltt_capabilities.py with --tb=line on Windows
+and --tb=no on Linux. The Quiltt web command passed 32 tests. TypeScript,
+ESLint and Prettier on tests/quiltt-sdk.test.ts and Ruff on the five changed
+Python files passed. All listed successful commands exited 0.

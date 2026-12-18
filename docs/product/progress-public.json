@@ -1163,7 +1163,7 @@
       "Recheck configuration, rights and costs before connecting a test bank. Hosted verification and cleanup are pending for both providers."
     ],
     "P2-30": [
-      "Settings checked. Confirm no additional cost before either test connection. Hosted imports, recovery, cleanup and fallback remain unverified."
+      "Basic test only. Verify extended history is off for both providers before connecting. No hosted bank results yet."
     ],
     "P2-31": [
       "Load/25k/1M remains deferred; no production or phase acceptance.",

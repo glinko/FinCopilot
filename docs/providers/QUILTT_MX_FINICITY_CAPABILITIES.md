@@ -154,3 +154,15 @@ redirects and compares the observed HTML against the known configuration.
 Do not treat the published HTML as a stable provider API. Investigate a
 mismatch before changing the check. The check grants no runtime permission,
 executes no JavaScript and cannot establish fees or extended history status.
+
+## Temporary basic-only test scope
+
+The maintainer authorized switching off Extended Transactions History for
+both Sandbox integrations. This supersedes the earlier instruction to leave
+those two settings unchanged. Reopen both integration pages to verify that
+each switch stayed off. Keep the integrations, Connector, FinGoal and MX
+Enrichment settings otherwise unchanged. The private P2-30 launch intake
+requires an extended_history object with exactly MX and FINICITY both false.
+The operator records that observation separately from no_charge_confirmed.
+The public HTML depth field does not establish either fact. Record restoration
+separately and do not run a basic-only attempt after restoring premium history.
