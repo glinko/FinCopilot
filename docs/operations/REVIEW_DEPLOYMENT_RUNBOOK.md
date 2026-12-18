@@ -1,13 +1,15 @@
 # Review deployment and recovery runbook
 
-Current verified release — 2026-12-17: `review-p225-progress-aa73afd`, source
-`aa73afd1fdfe9c9850bc86de63664f8a406994ba`, recorded schema `p236_0064`.
-The [actual receipt](../implementation/review-environment/P2-48_PUBLICATION.md)
-records encrypted restore, additive upgrade, forward recovery, six healthy services
-and private/public browser checks. No operator grant was issued to portal users.
-The [daily metadata update](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-17.md)
-advances only visible verification to P2-49/40closures, leaving runtime markers,
-images and start times unchanged. Main/runtime still contain38closure scope.
+Current verified release — 2026-12-18: `review-p225-progress-b6e951a`, source
+`b6e951af33ca9a96d1c5e49ff8ee73c46cea56cc`, recorded schema `p233_0069`.
+The [application receipt](../implementation/review-environment/P2-34_PUBLICATION.md)
+records recovery, additive upgrade, preserved records/permissions, six healthy
+services and authenticated browser checks. Existing CI findings remain recorded.
+The [P2-51 metadata receipt](../implementation/review-environment/P2-51_PUBLICATION.md)
+advances metadata to 45 closures. The [daily metadata audit](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-18.md)
+advances it to P2-28/46 closures from accepted source 4f08bd8c, preserving runtime
+markers, images and start times. Main records 45 closures; runtime release scope
+records 44. No application rollout, authority grant or provider activation occurs.
 
 Management connection: `ssh -o BatchMode=yes fincopilot-dev`, currently
 192.168.88.56/Userfincopilot after the maintainer's DHCP correction. Local alias

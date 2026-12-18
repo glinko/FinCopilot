@@ -1,12 +1,17 @@
 # Financial Copilot
 
-Current roadmap evidence — 2026-12-17: Phase2/P2-49,40completed/11pending/
-1in_progress of52, source `80b67760f829aa6a560ed3dcb1484a2f0e8b4f3a`.
-P2-37/P2-49 are verified on the isolated stack; P2-25 remains incomplete.
-The [metadata-only audit](docs/implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-17.md)
-keeps main/runtime at38closures through accepted P2-35/36/48, sourceaa73afd1,
-`review-p225-progress-aa73afd`/schema `p236_0064`. See the [actual release receipt](docs/implementation/review-environment/P2-48_PUBLICATION.md).
-Publication grants no operator rights; no phase percentage/acceptance or load approval.
+Current roadmap evidence — 2026-12-18: Phase 2/P2-28, 46 completed, 5 pending
+and P2-25 in progress out of 52 listed steps. Public metadata uses accepted source
+`4f08bd8cd1a34d665cb51160256e168df9699255`; main has 45 closures through P2-51.
+P2-28 confirms MX/Finicity capability contracts; the dedicated Sandbox Connector
+must be rechecked before any test bank connection. Its implementation remains
+on the [accepted branch](https://github.com/glinko/FinCopilot/commit/4f08bd8cd1a34d665cb51160256e168df9699255).
+The [daily metadata audit](docs/implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-18.md)
+preserves the healthy b6e951af runtime, schema `p233_0069`, with 44 closures at
+release. See the [application receipt](docs/implementation/review-environment/P2-34_PUBLICATION.md)
+and [P2-51 metadata receipt](docs/implementation/review-environment/P2-51_PUBLICATION.md).
+No application rollout, bank connection, operator grant or phase acceptance occurs
+in this audit. Phase 1/2 mandatory denominators and percentages remain unset.
 
 Historical P2-46 checkpoint: Phase 2 had 35 of 52 listed steps completed. [Apple](docs/implementation/phase-02/reports/P2-46_REPORT.md), [Google](docs/implementation/phase-02/reports/P2-45_REPORT.md) and [Facebook](docs/implementation/phase-02/reports/P2-47_REPORT.md) were verified on an isolated issuer. The [shared release](docs/implementation/review-environment/reports/ROADMAP_PUBLICATION_EB45D5B.md) keeps these methods disabled. Direct Plaid and load tests remain deferred.
 

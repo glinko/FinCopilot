@@ -17,15 +17,18 @@ The maintainer authorized automatic `/roadmap` updates after task acceptance.
 
 ## Current development position
 
-Verified2026-12-17: healthy runtime aa73afd1 was actually published with accepted
-P2-35/P2-36/P2-48 and38listed closures; see the [release receipt](../implementation/review-environment/P2-48_PUBLICATION.md).
-Later isolated P2-37/P2-49 are completed under the step policy on clean source
-80b67760. The [guarded metadata-only update](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-17.md)
-publishes source80b67760 at P2-49/40closures with stale=false,11pending and P2-25
-in_progress. Runtime/source markers and all container identities/images/start
-times stay unchanged ataa73afd1. No code merge, authority grant, activation or
-phase/denominator approval occurs. Preserve newer valid source80b67760 rather
-than exporting older main over it; visibility[0,1,2] and counting[0] are retained.
+Verified 2026-12-18: healthy runtime b6e951af was published with 44 listed
+closures; see the [application receipt](../implementation/review-environment/P2-34_PUBLICATION.md).
+Main includes accepted P2-51 and 45 closures; its [metadata publication](../implementation/review-environment/P2-51_PUBLICATION.md)
+preserves the application. Accepted P2-28 on committed branch source 4f08bd8c
+adds capability contracts, with a required Connector recheck before connection.
+The [guarded daily update](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-18.md)
+publishes that source at P2-28/46 closures, 5 pending and P2-25 in progress,
+stale=false. All container identities/images/start times and release markers
+stay unchanged at b6e951af. No development code merge, authority grant,
+provider activation or phase/denominator approval occurs. Preserve newer valid
+source 4f08bd8c instead of exporting older main; visibility [0,1,2] and counting
+[0] are retained. Active uncommitted P2-29 work is excluded from this projection.
 
 SSH connection,2026-12-16: use local alias `fincopilot-dev`, destination
 192.168.88.56/Userfincopilot. Strict host-key verification uses the existing

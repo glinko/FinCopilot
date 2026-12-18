@@ -1,6 +1,6 @@
 # Phase 02 — Core Dashboard and Financial Analytics
 
-[P2-37](reports/P2-37_REPORT.md) and [P2-49](reports/P2-49_REPORT.md) were accepted. [P2-50](reports/P2-50_REPORT.md) was accepted for the isolated scope. [P2-32](reports/P2-32_REPORT.md), [P2-33](reports/P2-33_REPORT.md) and [P2-34](reports/P2-34_REPORT.md) were accepted. [Shared review](../review-environment/P2-34_PUBLICATION.md) displays 44 completed steps. [P2-51](reports/P2-51_REPORT.md) passed isolated verification. The manifest counts 45 of 52 listed items. The mandatory denominator is unconfirmed, so the public phase percentage stays unset.
+[P2-37](reports/P2-37_REPORT.md), [P2-49](reports/P2-49_REPORT.md), [P2-50](reports/P2-50_REPORT.md) and [P2-32–34](../review-environment/P2-34_PUBLICATION.md) were accepted within their recorded scope. [P2-51](reports/P2-51_REPORT.md) was maintainer-accepted for the isolated synthetic stack. This manifest records 45 of 52 listed closures. Public metadata records 46 at accepted branch source 4f08bd8c, including [P2-28 capability contracts](https://github.com/glinko/FinCopilot/blob/4f08bd8cd1a34d665cb51160256e168df9699255/docs/implementation/phase-02/reports/P2-28_REPORT.md). The branch remains separate from main; recheck the dedicated Sandbox Connector before any test bank connection. The [daily audit](../review-environment/reports/ROADMAP_AUDIT_2026-12-18.md) preserves the healthy b6e951af runtime with its 44-closure release scope. Phase 2 remains open; the mandatory denominator and public phase percentage stay unset.
 
 For planning, the conservative 52-item count crosses the 39-item preparation threshold. Propose PLAN-03-001 reconciliation and a draft pack covering the approved early access stage, business context, allocation, evidence and tax readiness. Preserve separate manual enrollment until OPS-UI-01. PLAN-04-001 still needs an initial specification under ADR-024. Broader authoring remains deferred under the sequencing decision. No new phase work is authorized.
 
@@ -17,7 +17,7 @@ P2-43 is maintainer-accepted under the approved [phone verifier and recovery con
 The maintainer accepted **P2-42** on the isolated synthetic issuer. [Recovery, revocation and expiry evidence](reports/P2-42_REPORT.md)
 covers aa52421 and df5837d. Phase 2 has 45 completed, 6 pending and one in
 progress out of 52 listed steps. P2-25 retains deferred direct Plaid work.
-Load testing remains deferred. [Review publication](../review-environment/P2-48_PUBLICATION.md) covers main through P2-48. Operator features remain isolated. Phase 2 stays open.
+Load testing remains deferred. The [application publication](../review-environment/P2-34_PUBLICATION.md) records the current b6e951af runtime; [P2-51 publication](../review-environment/P2-51_PUBLICATION.md) changes metadata only. Activation and operator authority remain separately protected. Phase 2 stays open.
 
 Prior verified step P2-41: **completed, implementer_verified**, approved
 internal L0/L1 customer enrollment/agreement scope. Current v2 SQL/API, actual
