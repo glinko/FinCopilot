@@ -57,7 +57,7 @@ RUN set -eu; \
     rm -rf "$apk_dir"
 
 FROM base AS builder
-ENV NEXT_TELEMETRY_DISABLED=1 NODE_OPTIONS=--max-old-space-size=768
+ENV NEXT_TELEMETRY_DISABLED=1 NODE_OPTIONS=--max-old-space-size=1024
 WORKDIR /app
 RUN npm install --global pnpm@10.34.9 --ignore-scripts
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
