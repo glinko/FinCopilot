@@ -26,6 +26,28 @@ Account numbers, owner identity, statements, investments, liabilities and
 Express were outside the dedicated Connector selection. No permission to
 enable them, buy history, force refresh or try a real institution follows.
 
+## P2-30 · 2026-12-18 operator recheck
+
+The maintainer checked that the dedicated Connector and integration settings
+above still match, including extended history for both, MX Enrichment off,
+FinGoal on and Express off. No configuration change. Budget for additional
+charges is zero. No-charge history remains unconfirmed for both routes.
+
+[Connector availability](https://www.quiltt.dev/connector#plan-availability)
+allows testing products without upgrading the plan. It does not specify a
+price per test connection. The [MX](https://www.quiltt.dev/integrations/connectivity/mx)
+and [Finicity](https://www.quiltt.dev/integrations/connectivity/finicity)
+pages each warn of a possible one-time charge for extended history. Check
+the [applicable terms](https://www.quiltt.dev/get-started/billing) for each
+route before issuing a session. Do not assume fast cleanup cancels a fee.
+Do not force a refresh, provision a paid option or change shared settings.
+
+Both provider pages also document bundled upstream provisioning of investments
+and liabilities with balances and transactions, even when the dedicated UI
+selects only balances and transactions. Do not request holdings, liabilities
+or extra permissions. Limit the test to synthetic institutions and the approved
+bank queries. Stop if the actual grant requires broader access or charges.
+
 ## Verification before use
 
 1. Match the protected configuration to its expected Environment. The existing

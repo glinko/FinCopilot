@@ -10,7 +10,8 @@ Implementation and tests 5f16c168133f80170c2e801fec7153623ed3b634.
 | Check | MX | Finicity |
 |---|---|---|
 | QMF-01, PROV-01 owned environment and schema | passed metadata | passed metadata |
-| Dedicated Connector, rights and no-charge history | awaiting recheck | awaiting recheck |
+| Dedicated Connector settings | confirmed by maintainer | confirmed by maintainer |
+| No-charge terms including extended history | unconfirmed | unconfirmed |
 | QMF-02/13 login, SDK exit, verified selection, import and second login | not_run | not_run |
 | QMF-03–12 canonical reads, amounts, replay, history, scope, recovery, outage, enrichment and overlap | isolated P2-29 only | isolated P2-29 only |
 | QMF-14 notification, QMF-17 same-attempt fallback | not_run | not_run |
@@ -37,7 +38,7 @@ activation, permission, product, retention or identity change. Retain
 ADR-016/018/019/020, canonical amounts and current consent checks.
 
 1. Recheck the [dedicated Connector and rights](../../../providers/QUILTT_MX_FINICITY_CAPABILITIES.md)
-   immediately before launch. Browser control failed to initialize here.
+   immediately before launch. The maintainer rechecked the settings. Browser control failed to initialize here.
    [MX](https://www.quiltt.dev/integrations/connectivity/mx) and
    [Finicity](https://www.quiltt.dev/integrations/connectivity/finicity)
    describe premium extended history. Public documentation cannot
@@ -95,3 +96,20 @@ P2-23/24/38. Phase 3 planning remains unchanged.
 
 Repository syntax scan, manifest graph, OpenAPI export and generated client
 checks passed. The local projection retains P2-29 with 47 completed steps.
+
+## Maintainer recheck and zero additional spend
+
+The maintainer confirmed the dedicated settings and authorized only tests
+with no additional charges. See [product bundling and cost checks](../../../providers/QUILTT_MX_FINICITY_CAPABILITIES.md).
+No new Profile or bank link, no paid operation and no Dashboard edit.
+The Linux custody directory contained zero pending run directories.
+The prior mediated route's Connector ID is unsuitable. Confirm the public
+ID of the dedicated Connector separately. No operator credential should be
+sent through chat.
+
+At 14eb1095 the four-file pytest command above passed on Windows and Linux,
+255 tests plus 44 subtests per platform, exit 0. Windows used --tb=line.
+Ten new cases passed the real issuer entry point a simulated prepared
+intake with missing, null, false, numeric or string cost confirmation.
+Both providers stopped before startup. No live provider was exercised.
+Ruff passed. No change to the default-off runtime, database or API.
