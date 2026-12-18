@@ -1,5 +1,6 @@
 # P2-29 · Quiltt MX and Finicity ingestion
 
+Maintainer accepted 4d0e373f on 2026-12-18. Hosted evidence remains separate.
 Completed under [implementer_verified](../../STEP_ACCEPTANCE_POLICY.md) for isolated implementation.
 2026-12-18 · codex/p229-quiltt-ingestion · p225-plaid worktree.
 Base 4f08bd8c records [P2-28 acceptance](P2-28_REPORT.md). Source b1a3e40f,
