@@ -166,3 +166,9 @@ requires an extended_history object with exactly MX and FINICITY both false.
 The operator records that observation separately from no_charge_confirmed.
 The public HTML depth field does not establish either fact. Record restoration
 separately and do not run a basic-only attempt after restoring premium history.
+
+2026-12-18 follow-up. The maintainer confirmed both extended history
+switches off. The published Connector metadata check passed again.
+MX and Finicity each reached unchecked consent on isolated synthetic
+configuration. Neither run exercised a vendor bank. The temporary settings
+stay off pending the hosted tests.

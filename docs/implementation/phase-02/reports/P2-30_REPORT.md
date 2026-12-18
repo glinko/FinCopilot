@@ -11,8 +11,9 @@ Implementation and tests 5f16c168133f80170c2e801fec7153623ed3b634.
 |---|---|---|
 | QMF-01, PROV-01 owned environment and schema | passed metadata | passed metadata |
 | Dedicated Connector settings | maintainer and published HTML | maintainer and published HTML |
-| Temporary Extended Transactions History switch-off | awaiting Dashboard verification | awaiting Dashboard verification |
-| Basic test with zero additional spend | not launched | not launched |
+| Temporary Extended Transactions History switch-off | maintainer confirmed off | maintainer confirmed off |
+| Isolated Chrome registration to unchecked consent | passed | passed |
+| Vendor-hosted basic link | not launched | not launched |
 | QMF-02/13 login, SDK exit, verified selection, import and second login | not_run | not_run |
 | QMF-03–12 canonical reads, amounts, replay, history, scope, recovery, outage, enrichment and overlap | isolated P2-29 only | isolated P2-29 only |
 | QMF-14 notification, QMF-17 same-attempt fallback | not_run | not_run |
@@ -104,7 +105,7 @@ checks passed. The local projection retains P2-29 with 47 completed steps.
 
 The maintainer confirmed the dedicated settings and authorized only tests
 with no additional charges. See [product bundling and cost checks](../../../providers/QUILTT_MX_FINICITY_CAPABILITIES.md).
-No new Profile or bank link, no paid operation and no Dashboard edit.
+No new Profile or bank link, no paid operation and no Dashboard edit by the agent.
 The Linux custody directory contained zero pending run directories.
 The prior mediated route's Connector ID is unsuitable. The maintainer later supplied the dedicated public ID.
 The published settings check below supersedes the pending ID check. No operator credential should be
@@ -172,3 +173,60 @@ tests/backend/unit/test_quiltt_capabilities.py with --tb=line on Windows
 and --tb=no on Linux. The Quiltt web command passed 32 tests. TypeScript,
 ESLint and Prettier on tests/quiltt-sdk.test.ts and Ruff on the five changed
 Python files passed. All listed successful commands exited 0.
+
+## Basic-only browser checks at 6fbdea97
+
+The maintainer subsequently confirmed disabling Extended Transactions
+History in both integrations. This supersedes the earlier pending switch
+check. No restoration was requested or performed. Repeat the settings check
+if the configuration changes. The Windows operator repeated the metadata
+command above with exit 0. The published Connector still matches the
+Sandbox and both origins. No account billing status was returned.
+
+The three parallel work streams prepared private intake, issuer launch
+and isolated browser operation. This test supplied simulated configuration
+and synthetic credentials only. No vendor key was sent to the VM. Chrome
+requests were limited to the loopback test app and issuer, with service
+workers blocked and external handoff disabled. Real isolated Keycloak,
+PostgreSQL, Redis, API and web services ran at the clean source
+6fbdea973c000bca9bfa7a393a32851adf8519c2. The Windows operator helpers are
+local ignored artifacts, not installed software or part of the tested commit.
+
+- Prebuilt the two disposable review tags using build_review_image from
+  scripts/verify-tenant-identity.py with the backend lock and synthetic
+  environment. Both succeeded. Removed only five individually identified
+  reclaimable nonshared web build cache entries from this build with both
+  locks held. Verified identical images, container IDs and volumes.
+  Free space rose from about 1.4 GiB to 2364157952 bytes before startup.
+- Earlier MX checks exited 1 at initial startup, then on the browser-ready
+  receipt being consumed as a registration response, then on Keycloak
+  reporting unhealthy during cold startup. Enabled read access on tracked
+  Compose sources in the disposable copy, consumed the browser-ready
+  receipt separately and observed successful issuer readiness on retry.
+  No changes to health checks, resource constraints or timeouts.
+- Windows commands with repository Python and API/domain sources on
+  PYTHONPATH, executed one at a time, both exited 0.
+
+```text
+python -u artifacts/p230-local-smoke.py MX
+python -u artifacts/p230-local-smoke.py FINICITY
+```
+
+Each used a fresh synthetic user, genuine OIDC registration, explicit
+organization enrollment, one personal Owner workspace without demo data,
+a new browser context and another sign-in. The Accounts screen matched
+both the workspace and intended upstream. Consent was unchecked. The issuer
+reported awaiting_connection with zero Profile intents in each run.
+Both returned cleanup_complete and exited cleanly. Post-run checks found
+zero retained run directories and zero disposable containers. All six
+existing review services remained healthy. No external deletion inferred.
+
+Local helper SHA256 prefixes for comparison, in execution order:
+p230-local-smoke.py 5dfe344acef7, p230-send.py 1ec3463ca796 (synthetic
+payload builder only), p230-receive.py b4375ba87cb7, p230-start-hosted.py
+c3b7ae62d32f, p230-owned.py a07aafdd03a7, p230-owned-browser.mjs c1227600307f.
+These checks cover the local portion of QMF-13 and USR-05 only. The user
+must be available for the time-limited hosted bank step. The outstanding
+no-additional-cost condition applies to the actual account. Stop on any
+payment request or unapproved product. No direct Plaid, load testing,
+deployment or step closure.
