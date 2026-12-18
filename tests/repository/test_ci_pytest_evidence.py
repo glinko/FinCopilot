@@ -276,7 +276,7 @@ class PytestEvidence(unittest.TestCase):
         self.write(self.fixture("backend-current", skips=True))
         self.assertEqual(
             GUARD.validate(self.report, "backend-current"),
-            (max(128, len(GUARD.REQUIRED_INTEGRATION)), 81),
+            (max(128, len(GUARD.REQUIRED_INTEGRATION)), 83),
         )
 
     def test_full_worker_suite_and_migration_recovery_require_real_cases(self):

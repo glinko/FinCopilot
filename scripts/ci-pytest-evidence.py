@@ -86,7 +86,8 @@ WORKER_CASES = {
         "test_existing_mock_port_uses_same_writer_without_rescaling_or_currency_merge",
     },
     "test_webhook_worker": {
-        "test_persistent_notification_queue_duplicates_revocation_and_worker_scope",
+        f"test_persistent_notification_queue_duplicates_revocation_and_worker_scope[{origin}]"
+        for origin in ("MOCK", "MX", "FINICITY")
     },
     "test_workers": {
         "test_durable_duplicate_and_scoped_worker_privileges",

@@ -125,6 +125,10 @@ async def test_raw_http_ack_commits_minimized_inbox_and_no_financial_payload(
     inbox, migration_engine
 ):
     gateway, endpoint, notice, _ = inbox
+    await post_signed_notice(gateway, endpoint, notice, migration_engine)
+
+
+async def post_signed_notice(gateway, endpoint, notice, migration_engine):
     app = create_app(load_settings())
     app.state.webhook_gateway = gateway
     timestamp = str(int(datetime.now(timezone.utc).timestamp()))

@@ -18,7 +18,7 @@ from sqlalchemy import text
 from test_connection_lifecycle import source as source
 from test_finance import ledger as ledger
 from test_sandbox_connector import sandbox as sandbox
-from test_webhook_inbox import Capture, state
+from test_webhook_inbox import Capture, post_signed_notice, state
 from test_webhook_inbox import inbox as inbox
 from test_workers import service as service
 from test_workers import until
@@ -26,6 +26,7 @@ from test_workers import until
 pytestmark = pytest.mark.integration
 
 
+@pytest.mark.parametrize("sandbox", ["MOCK", "MX", "FINICITY"], indirect=True)
 async def test_persistent_notification_queue_duplicates_revocation_and_worker_scope(
     service, inbox, migration_engine, tmp_path
 ):
@@ -40,7 +41,7 @@ async def test_persistent_notification_queue_duplicates_revocation_and_worker_sc
         )
     endpoint = old_endpoint.model_copy(update={"generation": 2})
     gateway = WebhookGateway(old_gateway.factory, WebhookConfig(endpoints=(endpoint,)))
-    await gateway.receive(endpoint, (notice,))
+    await post_signed_notice(gateway, endpoint, notice, migration_engine)
     app = create_notification_worker(config)
     publisher = NotificationPublisher(app)
     queued = Capture()
