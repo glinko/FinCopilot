@@ -418,6 +418,7 @@ class HostedCustodyTests(unittest.TestCase):
             value = intake()
             value["expected_connectivity_origin"] = origin
             if origin != "PLAID":
+                value["extended_history"] = {"MX": False, "FINICITY": False}
                 value["reviewed_sandbox"] = {
                     "origin": origin,
                     "connector_id": value["connector_id"],

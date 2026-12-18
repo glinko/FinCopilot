@@ -405,6 +405,8 @@ async def test_no_arbitrary_host_query_mutation_or_unsupported_operation():
         ("DELETE", "/v1/profiles/x", None),
         ("GET", "https://evil.invalid", None),
         ("POST", "/v1/graphql", {"query": "mutation { deleteProfile }"}),
+        ("POST", "/v1/graphql", {"query": "mutation { balanceRefresh }"}),
+        ("POST", "/v1/graphql", {"query": "mutation { transactionsRefresh }"}),
     ]:
         with pytest.raises(q.QuilttFailure):
             await client._request(method, path, config().api_key, payload)

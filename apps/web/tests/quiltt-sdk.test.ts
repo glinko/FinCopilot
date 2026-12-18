@@ -163,3 +163,19 @@ it("accepts only the expected successful hint and withdraws SDK state on unmount
   expect(api.resetConnector).toHaveBeenCalledWith(value.connector_id);
   expect(api.authenticate).toHaveBeenLastCalledWith(null);
 });
+
+it.each(["MX", "FINICITY"] as const)(
+  "launches %s without product overrides or history requests",
+  async (origin) => {
+    const { openQuiltt } = await import("@/lib/quiltt-sdk");
+    const api = sdk();
+    const value = { ...launch(), expected_connectivity_origin: origin };
+    const cleanup = openQuiltt(api, value, vi.fn(), vi.fn(), vi.fn());
+    expect(api.connect).toHaveBeenCalledExactlyOnceWith(value.connector_id, {
+      onExitSuccess: expect.any(Function),
+      onExitAbort: expect.any(Function),
+      onExitError: expect.any(Function),
+    });
+    cleanup();
+  },
+);

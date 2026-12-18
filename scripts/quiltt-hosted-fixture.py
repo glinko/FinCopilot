@@ -95,6 +95,25 @@ def write_private(path, value):
 
 
 def intake(value):
+    """Both upstream settings must be checked before a basic-only hosted run.
+
+    The Connector can offer either route. These operator observations are
+    local to intake and must never gate cleanup of an already owned Profile.
+    """
+    require(isinstance(value, dict))
+    if value.get("expected_connectivity_origin") in tuple(REVIEWED_REFERENCES):
+        settings = value.get("extended_history")
+        require(
+            type(settings) is dict
+            and set(settings) == set(REVIEWED_REFERENCES)
+            and all(enabled is False for enabled in settings.values())
+        )
+        _validate_configuration({k: v for k, v in value.items() if k != "extended_history"})
+        return value
+    return _validate_configuration(value)
+
+
+def _validate_configuration(value):
     require(isinstance(value, dict))
     origin = value.get("expected_connectivity_origin")
     require(type(origin) is str and origin in ("PLAID", *REVIEWED_REFERENCES))
@@ -581,7 +600,7 @@ class HostedFixture:
             }
         else:
             require(provider["reference"] not in REVIEWED_REFERENCES.values())
-        intake(
+        _validate_configuration(
             {
                 **{
                     name: provider[name]

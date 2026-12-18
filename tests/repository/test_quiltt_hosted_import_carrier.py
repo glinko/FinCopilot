@@ -445,6 +445,7 @@ def reviewed_intake(origin):
         "connector_id": "syntheticconnector",
         "api_version": "2026-04-01",
         "expected_connectivity_origin": origin,
+        "extended_history": {"MX": False, "FINICITY": False},
         "reviewed_sandbox": {
             "environment_id": "env_Synthetic",
             "connector_id": "syntheticconnector",
@@ -625,3 +626,28 @@ def test_unconfirmed_cost_stops_issuer_before_startup(monkeypatch, tmp_path, ori
     assert revision.call_args.args[0] == ["git", "rev-parse", "HEAD"]
     startup.assert_not_called()
     assert not directory.exists()
+
+
+@pytest.mark.parametrize("origin", ["MX", "FINICITY"])
+@pytest.mark.parametrize(
+    "settings",
+    [
+        None,
+        {},
+        {"MX": False},
+        {"FINICITY": False},
+        {"MX": True, "FINICITY": False},
+        {"MX": False, "FINICITY": True},
+        {"MX": 0, "FINICITY": False},
+        {"MX": False, "FINICITY": "false"},
+        {"MX": False, "FINICITY": False, "extra": False},
+    ],
+)
+def test_basic_launch_rejects_unchecked_or_extended_history(origin, settings):
+    raw = reviewed_intake(origin)
+    if settings is None:
+        del raw["extended_history"]
+    else:
+        raw["extended_history"] = settings
+    with pytest.raises(HOSTED.FixtureFailure):
+        HOSTED.intake(raw)
