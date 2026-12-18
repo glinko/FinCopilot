@@ -1,7 +1,7 @@
 # P2-51 — Registration and tenant-management integration and readiness
 
-Status: [in progress](reports/P2-51_REPORT.md). Original plan date: 2026-12-08.
-Source of status: [manifest](implementation.yaml); no completion is claimed.
+Status: [completed, implementer_verified](reports/P2-51_REPORT.md) on the isolated synthetic stack.
+Source of status: [manifest](implementation.yaml). Phase acceptance remains separate.
 Authority: [ADR-026](../../decisions/ADR-026-phase-02-registration-and-tenant-management.md).
 
 ## Objective and functional requirements

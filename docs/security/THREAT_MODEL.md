@@ -549,3 +549,17 @@ relay addresses and missing or changed claims confer no local contact,
 link, enrollment or financial permission. Keep native local proof, explicit
 confirmation, last-method protection and session revocation. No activation
 on shared realms. Rebuild the isolated stack on key loss or rollover.
+
+### P2-51 · Combined registration and management checks
+
+Test the transitions between trust domains. A verified contact proves control
+of one challenge. It cannot merge subjects, enroll an operator, assign staff
+or authorize source access. Re-evaluate admission after a policy change and
+reject stale sessions on write. Revoke delegated searches on a role, agreement
+or source change. Check counts and pagination as well as rows. An aggregate
+reader must not be able to drill through to either individual endpoint.
+
+Treat a captured challenge as a credential. Keep the test issuer and capture
+transport private to one owned disposable run. Missing provider configuration
+or delivery failure must never redirect real messages to a test inbox.
+See the [verification and recovery guide](../implementation/phase-02/reports/P2-51_MANAGEMENT.md).

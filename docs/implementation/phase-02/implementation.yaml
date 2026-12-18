@@ -601,7 +601,7 @@ tasks:
   report: reports/P2-50_REPORT.md
 - id: P2-51
   name: Registration and tenant-management integration and readiness
-  status: in_progress
+  status: completed
   criticality: high
   review_required: false
   dependencies:

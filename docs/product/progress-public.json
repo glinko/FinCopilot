@@ -141,7 +141,7 @@
     "P2-48": "Platform tenant lifecycle and first-administrator bootstrap. Implement minimum paginated platform tenant registry/create/detail and scoped suspend/archive/reactivate through explicitly protected manually granted management authority. No customer lookup, financial counts or blanket cross-tenant finance query. Planning only; required scope is internal L0/L1, not actual external delivery or hosted provider readiness.",
     "P2-49": "Authorized publishers can preview, publish and restore approved branding, registration settings and capability policies.",
     "P2-50": "Organizations can arrange approved dashboard sections without changing personal display preferences or access to financial data.",
-    "P2-51": "Registration and tenant-management integration and readiness. Run full assigned L0/L1 registration/management/capture catalogue on real owned internal issuer/BFF/DB/browser, current API/client and both branded presentation destinations; preserve financial/identity/privacy regressions and nonce-owned cleanup. Planning only; required scope is internal L0/L1, not actual external delivery or hosted provider readiness."
+    "P2-51": "Verify registration, recovery and organization administration together on an isolated test site."
   },
   "acceptance": {
     "P0-01": {
@@ -573,6 +573,11 @@
       "accepted": true,
       "evidence": "maintainer-accepted-p2-34-organization",
       "revision": "0a2412f875a1e5c793d9b013aa51f97dc7d7f9bd"
+    },
+    "P2-51": {
+      "accepted": true,
+      "evidence": "implementer-verified-p2-51-registration-management",
+      "revision": "5839bae3c37f295d8d2e9bedfd656df67b24664d"
     }
   },
   "report_summaries": {
@@ -659,7 +664,7 @@
     "P2-48": "Verified organization lifecycle, first administrator invitations and protected issue details on the isolated environment.",
     "P2-49": "Verified versioned drafts, private preview, publication and restoration under current permissions.",
     "P2-50": "Verified private preview, draft publication, revision restoration and role navigation on an isolated test site.",
-    "P2-51": "Planned Phase02 registration/management slice. No implementation, provider/delivery or completion evidence is claimed.",
+    "P2-51": "Verified ten internal browser scenarios covering email, phone, simulated social sign-in, customer enrollment and management access.",
     "P1-26": "Maintainer accepted Phase1 and P1-26 with load testing deferred.43 DoD obligations audited; consumer handoff and explicit provider/privacy/performance limits retained."
   },
   "tests": {
@@ -904,6 +909,9 @@
     ],
     "P2-33": [
       "Checked concurrent edits, rejected content, restricted history and public branding."
+    ],
+    "P2-51": [
+      "Checked synthetic accounts and transactions, scoped staff access, withdrawal, protected statistics, recovery and release configuration."
     ]
   },
   "limitations": {
@@ -1218,7 +1226,7 @@
       "Role dashboards remain separate work. No rollout on the shared site."
     ],
     "P2-51": [
-      "Draft pack and explicit phase execution gates remain. Actual later L2/L3 evidence is separate; no finance access follows from membership, brand or management."
+      "No real identity provider, message delivery or production authorization. Shared review remains at P2-34."
     ]
   },
   "changes": [
@@ -1230,6 +1238,7 @@
     }
   ],
   "changelog": [
+    "2026-12-18: P2-51 verified in isolation. Shared review shows 44 completed steps.",
     "2026-12-17: Maintainer accepted P2-32, P2-33 and P2-34 for the isolated synthetic stack.",
     "2026-12-17: Verified P2-32, P2-33 and P2-34 on the isolated test site. Shared review published through P2-50 with 41 listed steps complete.",
     "2026-12-17: Maintainer accepted P2-50 for the isolated synthetic stack.",
@@ -1318,6 +1327,6 @@
   ],
   "development": {
     "current_phase": 2,
-    "checkpoint": "P2-34"
+    "checkpoint": "P2-51"
   }
 }

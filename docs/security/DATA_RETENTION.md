@@ -443,3 +443,15 @@ before access. No production retention policy follows.
 
 See [ADR-036](../decisions/ADR-036-isolated-organization-administration.md)
 and the [operator guide](../operations/ORGANIZATION_OVERVIEW.md).
+
+### P2-51 · Readiness evidence
+
+The integrated checks do not extend any retention period. Synthetic principals,
+grants, financial rows, settings history, captured links, phone challenges and
+delivery metadata stay in the disposable fixture until teardown under their
+existing expiry and deletion rules. Expiry alone does not prove physical
+deletion. Preserve the source revision, case outcome and cleanup result only
+in the readiness report. Never copy browser state, addresses, codes, request
+bodies or row identifiers into the evidence ledger. Reconcile an interrupted
+run by its ownership label before removing anything. Shared review backups
+remain under the existing recovery rules.

@@ -1,6 +1,6 @@
 # Financial Copilot — Development Roadmap
 
-[P2-37](docs/implementation/phase-02/reports/P2-37_REPORT.md) and [P2-49](docs/implementation/phase-02/reports/P2-49_REPORT.md) were accepted. [P2-50](docs/implementation/phase-02/reports/P2-50_REPORT.md) was accepted for the isolated scope. [P2-32](docs/implementation/phase-02/reports/P2-32_REPORT.md), [P2-33](docs/implementation/phase-02/reports/P2-33_REPORT.md) and [P2-34](docs/implementation/phase-02/reports/P2-34_REPORT.md) passed isolated verification. [Shared review](docs/implementation/phase-02/../review-environment/P2-50_PUBLICATION.md) remains at 41. The manifest counts 44 of 52 listed items. The mandatory denominator is unconfirmed, so the public phase percentage stays unset.
+[P2-37](docs/implementation/phase-02/reports/P2-37_REPORT.md) and [P2-49](docs/implementation/phase-02/reports/P2-49_REPORT.md) were accepted. [P2-50](docs/implementation/phase-02/reports/P2-50_REPORT.md) was accepted for the isolated scope. [P2-32](docs/implementation/phase-02/reports/P2-32_REPORT.md), [P2-33](docs/implementation/phase-02/reports/P2-33_REPORT.md) and [P2-34](docs/implementation/phase-02/reports/P2-34_REPORT.md) were accepted. [Shared review](docs/implementation/phase-02/../review-environment/P2-34_PUBLICATION.md) displays 44 completed steps. [P2-51](docs/implementation/phase-02/reports/P2-51_REPORT.md) passed isolated verification. The manifest counts 45 of 52 listed items. The mandatory denominator is unconfirmed, so the public phase percentage stays unset.
 
 For planning, the conservative 52-item count crosses the 39-item preparation threshold. Propose PLAN-03-001 reconciliation and a draft pack covering the approved early access stage, business context, allocation, evidence and tax readiness. Preserve separate manual enrollment until OPS-UI-01. PLAN-04-001 still needs an initial specification under ADR-024. Broader authoring remains deferred under the sequencing decision. No new phase work is authorized.
 
@@ -12,7 +12,7 @@ Earlier milestone: [P2-44](docs/implementation/phase-02/reports/P2-44_REPORT.md)
 [Integration preparation for P2-45–47](docs/implementation/phase-02/SOCIAL_INTEGRATION_PREPARATION.md) now includes verified internal [Google](docs/implementation/phase-02/reports/P2-45_REPORT.md) and [Facebook](docs/implementation/phase-02/reports/P2-47_REPORT.md) flows. [Apple compatibility review](docs/architecture/APPLE_ADAPTER_COMPATIBILITY.md) ruled out the unmodified third-party adapter. [Apple protocol and browser checks](docs/implementation/phase-02/reports/P2-46_REPORT.md) passed with the isolated first-party adapter.
 [P2-43](docs/implementation/phase-02/reports/P2-43_REPORT.md) passed isolated phone signup, recovery, key rotation and session revocation checks.
 [Native recovery and session revocation](docs/implementation/phase-02/reports/P2-42_REPORT.md)
-passed on the isolated issuer. Phase 2 has 44 completed, 7 pending and one
+passed on the isolated issuer. Phase 2 has 45 completed, 6 pending and one
 in progress out of 52 listed steps. Direct Plaid remains deferred in P2-25.
 Mandatory completion percentage remains unset. Load testing, external mail,
 phase acceptance and publication are separate.
