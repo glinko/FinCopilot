@@ -4,9 +4,12 @@ import asyncio
 import json
 
 import pytest
+from alembic.migration import MigrationContext
+from alembic.operations import Operations
 from financial_fixture import tenant_transaction
 from fincopilot_api import account_setup
 from fincopilot_api.connectors import ConnectorFailure, digest
+from fincopilot_api.migrations.versions import p229_0070_quiltt_origins as origins
 from fincopilot_api.sandbox_connector import SandboxConnector
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
@@ -19,8 +22,12 @@ from test_sandbox_connector import sandbox as sandbox
 
 pytestmark = [
     pytest.mark.integration,
-    pytest.mark.parametrize("sandbox", ["MOCK", "PLAID"], indirect=True),
+    pytest.mark.parametrize("sandbox", ["MOCK", "PLAID", "MX", "FINICITY"], indirect=True),
 ]
+
+
+def different(origin):
+    return {"MOCK": "PLAID", "PLAID": "MOCK", "MX": "FINICITY", "FINICITY": "MX"}[origin]
 
 
 @pytest.fixture(autouse=True)
@@ -64,7 +71,7 @@ def source_count(engine, tenant):
 
 
 async def test_origin_survives_complete_discover_parallel_replay_without_financial_import(
-    ledger, sandbox, migration_engine
+    ledger, sandbox, migration_engine, monkeypatch
 ):
     value, attempt = await verified(ledger, sandbox)
     origin = sandbox[2].origin.lower()
@@ -113,9 +120,66 @@ async def test_origin_survives_complete_discover_parallel_replay_without_financi
                 == 0
             )
 
+    if origin in {"mock", "plaid"}:
+        replay_upgrade(migration_engine, ledger[3].tenant_id, monkeypatch)
+        assert await discover(ledger, value, attempt) == results[0]
+
+
+def replay_upgrade(engine, tenant, monkeypatch):
+    # The previous schema differs from this head by these two constraints.
+    # Roll back DDL after testing the actual upgrade with populated receipts.
+    tables = ("provider_configurations", "sandbox_connector_attempts")
+
+    def snapshot(db):
+        return [
+            db.execute(
+                text(
+                    f"SELECT id, expected_connectivity_origin FROM app.{table} WHERE tenant_id=:tenant ORDER BY id"
+                ),
+                {"tenant": tenant},
+            ).all()
+            for table in tables
+        ]
+
+    with engine.connect() as db:
+        assert db.scalar(text("SELECT version_num FROM app.alembic_version")) == origins.revision
+        before = snapshot(db)
+        assert all(before)
+        for table in tables:
+            check = f"{table}_expected_connectivity_origin_check"
+            db.execute(
+                text(
+                    f"ALTER TABLE app.{table} DROP CONSTRAINT {check}, ADD CONSTRAINT {check} CHECK (expected_connectivity_origin IN ('mock','plaid'))"
+                )
+            )
+        with monkeypatch.context() as patch:
+            patch.setattr(origins, "op", Operations(MigrationContext.configure(db)))
+            origins.upgrade()
+        assert snapshot(db) == before
+        for table in tables:
+            assert db.scalar(
+                text(
+                    f"SELECT relrowsecurity AND relforcerowsecurity FROM pg_class WHERE oid='app.{table}'::regclass"
+                )
+            )
+        for adapter, env, origin in (
+            ("quiltt", "sandbox", "unknown"),
+            ("quiltt", "sandbox", "MX"),
+            ("mock", "synthetic", "mx"),
+            ("other", "sandbox", "finicity"),
+        ):
+            with pytest.raises(DBAPIError) as err, db.begin_nested():
+                db.execute(
+                    text(
+                        "INSERT INTO app.provider_configurations(tenant_id,adapter,environment,configuration_ref,expected_connectivity_origin) VALUES(:tenant,:adapter,:env,'rejected_origin',:origin)"
+                    ),
+                    dict(tenant=tenant, adapter=adapter, env=env, origin=origin),
+                )
+            assert err.value.orig.sqlstate == "23514"
+
 
 async def test_display_origin_mismatch_is_rejected_before_any_profile_or_session(ledger, sandbox):
-    opposite = "PLAID" if sandbox[2].origin == "MOCK" else "MOCK"
+    opposite = different(sandbox[2].origin)
     with pytest.raises(ConnectorFailure):
         await launch(ledger, sandbox, intent(ledger[3], origin=opposite))
     assert sandbox[1].creations == sandbox[1].issues == sandbox[2].calls == 0
@@ -132,7 +196,7 @@ async def test_availability_exposes_only_configured_origin_and_bff_rejects_diffe
     response = await client.get(path, headers=headers)
     assert response.status_code == 200
     assert response.json() == {"enabled": True, "expected_connectivity_origin": origin}
-    opposite = "PLAID" if origin == "MOCK" else "MOCK"
+    opposite = different(origin)
     response = await client.post(
         path, headers=headers, json=intent(workspace, origin=opposite).model_dump(mode="json")
     )
@@ -142,13 +206,15 @@ async def test_availability_exposes_only_configured_origin_and_bff_rejects_diffe
 
 async def test_protected_config_cannot_reinterpret_existing_database_configuration(ledger, sandbox):
     service, port, reader = sandbox
-    opposite = "PLAID" if reader.origin == "MOCK" else "MOCK"
-    config = service.config.model_copy(
-        update={
-            "provider": service.config.provider.model_copy(
-                update={"expected_connectivity_origin": opposite}
-            )
-        }
+    opposite = different(reader.origin)
+    provider = service.config.provider.model_dump()
+    provider["expected_connectivity_origin"] = opposite
+    if provider["reviewed_sandbox"] is not None:
+        # A valid protected attestation for a different origin must still fail
+        # against the database pin, even with an identical scope.
+        provider["reviewed_sandbox"]["origin"] = opposite
+    config = type(service.config).model_validate(
+        {**service.config.model_dump(), "provider": provider}
     )
     incompatible = SandboxConnector(service.factory, config, port=port, reader=reader)
     await incompatible.tick()
@@ -168,7 +234,7 @@ async def test_backend_wrong_origin_cannot_stage_or_bind_account(
     reader.connected = True
     reader.currency = "USD"
     original = reader.origin
-    opposite = "PLAID" if original == "MOCK" else "MOCK"
+    opposite = different(original)
     if target in {"connection", "both"}:
         reader.origin = opposite
     reader.account_origin = opposite if target in {"account", "both"} else original
@@ -215,7 +281,7 @@ async def test_configuration_and_bound_origin_are_immutable_even_for_maintenance
 ):
     value, attempt = await verified(ledger, sandbox)
     await discover(ledger, value, attempt)
-    opposite = "plaid" if sandbox[2].origin == "MOCK" else "mock"
+    opposite = different(sandbox[2].origin).lower()
     for table in ("provider_configurations", "provider_source_bindings"):
         column = (
             "expected_connectivity_origin"
@@ -245,7 +311,7 @@ async def test_sql_finish_cannot_forge_origin_and_legacy_overload_stays_mock_onl
         "nonce": digest(value.nonce, "nonce"),
         "browser": digest(GENERATION, "browser"),
         "accounts": json.dumps([{"id": "acct_Synthetic", "kind": "DEPOSITORY", "currency": "USD"}]),
-        "origin": "plaid" if origin == "mock" else "mock",
+        "origin": different(origin.upper()).lower(),
     }
     sql = "SELECT app.sandbox_connector_finish(:id,:nonce,:browser,'conn_Synthetic',CAST(:accounts AS jsonb)"
     sql += ")" if legacy else ",:origin)"

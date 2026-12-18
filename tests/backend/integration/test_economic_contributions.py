@@ -480,6 +480,7 @@ async def test_refund_index_private_source_and_owned_ddl_roundtrip_preserve_curr
         "p234_0067",
         "p232_0068",
         "p233_0069",  # Admin metadata leaves financial ACLs intact.
+        "p229_0070",  # Only the Quiltt pin checks change.
     }, "Review owned DDL scope at a later head"
     purchase = await write(ledger, "contribution-ddl-purchase", -10000)
     refund = await write(ledger, "contribution-ddl-refund", 3000)
@@ -588,6 +589,7 @@ async def test_refund_index_private_source_and_owned_ddl_roundtrip_preserve_curr
             "p234_0067",
             "p232_0068",
             "p233_0069",  # Admin metadata leaves financial ACLs intact.
+            "p229_0070",  # Only the Quiltt pin checks change.
         } and owned <= set(before_functions)
         assert (
             "(tenant_id, source_workspace_id, currency, currency_exponent, transaction_date, amount_minor, transaction_id, revision)"

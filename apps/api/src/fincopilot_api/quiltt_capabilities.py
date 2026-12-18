@@ -12,11 +12,11 @@ from uuid import UUID
 from pydantic import ConfigDict, Field, ValidationError
 
 from fincopilot_api.providers.contracts import ErrorCode, ProviderError
+from fincopilot_api.providers.quiltt import SCHEMA_SHA256 as SCHEMA_SHA256
 from fincopilot_api.providers.quiltt import VERSION, DataModel
 
 # Owned Sandbox introspection on 2026-12-18. Connection, Account and Transaction
 # expose ConnectionProvider. This mapping pins schema vocabulary only.
-SCHEMA_SHA256 = "c9e8fa059d3c2328f7a3a272e46b8e74f86e956032e58cf4966e69f62d06dac1"
 _SCHEMA_ORIGINS = {"mx": "MX", "finicity": "FINICITY"}
 
 _Wire = Annotated[str, Field(pattern=r"^[A-Z][A-Z_0-9]{0,63}$")]

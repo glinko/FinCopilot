@@ -3,7 +3,7 @@
 import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from typing import Annotated, Literal
+from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
@@ -20,6 +20,7 @@ from fincopilot_api.contracts import ApiModel, ErrorEnvelope
 from fincopilot_api.identity import Principal
 from fincopilot_api.privacy_routes import failure
 from fincopilot_api.providers.contracts import ProviderError
+from fincopilot_api.providers.quiltt import ConnectivityOrigin
 from fincopilot_api.sandbox_connector import (
     SandboxCallback,
     SandboxConnector,
@@ -57,7 +58,7 @@ async def network_browser_guard(
 
 class SandboxAvailability(ApiModel):
     enabled: bool
-    expected_connectivity_origin: Literal["MOCK", "PLAID"]
+    expected_connectivity_origin: ConnectivityOrigin
 
 
 def service(request: Request, tenant: UUID) -> SandboxConnector:

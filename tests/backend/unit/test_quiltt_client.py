@@ -498,6 +498,26 @@ async def origin_read(client, operation):
     return await client.enrichment_transaction(session(), "txn_synthetic")
 
 
+def approval(origin, tenant=None, reference="fixture"):
+    from uuid import uuid4
+
+    if origin not in ("MX", "FINICITY"):
+        return None
+    return dict(
+        tenant_id=tenant or uuid4(),
+        configuration_id=uuid4(),
+        reference=reference,
+        environment_id="env_synthetic",
+        connector_id="synthetic",
+        origin=origin,
+        schema_sha256=q.SCHEMA_SHA256,
+        dashboard_rechecked=True,
+        rights_confirmed=True,
+        no_charge_confirmed=True,
+        mx_enrichment=False,
+    )
+
+
 def origin_client(expected, data):
     def respond(request):
         query = json.loads(request.content)["query"]
@@ -508,6 +528,7 @@ def origin_client(expected, data):
             reference="fixture",
             api_key=SecretStr("synthetic-server-secret"),
             expected_connectivity_origin=expected,
+            reviewed_sandbox=approval(expected),
         ),
         httpx.MockTransport(respond),
     )
@@ -534,7 +555,7 @@ def test_connectivity_origin_is_a_protected_closed_configuration_with_mock_defau
         q.QuilttClient(config().model_copy(update={"expected_connectivity_origin": "FOREIGN"}))
 
 
-@pytest.mark.parametrize("expected", ["MOCK", "PLAID"])
+@pytest.mark.parametrize("expected", ["MOCK", "PLAID", "MX", "FINICITY"])
 @pytest.mark.parametrize(
     "operation", ["connector", "accounts", "bank", "transactions", "enrichment"]
 )
@@ -556,6 +577,10 @@ async def test_each_financial_reader_accepts_only_its_explicit_configured_origin
         ("PLAID", "MOCK"),
         ("PLAID", "UNKNOWN"),
         ("MOCK", None),
+        ("MX", "FINICITY"),
+        ("FINICITY", "MX"),
+        ("MX", "MOCK"),
+        ("FINICITY", "PLAID"),
     ],
 )
 @pytest.mark.parametrize(

@@ -162,19 +162,28 @@ def validate_control(value, expected_nonce, *, now=None):
         ):
             require(type(value[name]) is str and re.fullmatch(pattern, value[name]))
         provider = value["provider"]
-        require(
-            type(provider) is dict
-            and set(provider)
-            == {
-                "reference",
-                "api_key",
-                "environment",
-                "api_version",
-                "expected_connectivity_origin",
-            }
-        )
+        require(type(provider) is dict)
+        fields = {
+            "reference",
+            "api_key",
+            "environment",
+            "api_version",
+            "expected_connectivity_origin",
+        }
         require(provider["environment"] == "sandbox" and provider["api_version"] == "2026-04-01")
-        require(provider["expected_connectivity_origin"] == "PLAID")
+        origin = provider["expected_connectivity_origin"]
+        if origin in ("MX", "FINICITY"):
+            from fincopilot_api.providers.quiltt import QuilttConfig
+
+            fields.add("reviewed_sandbox")
+            QuilttConfig.model_validate(provider).require_reviewed_scope(
+                UUID(value["tenant_id"]),
+                value["environment_id"],
+                configuration_id=UUID(value["configuration_id"]),
+            )
+        else:
+            require(origin == "PLAID")
+        require(set(provider) == fields)
         require(
             type(provider["reference"]) is str
             and re.fullmatch(r"[a-z][a-z0-9_-]{0,62}", provider["reference"])
@@ -315,7 +324,7 @@ def check_claim(claim, config):
         == (
             "quiltt",
             "sandbox",
-            "plaid",
+            config["provider"]["expected_connectivity_origin"].lower(),
             config["provider"]["reference"],
             config["external_profile_id"],
         )
@@ -491,7 +500,7 @@ class HostedImport:
                 "SELECT b.id FROM app.provider_source_bindings b "
                 "WHERE b.tenant_id=:tenant AND b.id=:binding AND b.configuration_id=:configuration "
                 "AND b.workspace_id=:workspace AND b.profile_id=:profile AND b.status='verified' "
-                "AND b.connectivity_origin='plaid'"
+                "AND b.connectivity_origin=:origin"
             ),
             {
                 "tenant": UUID(config["tenant_id"]),
@@ -499,6 +508,7 @@ class HostedImport:
                 "configuration": UUID(config["configuration_id"]),
                 "workspace": UUID(config["workspace_id"]),
                 "profile": UUID(config["profile_id"]),
+                "origin": config["provider"]["expected_connectivity_origin"].lower(),
             },
         )
         require(identity == UUID(config["binding_id"]))
@@ -514,7 +524,7 @@ class HostedImport:
             == (
                 "quiltt",
                 "sandbox",
-                "plaid",
+                config["provider"]["expected_connectivity_origin"].lower(),
                 config["provider"]["reference"],
                 config["external_profile_id"],
             )
@@ -572,7 +582,7 @@ class HostedImport:
                         tenant,
                         binding,
                         config["external_profile_id"],
-                        "plaid",
+                        config["provider"]["expected_connectivity_origin"].lower(),
                         "quiltt",
                         "sandbox",
                         config["provider"]["reference"],

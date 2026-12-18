@@ -6,11 +6,16 @@ from uuid import uuid4
 import pytest
 from fincopilot_api.providers import sync_runtime
 from fincopilot_api.providers.contracts import ErrorCode, ProviderError
-from fincopilot_api.providers.quiltt import ProfileReceipt, QuilttClient, QuilttFailure
+from fincopilot_api.providers.quiltt import (
+    ProfileReceipt,
+    QuilttClient,
+    QuilttConfig,
+    QuilttFailure,
+)
 from fincopilot_api.worker.store import TerminalFailure
 from pydantic import ValidationError
 from test_profile_client import KEY, client, environment, reply
-from test_quiltt_client import config, origin_client, origin_payload, origin_read
+from test_quiltt_client import approval, config, origin_client, origin_payload, origin_read
 from test_quiltt_origin_runtime import reader_factory, registry, selected
 
 
@@ -74,3 +79,68 @@ async def test_wrong_environment_never_issues_connector_session(mode, caplog):
         assert KEY not in caplog.text + str(failed.value)
     finally:
         await port.aclose()
+
+
+@pytest.mark.parametrize("origin", ["MX", "FINICITY"])
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"schema_sha256": "b" * 64},
+        {"dashboard_rechecked": False},
+        {"dashboard_rechecked": 1},
+        {"rights_confirmed": False},
+        {"no_charge_confirmed": False},
+        {"mx_enrichment": True},
+        {"history": True},
+        {"refresh": True},
+        {"reference": "other"},
+        {"origin": "MOCK"},
+    ],
+)
+def test_new_routes_require_independent_reviewed_sandbox_approval(origin, change):
+    pin = approval(origin)
+    pin.update(change)
+    with pytest.raises(ValidationError):
+        QuilttConfig(
+            reference="fixture",
+            api_key=KEY,
+            expected_connectivity_origin=origin,
+            reviewed_sandbox=pin,
+        )
+
+
+@pytest.mark.parametrize("origin", ["MX", "FINICITY"])
+def test_reviewed_configuration_must_match_every_available_scope_field(origin):
+    pin = approval(origin)
+    protected = QuilttConfig(
+        reference="fixture", api_key=KEY, expected_connectivity_origin=origin, reviewed_sandbox=pin
+    )
+    context = {
+        key: pin[key] for key in ("tenant_id", "environment_id", "connector_id", "configuration_id")
+    }
+    protected.require_reviewed_scope(**context)
+    for key, replacement in (
+        ("tenant_id", uuid4()),
+        ("environment_id", "env_other"),
+        ("connector_id", "another"),
+        ("configuration_id", uuid4()),
+    ):
+        with pytest.raises(ValueError):
+            protected.require_reviewed_scope(**dict(context, **{key: replacement}))
+
+
+@pytest.mark.parametrize("origin", ["MX", "FINICITY"])
+@pytest.mark.parametrize("kind", ["bank", "balance", "enrichment"])
+async def test_changed_environment_in_registry_denied_before_request(monkeypatch, kind, origin):
+    scope = selected(kind, origin)
+    runtime = registry(scope, origin)
+    bad = runtime.sources[0].model_copy(update={"environment_id": "env_other"})
+    forged = runtime.model_copy(update={"sources": (bad,)})
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("Unapproved environment reached transport construction")
+
+    monkeypatch.setattr(sync_runtime, "QuilttProfileClient", forbidden)
+    with pytest.raises(TerminalFailure, match="reader_configuration_denied"):
+        async with reader_factory(forged, kind)(scope):
+            pytest.fail("Unapproved environment yielded a reader")

@@ -82,16 +82,37 @@ class Reader(QuilttClient):
 async def sandbox(ledger, migration_engine, request):
     factory, _, _, workspace, *_ = ledger
     origin = getattr(request, "param", "MOCK")
-    assert origin in {"MOCK", "PLAID"}
+    from fincopilot_api.providers.quiltt import SCHEMA_SHA256, ReviewedSandbox
+
+    assert origin in {"MOCK", "PLAID", "MX", "FINICITY"}
+    configuration = uuid4()
+    reviewed = (
+        ReviewedSandbox(
+            tenant_id=workspace.tenant_id,
+            configuration_id=configuration,
+            reference="sandbox_fixture",
+            environment_id="env_Synthetic",
+            connector_id="syntheticfixture",
+            origin=origin,
+            schema_sha256=SCHEMA_SHA256,
+            dashboard_rechecked=True,
+            rights_confirmed=True,
+            no_charge_confirmed=True,
+            mx_enrichment=False,
+        )
+        if origin in ("MX", "FINICITY")
+        else None
+    )
     cfg = SandboxConfig(
         tenant_id=workspace.tenant_id,
-        configuration_id=uuid4(),
+        configuration_id=configuration,
         connector_id="syntheticfixture",
         environment_id="env_Synthetic",
         provider=QuilttConfig(
             reference="sandbox_fixture",
             api_key=SecretStr("synthetic-api-key-never-for-network"),
             expected_connectivity_origin=origin,
+            reviewed_sandbox=reviewed,
         ),
         vault_key=SecretStr("e" * 64),
         cleanup_key=SecretStr("f" * 64),

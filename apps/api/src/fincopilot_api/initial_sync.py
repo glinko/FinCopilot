@@ -57,7 +57,7 @@ class SyncClaim(DataModel):
     adapter: Literal["mock", "quiltt"]
     environment: Literal["synthetic", "sandbox"]
     configuration_ref: str
-    connectivity_origin: Literal["mock", "plaid"] = "mock"
+    connectivity_origin: Literal["mock", "plaid", "mx", "finicity"] = "mock"
     profile_id: str
     profile_uuid: UUID | None
     inventory: tuple[InventoryRef, ...] = Field(max_length=100)

@@ -42,6 +42,7 @@ from fincopilot_api.providers.profile_client import (
 )
 from fincopilot_api.providers.profiles import ProfileManager, ProfileRegistry
 from fincopilot_api.providers.quiltt import (
+    ConnectivityOrigin,
     ConnectorSnapshot,
     DataModel,
     ProfileReceipt,
@@ -79,6 +80,9 @@ class SandboxConfig(DataModel):
             != 3
         ):
             raise ValueError("Independent vault key required")
+        self.provider.require_reviewed_scope(
+            self.tenant_id, self.environment_id, self.connector_id, self.configuration_id
+        )
         return self
 
     @field_validator("vault_key", "cleanup_key")
@@ -146,7 +150,7 @@ class SandboxStart(ConnectorModel):
     nonce: Proof
     confirmed: StrictBool
     consent_version: Literal["sandbox-connect-v1"]
-    expected_connectivity_origin: Literal["MOCK", "PLAID"] = "MOCK"
+    expected_connectivity_origin: ConnectivityOrigin = "MOCK"
 
 
 class SandboxCallback(ConnectorModel):
@@ -168,7 +172,7 @@ class SandboxView(ConnectorModel):
     workspace_id: UUID
     issuer: Literal["quiltt"] = "quiltt"
     environment: Literal["sandbox"] = "sandbox"
-    expected_connectivity_origin: Literal["MOCK", "PLAID"]
+    expected_connectivity_origin: ConnectivityOrigin
     state: Literal["reserved", "issuing", "issued", "verified", "cancelled"]
     expires_at: AwareDatetime
     accounts: list[SandboxAccount]
@@ -193,6 +197,9 @@ class SandboxConnector:
         port: ProfilePort | None = None,
         reader: QuilttClient | None = None,
     ):
+        config.provider.require_reviewed_scope(
+            config.tenant_id, config.environment_id, config.connector_id, config.configuration_id
+        )
         self.factory, self.config = factory, config
         self.port = port or QuilttProfileClient(config.provider, config.environment_id)
         self.reader = reader or QuilttClient(config.provider)

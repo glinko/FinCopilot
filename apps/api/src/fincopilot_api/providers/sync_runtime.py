@@ -37,6 +37,18 @@ class SyncSource(DataModel):
     environment_id: str = Field(pattern=r"^env_[A-Za-z0-9]{1,100}$")
     provider: QuilttConfig
 
+    @model_validator(mode="after")
+    def checked(self) -> "SyncSource":
+        self.provider.require_reviewed_scope(self.tenant_id, self.environment_id)
+        return self
+
+    def require_reviewed_scope(self) -> None:
+        # Recheck even when an internal caller used Pydantic's unchecked model_copy.
+        try:
+            self.provider.require_reviewed_scope(self.tenant_id, self.environment_id)
+        except ValueError:
+            raise TerminalFailure("reader_configuration_denied") from None
+
 
 class SyncRuntime(DataModel):
     model_config = ConfigDict(extra="forbid", frozen=True, hide_input_in_errors=True)
@@ -76,6 +88,7 @@ class SyncRuntime(DataModel):
             or source.provider.expected_connectivity_origin.lower() != scope.connectivity_origin
         ):
             raise TerminalFailure("reader_configuration_denied")
+        source.require_reviewed_scope()
         profiles = QuilttProfileClient(source.provider, source.environment_id)
         client = QuilttClient(source.provider)
         try:
@@ -107,6 +120,7 @@ class SyncRuntime(DataModel):
             or source.provider.expected_connectivity_origin.lower() != scope.connectivity_origin
         ):
             raise TerminalFailure("reader_configuration_denied")
+        source.require_reviewed_scope()
         profiles = QuilttProfileClient(source.provider, source.environment_id)
         client = QuilttClient(source.provider)
         try:
@@ -138,6 +152,7 @@ class SyncRuntime(DataModel):
             or source.provider.expected_connectivity_origin.lower() != claim.connectivity_origin
         ):
             raise TerminalFailure("reader_configuration_denied")
+        source.require_reviewed_scope()
         profiles = QuilttProfileClient(source.provider, source.environment_id)
         client = QuilttClient(source.provider)
         try:

@@ -49,7 +49,7 @@ async def pipeline_cleanup(ledger, sandbox, service, migration_engine):
         remove_imports(migration_engine, ledger[3].tenant_id)
 
 
-@pytest.mark.parametrize("sandbox", ["MOCK", "PLAID"], indirect=True)
+@pytest.mark.parametrize("sandbox", ["MOCK", "PLAID", "MX", "FINICITY"], indirect=True)
 async def test_actual_origin_claim_http_normalization_and_canonical_writer_pipeline(
     ledger, sandbox, service, migration_engine, pipeline_cleanup, monkeypatch
 ):
@@ -75,6 +75,7 @@ async def test_actual_origin_claim_http_normalization_and_canonical_writer_pipel
     vault = CursorVault(bytes(range(32)))
     hint = await start(ledger, (binding, config, vault))
     queries, claims = [], []
+    mixed_inventory = False
 
     def respond(request):
         assert request.url.host == "api.quiltt.io" and request.url.path == "/v1/graphql"
@@ -94,6 +95,14 @@ async def test_actual_origin_claim_http_normalization_and_canonical_writer_pipel
                     }
                 ],
             }
+            if mixed_inventory:
+                data["accounts"].append(
+                    dict(
+                        data["accounts"][0],
+                        id="acct_Unexpected",
+                        provider="FINICITY" if origin == "MX" else "MX",
+                    )
+                )
         elif query == quiltt.BANK_TRANSACTIONS:
             assert "remoteData" not in query
             data = {
@@ -220,6 +229,18 @@ async def test_actual_origin_claim_http_normalization_and_canonical_writer_pipel
             quiltt.CONNECTOR,
             quiltt.ACCOUNTS,
         ]
+        if origin in {"MX", "FINICITY"}:
+            # Re-read the inventory on the same claim. A new sibling must
+            # block even a previously authorized account before data reads.
+            mixed_inventory = True
+            for read in (
+                lambda: QuilttBankReader(client, remote).fetch(claims[0], None),
+                lambda: QuilttBalanceReader(client, remote).fetch(balances),
+            ):
+                start_index = len(queries)
+                with pytest.raises(quiltt.QuilttFailure):
+                    await read()
+                assert queries[start_index:] == [quiltt.CONNECTOR]
         opposite = "PLAID" if origin == "MOCK" else "MOCK"
         runtime = sync_runtime.SyncRuntime(
             cursor_key=SecretStr("a" * 64),
@@ -229,7 +250,7 @@ async def test_actual_origin_claim_http_normalization_and_canonical_writer_pipel
                     binding_id=binding,
                     environment_id="env_Synthetic",
                     provider=client.config.model_copy(
-                        update={"expected_connectivity_origin": opposite}
+                        update={"expected_connectivity_origin": opposite, "reviewed_sandbox": None}
                     ),
                 ),
             ),

@@ -12527,7 +12527,9 @@
           "expected_connectivity_origin": {
             "enum": [
               "MOCK",
-              "PLAID"
+              "PLAID",
+              "MX",
+              "FINICITY"
             ],
             "title": "Expected Connectivity Origin",
             "type": "string"
@@ -12602,7 +12604,9 @@
           "expected_connectivity_origin": {
             "enum": [
               "MOCK",
-              "PLAID"
+              "PLAID",
+              "MX",
+              "FINICITY"
             ],
             "title": "Expected Connectivity Origin",
             "type": "string"
@@ -12690,7 +12694,9 @@
           "expected_connectivity_origin": {
             "enum": [
               "MOCK",
-              "PLAID"
+              "PLAID",
+              "MX",
+              "FINICITY"
             ],
             "title": "Expected Connectivity Origin",
             "type": "string"
@@ -12772,7 +12778,9 @@
             "default": "MOCK",
             "enum": [
               "MOCK",
-              "PLAID"
+              "PLAID",
+              "MX",
+              "FINICITY"
             ],
             "title": "Expected Connectivity Origin",
             "type": "string"
@@ -12822,7 +12830,9 @@
           "expected_connectivity_origin": {
             "enum": [
               "MOCK",
-              "PLAID"
+              "PLAID",
+              "MX",
+              "FINICITY"
             ],
             "title": "Expected Connectivity Origin",
             "type": "string"

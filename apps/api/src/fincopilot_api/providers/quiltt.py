@@ -31,7 +31,8 @@ from fincopilot_api.provider_usage import attempt as measured_attempt
 from fincopilot_api.providers.contracts import ErrorCode, ProviderError, Support
 
 VERSION: Literal["2026-04-01"] = "2026-04-01"
-ConnectivityOrigin = Literal["MOCK", "PLAID"]
+SCHEMA_SHA256 = "c9e8fa059d3c2328f7a3a272e46b8e74f86e956032e58cf4966e69f62d06dac1"
+ConnectivityOrigin = Literal["MOCK", "PLAID", "MX", "FINICITY"]
 MAX_BYTES = 2_097_152
 Identifier = Annotated[str, Field(strict=True, min_length=1, max_length=128)]
 SCHEMA = """query { transaction: __type(name:"TransactionRemoteDataFingoalEnrichment") {
@@ -83,6 +84,37 @@ def credential(value: SecretStr) -> SecretStr:
     return value
 
 
+class ReviewedSandbox(DataModel):
+    """Operator-only attestation pinned to one new origin, never client input."""
+
+    model_config = ConfigDict(
+        extra="forbid", frozen=True, hide_input_in_errors=True, revalidate_instances="always"
+    )
+    tenant_id: UUID
+    configuration_id: UUID
+    reference: str
+    environment_id: str = Field(pattern=r"^env_[A-Za-z0-9]{1,100}$")
+    connector_id: str = Field(pattern=r"^[a-z0-9]{6,30}$")
+    origin: Literal["MX", "FINICITY"]
+    schema_sha256: str
+    dashboard_rechecked: StrictBool
+    rights_confirmed: StrictBool
+    no_charge_confirmed: StrictBool
+    mx_enrichment: StrictBool
+
+    @model_validator(mode="after")
+    def approved(self) -> "ReviewedSandbox":
+        if not (
+            self.dashboard_rechecked
+            and self.rights_confirmed
+            and self.no_charge_confirmed
+            and not self.mx_enrichment
+            and self.schema_sha256 == SCHEMA_SHA256
+        ):
+            raise ValueError("Unapproved Sandbox capability")
+        return self
+
+
 class QuilttConfig(DataModel):
     model_config = ConfigDict(extra="forbid", frozen=True, hide_input_in_errors=True)
     reference: Annotated[str, Field(pattern=r"^[a-z][a-z0-9_-]{0,62}$")]
@@ -90,6 +122,38 @@ class QuilttConfig(DataModel):
     environment: Literal["sandbox"] = "sandbox"
     api_version: Literal["2026-04-01"] = VERSION
     expected_connectivity_origin: ConnectivityOrigin = "MOCK"
+
+    reviewed_sandbox: ReviewedSandbox | None = Field(default=None, repr=False)
+
+    @model_validator(mode="after")
+    def origin_pin(self) -> "QuilttConfig":
+        pin = self.reviewed_sandbox
+        if self.expected_connectivity_origin in ("MX", "FINICITY"):
+            if (
+                not pin
+                or pin.reference != self.reference
+                or pin.origin != self.expected_connectivity_origin
+            ):
+                raise ValueError("Missing Sandbox capability")
+        elif pin is not None:
+            raise ValueError("Unexpected Sandbox capability")
+        return self
+
+    def require_reviewed_scope(
+        self,
+        tenant_id: UUID,
+        environment_id: str,
+        connector_id: str | None = None,
+        configuration_id: UUID | None = None,
+    ) -> None:
+        pin = QuilttConfig.model_validate(self.model_dump()).reviewed_sandbox
+        if pin and (
+            tenant_id != pin.tenant_id
+            or environment_id != pin.environment_id
+            or (connector_id is not None and connector_id != pin.connector_id)
+            or (configuration_id is not None and configuration_id != pin.configuration_id)
+        ):
+            raise ValueError("Sandbox capability scope mismatch")
 
     @field_validator("api_key")
     @classmethod

@@ -28,7 +28,10 @@ from test_quiltt_origin import discover, verified
 from test_quiltt_origin_pipeline import pipeline_cleanup as pipeline_cleanup
 from test_sandbox_connector import sandbox as sandbox
 
-pytestmark = [pytest.mark.integration, pytest.mark.parametrize("sandbox", ["PLAID"], indirect=True)]
+pytestmark = [
+    pytest.mark.integration,
+    pytest.mark.parametrize("sandbox", ["PLAID", "MX", "FINICITY"], indirect=True),
+]
 ROOT = Path(__file__).resolve().parents[3]
 SPEC = importlib.util.spec_from_file_location(
     "owned_quiltt_import_pg", ROOT / "scripts/quiltt-hosted-import.py"
@@ -63,6 +66,7 @@ async def test_explicit_owned_import_real_bff_worker_canonical_balances_and_curr
     tmp_path,
     transition,
 ):
+    origin = sandbox[2].origin
     value, attempt = await verified(ledger, sandbox)
     imported = await discover(ledger, value, attempt)
     account = imported.items[0].account_id
@@ -114,13 +118,17 @@ async def test_explicit_owned_import_real_bff_worker_canonical_balances_and_curr
             "api_key": sandbox[0].config.provider.api_key.get_secret_value(),
             "environment": "sandbox",
             "api_version": quiltt.VERSION,
-            "expected_connectivity_origin": "PLAID",
+            "expected_connectivity_origin": origin,
         },
         "environment_id": sandbox[0].config.environment_id,
         "cursor_key": "a" * 64,
         "worker_database_url": service[0].database_url,
         "expires_at": int(time.time()) + 600,
     }
+    if origin in {"MX", "FINICITY"}:
+        config["provider"]["reviewed_sandbox"] = sandbox[
+            0
+        ].config.provider.reviewed_sandbox.model_dump(mode="json")
     path = tmp_path / "quiltt-import.private.json"
     path.write_text(json.dumps(config), encoding="utf-8")
     path.chmod(0o600)
@@ -144,14 +152,14 @@ async def test_explicit_owned_import_real_bff_worker_canonical_balances_and_curr
             data = {
                 "profile": {"id": pins.external_id},
                 "connections": [
-                    {"id": "conn_Synthetic", "provider": "PLAID", "status": "SYNCED", "at": None}
+                    {"id": "conn_Synthetic", "provider": origin, "status": "SYNCED", "at": None}
                 ],
                 "accounts": [
                     {
                         "id": "acct_Synthetic",
                         "kind": "DEPOSITORY",
                         "currencyCode": "USD",
-                        "provider": "PLAID",
+                        "provider": origin,
                         "connection": {"id": "conn_Synthetic"},
                     }
                 ],
@@ -164,7 +172,7 @@ async def test_explicit_owned_import_real_bff_worker_canonical_balances_and_curr
                         "id": "acct_Synthetic",
                         "kind": "DEPOSITORY",
                         "currencyCode": "USD",
-                        "provider": "PLAID",
+                        "provider": origin,
                         "balance": {
                             "id": "bal_Synthetic",
                             "at": None,
@@ -195,7 +203,7 @@ async def test_explicit_owned_import_real_bff_worker_canonical_balances_and_curr
                                 "description": "Synthetic bank source",
                                 "entryType": "DEBIT",
                                 "status": "POSTED",
-                                "provider": "PLAID",
+                                "provider": origin,
                             }
                         }
                     ],
@@ -308,6 +316,18 @@ async def test_explicit_owned_import_real_bff_worker_canonical_balances_and_curr
         async with tenant_transaction(factory, actor) as context:
             with pytest.raises((MODULE.ImportUnavailable, DBAPIError)):
                 await controller.guard(context, {**config, "workspace_id": str(ledger[6].id)})
+        if origin in {"MX", "FINICITY"}:
+            # A different approved upstream cannot take over this existing SQL binding.
+            alternate = "MX" if origin == "FINICITY" else "FINICITY"
+            wrong_provider = dict(
+                config["provider"],
+                expected_connectivity_origin=alternate,
+                reviewed_sandbox=dict(config["provider"]["reviewed_sandbox"], origin=alternate),
+            )
+            async with tenant_transaction(factory, actor) as context:
+                with pytest.raises(MODULE.ImportUnavailable):
+                    await controller.guard(context, {**config, "provider": wrong_provider})
+            assert calls == metadata_calls
         response = await client.post(MODULE.PREFIX + "/initial", headers=headers, json={})
         assert response.status_code == 200 and response.json()["balance_observations"] == 1
         count_after_first = len(calls)
@@ -407,6 +427,7 @@ async def test_explicit_owned_import_real_bff_worker_canonical_balances_and_curr
 async def test_quiltt_lifecycle_metadata_revalidates_real_owner_consent_and_current_revision(
     ledger, sandbox, privacy_http, migration_engine, pipeline_cleanup, monkeypatch, transition
 ):
+    origin = sandbox[2].origin
     value, attempt = await verified(ledger, sandbox)
     imported = await discover(ledger, value, attempt)
     account = imported.items[0].account_id
@@ -466,7 +487,7 @@ async def test_quiltt_lifecycle_metadata_revalidates_real_owner_consent_and_curr
                     "connections": [
                         {
                             "id": "conn_Synthetic",
-                            "provider": "PLAID",
+                            "provider": origin,
                             "status": "SYNCED",
                             "at": None,
                         }
@@ -476,7 +497,7 @@ async def test_quiltt_lifecycle_metadata_revalidates_real_owner_consent_and_curr
                             "id": "acct_Synthetic",
                             "kind": "DEPOSITORY",
                             "currencyCode": "USD",
-                            "provider": "PLAID",
+                            "provider": origin,
                             "connection": {"id": "conn_Synthetic"},
                         }
                     ],
@@ -525,6 +546,7 @@ async def test_quiltt_lifecycle_metadata_revalidates_real_owner_consent_and_curr
 async def test_quiltt_lifecycle_denies_hidden_secondary_profile_scope_before_metadata_read(
     ledger, sandbox, privacy_http, migration_engine, pipeline_cleanup, monkeypatch
 ):
+    origin = sandbox[2].origin
     value, attempt = await verified(ledger, sandbox)
     imported = await discover(ledger, value, attempt)
     account = imported.items[0].account_id
@@ -595,7 +617,7 @@ async def test_quiltt_lifecycle_denies_hidden_secondary_profile_scope_before_met
                     "connections": [
                         {
                             "id": "conn_Synthetic",
-                            "provider": "PLAID",
+                            "provider": origin,
                             "status": "SYNCED",
                             "at": None,
                         }
@@ -605,7 +627,7 @@ async def test_quiltt_lifecycle_denies_hidden_secondary_profile_scope_before_met
                             "id": "acct_Synthetic",
                             "kind": "DEPOSITORY",
                             "currencyCode": "USD",
-                            "provider": "PLAID",
+                            "provider": origin,
                             "connection": {"id": "conn_Synthetic"},
                         }
                     ],

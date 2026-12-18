@@ -37,7 +37,7 @@ class BalanceScope(DataModel):
     adapter: Literal["mock", "quiltt"]
     environment: Literal["synthetic", "sandbox"]
     configuration_ref: str
-    connectivity_origin: Literal["mock", "plaid"] = "mock"
+    connectivity_origin: Literal["mock", "plaid", "mx", "finicity"] = "mock"
     profile_id: str
     proof: dict[str, object] = Field(repr=False)
     inventory: tuple[InventoryRef, ...] = Field(min_length=1, max_length=100)

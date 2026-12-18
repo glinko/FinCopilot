@@ -14,6 +14,7 @@ from pydantic import SecretStr
 from test_balance_sync import scope as balance_scope
 from test_enrichment import scope as enrichment_scope
 from test_initial_sync import claim as bank_scope
+from test_quiltt_client import approval
 
 
 def selected(kind, origin):
@@ -33,6 +34,7 @@ def registry(scope, origin):
                     reference=scope.configuration_ref,
                     api_key=SecretStr("synthetic-server-secret"),
                     expected_connectivity_origin=origin,
+                    reviewed_sandbox=approval(origin, scope.tenant, scope.configuration_ref),
                 ),
             ),
         ),
@@ -47,7 +49,7 @@ def reader_factory(runtime, kind):
 
 
 @pytest.mark.parametrize("kind", ["bank", "balance", "enrichment"])
-@pytest.mark.parametrize("origin", ["MOCK", "PLAID"])
+@pytest.mark.parametrize("origin", ["MOCK", "PLAID", "MX", "FINICITY"])
 async def test_runtime_mismatch_denies_before_any_client_or_environment_request(
     monkeypatch, kind, origin
 ):
@@ -65,7 +67,7 @@ async def test_runtime_mismatch_denies_before_any_client_or_environment_request(
 
 
 @pytest.mark.parametrize("kind", ["bank", "balance", "enrichment"])
-@pytest.mark.parametrize("origin", ["MOCK", "PLAID"])
+@pytest.mark.parametrize("origin", ["MOCK", "PLAID", "MX", "FINICITY"])
 async def test_matching_runtime_checks_environment_and_closes_both_clients(
     monkeypatch, kind, origin
 ):
@@ -107,7 +109,7 @@ async def test_matching_runtime_checks_environment_and_closes_both_clients(
 
 
 @pytest.mark.parametrize("kind", ["bank", "balance", "enrichment"])
-@pytest.mark.parametrize("origin", ["MOCK", "PLAID"])
+@pytest.mark.parametrize("origin", ["MOCK", "PLAID", "MX", "FINICITY"])
 async def test_reader_rechecks_origin_before_inventory_or_financial_http(kind, origin):
     scope = selected(kind, "PLAID" if origin == "MOCK" else "MOCK")
 
@@ -118,6 +120,7 @@ async def test_reader_rechecks_origin_before_inventory_or_financial_http(kind, o
         reference=scope.configuration_ref,
         api_key=SecretStr("synthetic-server-secret"),
         expected_connectivity_origin=origin,
+        reviewed_sandbox=approval(origin, scope.tenant, scope.configuration_ref),
     )
     client = QuilttClient(config, transport=httpx.MockTransport(forbidden))
     session = ServerProfile(configuration_ref=scope.configuration_ref, profile_id=scope.profile_id)

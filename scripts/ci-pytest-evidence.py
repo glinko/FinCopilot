@@ -394,7 +394,7 @@ BATCH_INVARIANTS = frozenset(
 QUILTT_ORIGIN_IDENTITIES = (
     frozenset(
         ("tests.backend.integration.test_quiltt_origin", name + "[" + origin + "]")
-        for origin in ("MOCK", "PLAID")
+        for origin in ("MOCK", "PLAID", "MX", "FINICITY")
         for name in (
             "test_origin_survives_complete_discover_parallel_replay_without_financial_import",
             "test_display_origin_mismatch_is_rejected_before_any_profile_or_session",
@@ -405,7 +405,7 @@ QUILTT_ORIGIN_IDENTITIES = (
     )
     | frozenset(
         ("tests.backend.integration.test_quiltt_origin", name + "[" + option + "-" + origin + "]")
-        for origin in ("MOCK", "PLAID")
+        for origin in ("MOCK", "PLAID", "MX", "FINICITY")
         for name, options in (
             (
                 "test_backend_wrong_origin_cannot_stage_or_bind_account",
@@ -433,7 +433,7 @@ QUILTT_ORIGIN_IDENTITIES = (
             + origin
             + "]",
         )
-        for origin in ("MOCK", "PLAID")
+        for origin in ("MOCK", "PLAID", "MX", "FINICITY")
     )
 )
 QUILTT_ORIGIN_IDENTITIES |= frozenset(
@@ -441,8 +441,9 @@ QUILTT_ORIGIN_IDENTITIES |= frozenset(
         "tests.backend.integration.test_quiltt_hosted_import_pipeline",
         "test_explicit_owned_import_real_bff_worker_canonical_balances_and_current_consent["
         + mode
-        + "-PLAID]",
+        + f"-{origin}]",
     )
+    for origin in ("PLAID", "MX", "FINICITY")
     for mode in ("stable", "consent_revoked_before_commit")
 )
 QUILTT_ORIGIN_IDENTITIES |= frozenset(
@@ -450,16 +451,18 @@ QUILTT_ORIGIN_IDENTITIES |= frozenset(
         "tests.backend.integration.test_quiltt_hosted_import_pipeline",
         "test_quiltt_lifecycle_metadata_revalidates_real_owner_consent_and_current_revision["
         + mode
-        + "-PLAID]",
+        + f"-{origin}]",
     )
+    for origin in ("PLAID", "MX", "FINICITY")
     for mode in ("consent_revoked", "disconnect")
 )
 QUILTT_ORIGIN_IDENTITIES |= frozenset(
     {
         (
             "tests.backend.integration.test_quiltt_hosted_import_pipeline",
-            "test_quiltt_lifecycle_denies_hidden_secondary_profile_scope_before_metadata_read[PLAID]",
+            f"test_quiltt_lifecycle_denies_hidden_secondary_profile_scope_before_metadata_read[{origin}]",
         )
+        for origin in ("PLAID", "MX", "FINICITY")
     }
 )
 

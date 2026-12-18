@@ -77,6 +77,7 @@ def guard(db, ledger):
         "p234_0067",
         "p232_0068",
         "p233_0069",  # Admin metadata leaves financial ACLs intact.
+        "p229_0070",  # Only the Quiltt pin checks change.
     }
 
 

@@ -7534,7 +7534,7 @@ export interface components {
              * Expected Connectivity Origin
              * @enum {string}
              */
-            expected_connectivity_origin: "MOCK" | "PLAID";
+            expected_connectivity_origin: "MOCK" | "PLAID" | "MX" | "FINICITY";
         };
         /** SandboxCallback */
         SandboxCallback: {
@@ -7568,7 +7568,7 @@ export interface components {
              * Expected Connectivity Origin
              * @enum {string}
              */
-            expected_connectivity_origin: "MOCK" | "PLAID";
+            expected_connectivity_origin: "MOCK" | "PLAID" | "MX" | "FINICITY";
             /**
              * Expires At
              * Format: date-time
@@ -7621,7 +7621,7 @@ export interface components {
              * Expected Connectivity Origin
              * @enum {string}
              */
-            expected_connectivity_origin: "MOCK" | "PLAID";
+            expected_connectivity_origin: "MOCK" | "PLAID" | "MX" | "FINICITY";
             /**
              * Expires At
              * Format: date-time
@@ -7669,7 +7669,7 @@ export interface components {
              * @default MOCK
              * @enum {string}
              */
-            expected_connectivity_origin: "MOCK" | "PLAID";
+            expected_connectivity_origin: "MOCK" | "PLAID" | "MX" | "FINICITY";
             /** Nonce */
             nonce: string;
             /**
@@ -7697,7 +7697,7 @@ export interface components {
              * Expected Connectivity Origin
              * @enum {string}
              */
-            expected_connectivity_origin: "MOCK" | "PLAID";
+            expected_connectivity_origin: "MOCK" | "PLAID" | "MX" | "FINICITY";
             /**
              * Expires At
              * Format: date-time

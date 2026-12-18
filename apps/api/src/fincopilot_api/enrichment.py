@@ -35,7 +35,7 @@ class EnrichmentScope(DataModel):
     adapter: Literal["mock", "quiltt"]
     environment: Literal["synthetic", "sandbox"]
     configuration_ref: str
-    connectivity_origin: Literal["mock", "plaid"] = "mock"
+    connectivity_origin: Literal["mock", "plaid", "mx", "finicity"] = "mock"
     profile_id: str
     external_id: str
     external_account_id: str
