@@ -106,12 +106,14 @@ export async function verifyAdministration({
     await member.getByRole("heading", { name: "Your invitations" }).waitFor();
     await message(member, "No pending invitations for this account.");
     require((await button(member, "Accept invitation").count()) === 0);
-  } finally {
+  } catch (error) {
     await member.close();
+    throw error;
   }
   stage("settings-activity");
   await admin.goto(origin + "/organization/settings/");
   await message(admin, "Invitation accepted");
   await message(admin, "Invitation canceled");
   await fits(admin);
+  return member;
 }

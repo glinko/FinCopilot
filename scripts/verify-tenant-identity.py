@@ -2405,10 +2405,16 @@ elif REGISTRY_MODE and cmd in ({'op':'registry_incident_open'},{'op':'registry_i
  else:
   sql=(enroll_config(2) if incident else '')+"SELECT app.platform_management_revoke(jsonb_build_object('grant_id',id,'expected_revision',revision)) FROM app.platform_management_grants"+where+" AND status='active';"
  compose('exec','-T','postgres','psql','-U','fincopilot_migrator','-d','fincopilot_demo','-X','-v','ON_ERROR_STOP=1',stdin='BEGIN;'+sql+'COMMIT;')
+elif REGISTRY_MODE and cmd == {'op':'registry_staff'}:
+ import runpy
+ sql=runpy.run_path(ROOT+'/scripts/staff-readiness.py')['fixture']()
+ compose('exec','-T','postgres','psql','-U','fincopilot_migrator','-d','fincopilot_demo','-X','-v','ON_ERROR_STOP=1',stdin=sql)
 elif REGISTRY_MODE and cmd == {'op':'registry_statistics'}:
  actor="(SELECT id FROM app.users WHERE oidc_issuer='http://localhost:18080/realms/fincopilot-dev' AND oidc_subject='"+SUBJECT+"')"
  target="(SELECT id FROM app.tenants WHERE slug='estuary-test' AND status='active')"
  sql="SELECT app.operations_enroll(jsonb_build_object('user_id',"+actor+",'capability','statistics_read','scope_kind','tenant','tenant_id',"+target+",'expected_revision',0));"
+ member="(SELECT id FROM app.users WHERE oidc_issuer='http://localhost:18080/realms/fincopilot-dev' AND oidc_subject='"+STAFF_MEMBER+"')"
+ sql+="SELECT app.operations_enroll(jsonb_build_object('user_id',"+member+",'capability','statistics_read','scope_kind','tenant','tenant_id',"+target+",'expected_revision',0));"
  sql+="SELECT app.publish_synthetic_statistics("+target+",clock_timestamp(),'complete',(SELECT jsonb_agg(jsonb_build_object('client',gen_random_uuid(),'kind','customer','permitted',true,'prior',false,'previous',true,'current',true,'activity','week','onboarded',true,'sync','fresh','outcome','success','accounts',jsonb_build_array(jsonb_build_object('canonical',gen_random_uuid(),'usage','personal')))) FROM generate_series(1,10)));"
  compose('exec','-T','postgres','psql','-U','fincopilot_migrator','-d','fincopilot_demo','-X','-v','ON_ERROR_STOP=1',stdin=sql)
 elif cmd['op'] in ('management_enroll','management_revoke'):
@@ -2481,6 +2487,7 @@ print('ok')
                 .replace("COMPOSE", repr(str(compose_file)))
                 .replace("PARTNER", repr(str(uuid4())))
                 .replace("SUBJECT", repr(subject))
+                .replace("STAFF_MEMBER", repr(participant["id"] if platform_registry else None))
                 .replace("HOSTED_NAMESPACE", str(uuid4()))
                 .replace("HOSTED_PROJECT", str(uuid4()))
             )

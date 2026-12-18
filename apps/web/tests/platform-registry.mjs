@@ -1,3 +1,4 @@
+import { verifyStaffReads, verifyStatisticsOnly } from "./staff-readiness.mjs";
 import { verifyAdministration } from "./organization-management.mjs";
 import { verifyOrganizationOverview } from "./organization-overview.mjs";
 import { verifyDashboardPresets } from "./dashboard-presets.mjs";
@@ -376,7 +377,7 @@ export async function verifyPlatformRegistry({
     stage,
   });
   await verifyOrganizationOverview(other, origin, require, stage);
-  await verifyAdministration({
+  const member = await verifyAdministration({
     context,
     origin,
     other,
@@ -388,6 +389,19 @@ export async function verifyPlatformRegistry({
     input,
     choose,
   });
+  const staff = {
+    admin: other,
+    member,
+    api,
+    session,
+    stage,
+    require,
+    tenant,
+    origin,
+  };
+  stage("staff-seed");
+  control("registry_staff");
+  await verifyStaffReads(staff);
   stage("save-filter");
   await page.reload();
   await page.locator("[name=q]").fill("estuary-test");
@@ -418,6 +432,9 @@ export async function verifyPlatformRegistry({
   stage("statistics");
   await page.getByText(/A separate statistics grant/).waitFor();
   control("registry_statistics");
+  await verifyStatisticsOnly(staff);
+  await member.close();
+  stage("statistics-platform");
   await page.reload();
   await click("Estuary");
   await page.getByRole("heading", { name: "Customer growth" }).waitFor();
