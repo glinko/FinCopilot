@@ -576,7 +576,7 @@
     },
     "P2-51": {
       "accepted": true,
-      "evidence": "implementer-verified-p2-51-registration-management",
+      "evidence": "maintainer-accepted-p2-51-registration-management",
       "revision": "5839bae3c37f295d8d2e9bedfd656df67b24664d"
     }
   },
@@ -1238,6 +1238,7 @@
     }
   ],
   "changelog": [
+    "2026-12-18: Maintainer accepted P2-51 for the isolated synthetic stack.",
     "2026-12-18: P2-51 verified in isolation. Shared review shows 44 completed steps.",
     "2026-12-17: Maintainer accepted P2-32, P2-33 and P2-34 for the isolated synthetic stack.",
     "2026-12-17: Verified P2-32, P2-33 and P2-34 on the isolated test site. Shared review published through P2-50 with 41 listed steps complete.",

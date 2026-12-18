@@ -166,3 +166,5 @@ testing. The [registration index](P2-51_REGISTRATION.md) carries the real
 TR-04/05/06/07/21 L2 and TR-24 L3 obligations to Phase 3 and Phase 7.
 Follow up the combined CI time budget and existing API audit findings
 separately. The local checkpoint moves to P2-51. The portal stays at P2-34.
+
+Maintainer accepted P2-51 on 2026-12-18 at 1495809d for the isolated synthetic scope. External provider checks and Phase 2 acceptance remain separate.
