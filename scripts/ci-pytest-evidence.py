@@ -466,6 +466,18 @@ QUILTT_ORIGIN_IDENTITIES |= frozenset(
     }
 )
 
+QUILTT_ORIGIN_IDENTITIES |= frozenset(
+    ("tests.backend.integration.test_connection_lifecycle", case)
+    for route in ("MOCK", "MX", "FINICITY")
+    for case in (
+        f"test_sandbox_repair_reuses_exact_ids_and_escrow_cleanup_without_profile_revocation[{route}]",
+        *(
+            f"test_sandbox_repair_rechecks_identity_and_authority_before_finish[{route}-{cause}]"
+            for cause in ("replacement", "disconnect", "consent", "configuration", "namespace")
+        ),
+    )
+)
+
 REQUIRED_INTEGRATION = (
     BROKER_TESTS
     | BATCH_INVARIANTS

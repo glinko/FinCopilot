@@ -22,7 +22,7 @@ from test_finance import ledger as ledger
 from test_financial_tenants import second_tenant as second_tenant
 from test_privacy import privacy_http as privacy_http
 from test_provider_gateway import connect, gateway
-from test_sandbox_connector import GENERATION, callback, launch
+from test_sandbox_connector import GENERATION, callback, intent, launch
 from test_sandbox_connector import sandbox as sandbox
 
 pytestmark = pytest.mark.integration
@@ -305,7 +305,7 @@ async def source(ledger, sandbox, migration_engine, monkeypatch):
         return ConnectorSnapshot.model_validate(data)
 
     monkeypatch.setattr(sandbox[2], "connector_snapshot", snapshot)
-    value, attempt = await launch(ledger, sandbox)
+    value, attempt = await launch(ledger, sandbox, intent(ledger[3], origin=sandbox[2].origin))
     sandbox[2].connected = True
     factory, actor, _, workspace, *_ = ledger
     await sandbox[0].complete(
@@ -331,6 +331,7 @@ async def source(ledger, sandbox, migration_engine, monkeypatch):
         remove_imports(migration_engine, workspace.tenant_id)
 
 
+@pytest.mark.parametrize("sandbox", ["MOCK", "MX", "FINICITY"], indirect=True)
 async def test_sandbox_repair_reuses_exact_ids_and_escrow_cleanup_without_profile_revocation(
     ledger, sandbox, source
 ):
@@ -348,6 +349,7 @@ async def test_sandbox_repair_reuses_exact_ids_and_escrow_cleanup_without_profil
                 f"Repair SQLSTATE {getattr(origin.orig, 'sqlstate', 'unknown')}; closed status {error.status}"
             )
         raise
+    assert launch.expected_connectivity_origin == sandbox[2].origin
     assert launch.connection_id == connection and launch.source_connection_id == "conn_Synthetic"
     assert launch.session_token and launch.session_token not in repr(launch)
     async with tenant_transaction(factory, actor) as context:
@@ -391,6 +393,7 @@ async def test_sandbox_repair_reuses_exact_ids_and_escrow_cleanup_without_profil
 @pytest.mark.parametrize(
     "change", ["replacement", "disconnect", "consent", "configuration", "namespace"]
 )
+@pytest.mark.parametrize("sandbox", ["MOCK", "MX", "FINICITY"], indirect=True)
 async def test_sandbox_repair_rechecks_identity_and_authority_before_finish(
     ledger, sandbox, source, migration_engine, change
 ):
