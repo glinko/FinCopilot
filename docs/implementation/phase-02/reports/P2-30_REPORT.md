@@ -230,3 +230,28 @@ must be available for the time-limited hosted bank step. The outstanding
 no-additional-cost condition applies to the actual account. Stop on any
 payment request or unapproved product. No direct Plaid, load testing,
 deployment or step closure.
+
+## MX pre-consent run at f44463c6
+
+The operator reported only Sandbox, no Production application, no payment
+method and unavailable account billing details. The [production onboarding
+guide](https://www.quiltt.dev/guides/go-to-production) describes when a
+subscription plan is applied. It does not confirm account-specific costs.
+
+The agent incorrectly set no_charge_confirmed to true in a separate
+per-run operator file based on the Sandbox status and public plan guidance.
+This passed the local intake and transferred the protected Sandbox
+configuration to the isolated test VM. The agent retracted the attestation
+before enabling the hosted browser handoff. Do not reuse the assertion.
+The original local selection remains false and the archived run has been
+corrected. No billing confirmation, entitlement or hosted evidence follows.
+
+Windows private operator runner and interactive Chrome reached the
+unchecked MX consent screen after real isolated registration, enrollment,
+workspace creation and fresh sign-in. The repeated restricted status
+read returned zero Profile intents. Cleanup returned cleanup_complete,
+the browser and tunnel closed and the operator exited 0. The isolated
+run directory and containers were absent on recheck. No bank link,
+Profile creation, transaction request or Finicity launch in this run.
+Keep P2-30 in progress. Confirm that both providers' basic synthetic
+connections and reads cannot generate charges before another live intake.
