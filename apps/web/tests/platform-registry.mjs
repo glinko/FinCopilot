@@ -1,3 +1,4 @@
+import { verifyManagementAccessibility } from "./management-accessibility.mjs";
 import { verifyStaffReads, verifyStatisticsOnly } from "./staff-readiness.mjs";
 import { verifyAdministration } from "./organization-management.mjs";
 import { verifyOrganizationOverview } from "./organization-overview.mjs";
@@ -76,6 +77,7 @@ export async function verifyPlatformRegistry({
   await page.getByLabel("Display name").fill("Estuary");
   await page.locator("[name=slug]").fill("estuary-test");
   await checkLayout(page);
+  await verifyManagementAccessibility(page, "registry", require, stage);
   stage("keyboard-create");
   await page.keyboard.press("Tab");
   require(

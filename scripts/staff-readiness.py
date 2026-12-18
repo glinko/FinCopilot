@@ -20,9 +20,9 @@ VALUES ('{namespace}',{target},'mock','synthetic','reviewed_fixture');
 INSERT INTO app.users(id,oidc_issuer,oidc_subject)
 VALUES ('{user}','http://localhost:18080/realms/fincopilot-dev','p251-owner-{user}');
 INSERT INTO app.tenant_memberships(tenant_id,user_id,role) VALUES ({target},'{user}','tenant_user');
+SELECT set_config('fincopilot.tenant_id',{target}::text,true);
 SET LOCAL ROLE fincopilot_app;
 SELECT set_config('fincopilot.user_id','{user}',true);
-SELECT set_config('fincopilot.tenant_id',{target}::text,true);
 SELECT * FROM app.verify_tenant(app.current_tenant_id());
 INSERT INTO app.workspaces(tenant_id,id,owner_user_id,type,name)
 VALUES (app.current_tenant_id(),'{workspace}','{user}','personal','Synthetic owner {index}');
@@ -42,7 +42,7 @@ BEGIN
       'account_type','checking','ownership','individual','usage','personal'));
     PERFORM app.finance_import(w,acct,'staff-purchase-'||slot,0,
       jsonb_build_object('amount_minor',(-1000-slot)::text,'source_amount_minor',(-1000-slot)::text,
-        'source_sign','debit_negative','transaction_date','2026-11-25','status','posted',
+        'currency','USD','currency_exponent',2,'source_sign','debit_negative','transaction_date','2026-11-25','status','posted',
         'merchant_name','Synthetic shop '||slot,'provider_category',NULL));
     IF slot<>5 THEN
       IF slot<>3 THEN
@@ -58,5 +58,7 @@ BEGIN
   END LOOP;
 END $fixture$;
 RESET ROLE;
+RESET fincopilot.user_id;
+RESET fincopilot.tenant_id;
 """
     return sql + "COMMIT;"

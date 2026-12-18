@@ -1,3 +1,4 @@
+import { verifyManagementAccessibility } from "./management-accessibility.mjs";
 // Isolated real identity stack only. Do not record capabilities or user data.
 export async function verifyAdministration({
   context,
@@ -27,8 +28,10 @@ export async function verifyAdministration({
         () => document.documentElement.scrollWidth <= innerWidth + 1,
       ),
     );
-  stage("settings-open");
+  stage("settings-organization");
   await admin.goto(origin + "/organization/");
+  await verifyManagementAccessibility(admin, "organization", require, stage);
+  stage("settings-open");
   await admin
     .getByRole("link", { name: "Edit settings and view history" })
     .click();

@@ -2407,8 +2407,9 @@ elif REGISTRY_MODE and cmd in ({'op':'registry_incident_open'},{'op':'registry_i
  compose('exec','-T','postgres','psql','-U','fincopilot_migrator','-d','fincopilot_demo','-X','-v','ON_ERROR_STOP=1',stdin='BEGIN;'+sql+'COMMIT;')
 elif REGISTRY_MODE and cmd == {'op':'registry_staff'}:
  import runpy
+ # Same isolated bootstrap as seed_finance. Migrator cannot SET ROLE fincopilot_app.
  sql=runpy.run_path(ROOT+'/scripts/staff-readiness.py')['fixture']()
- compose('exec','-T','postgres','psql','-U','fincopilot_migrator','-d','fincopilot_demo','-X','-v','ON_ERROR_STOP=1',stdin=sql)
+ compose('exec','-T','postgres','psql','-U','fincopilot_admin','-d','fincopilot_demo','-X','-v','ON_ERROR_STOP=1',stdin=sql)
 elif REGISTRY_MODE and cmd == {'op':'registry_statistics'}:
  actor="(SELECT id FROM app.users WHERE oidc_issuer='http://localhost:18080/realms/fincopilot-dev' AND oidc_subject='"+SUBJECT+"')"
  target="(SELECT id FROM app.tenants WHERE slug='estuary-test' AND status='active')"
