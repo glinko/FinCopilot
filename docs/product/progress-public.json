@@ -651,7 +651,7 @@
     "P2-27": "Verified first shared Modern Present/Past, canonical routes and financial DOM, principal-wide preference, explicit Save/Discard/Cancel, concurrent-write protection and Classic fallback. Same financial APIs/components; The original unavailable Future slice is extended by verified P2-20; PROFESSIONAL remains unavailable. Hosted activation and whole-phase parity are separate.",
     "P2-28": "Confirmed the MX and Finicity schema. Recheck the dedicated test connector before connecting any bank.",
     "P2-29": "Verified separate MX and Finicity paths with simulated bank responses. Both are off by default.",
-    "P2-30": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-30": "Prepared separate MX and Finicity tests. No bank connection has been attempted for this step.",
     "P2-31": "Verified bounded selected-tenant participants and confirmed role/status changes with current browser/administrator checks, revision/idempotency and atomic last-admin protection. Self-demotion rotates browser authority; off/on does not revive old staff/job grants. Financial facts and ownership remain separate. Current full synthetic checks pass; no runtime activation.",
     "P2-32": "The intended account can accept once. Invitations expire after 24 hours and can be canceled.",
     "P2-33": "Version checks protect against overwriting another edit. Public branding stays separate.",
@@ -928,6 +928,9 @@
     ],
     "P2-29": [
       "Checked consent, provider substitution, account repair, exact amounts, signed test notifications, retries and withdrawal."
+    ],
+    "P2-30": [
+      "Verified test environment metadata, browser library integrity and isolated setup for both providers."
     ]
   },
   "limitations": {
@@ -1160,7 +1163,7 @@
       "Recheck configuration, rights and costs before connecting a test bank. Hosted verification and cleanup are pending for both providers."
     ],
     "P2-30": [
-      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+      "Confirm current provider settings and costs before testing bank connections. Import, recovery, cleanup and fallback remain unverified with the providers."
     ],
     "P2-31": [
       "Load/25k/1M remains deferred; no production or phase acceptance.",
@@ -1254,6 +1257,7 @@
     }
   ],
   "changelog": [
+    "2026-12-18: P2-30 in progress. Checked the Quiltt library in Chrome without connecting an account.",
     "2026-12-18: P2-29 accepted for isolated ingestion. MX and Finicity still require hosted verification.",
     "2026-12-18: P2-29 passed isolated ingestion checks. External bank connections remain off.",
     "2026-12-18: P2-28 accepted with a configuration recheck before any test bank connection.",

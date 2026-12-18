@@ -1,6 +1,20 @@
 # Quiltt Connector SDK audit
 
-## Current reviewed pair after managed run 16
+## P2-30 · 2026-12-18
+
+Two HTTPS downloads, including one with the loopback origin, gave the
+same 64,794 bytes. Compared the formatted source to the retained 9234e73
+body after verifying its SHA256 against the run 16 record. Revision
+90c408a adds two error descriptions for unsupported or unresolved
+institution IDs and passes callback metadata through an identity function.
+Other differences are the revision and minified names. No additional
+request destination, storage or permission. Keep 9234e73, retire 56674c6.
+The [Chrome result](QUILTT_SDK_REVISION_DRIFT_P230.json) exercised the
+two-entry integrity list and actual application CSP on a local test page.
+No authentication, session, institution or bank data. To roll back restore
+the run 16 pair and stop new attempts until a reviewed SDK is available.
+
+## Historical reviewed pair after managed run 16
 
 Chrome could not open the connector and the isolated controller reported
 zero profile intents. Two independent request headers returned the same

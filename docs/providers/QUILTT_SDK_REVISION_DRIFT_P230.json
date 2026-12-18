@@ -1,0 +1,22 @@
+{
+  "url": "https://cdn.quiltt.io/v1/connector.js",
+  "verified_integrity": "sha384-KY2K7ha/GC7/VP1AZ1SLDSmkW3maRrcLVvKDgHB2+9+VITGVvj+ygvv4sQsNeDva sha384-FsAMYGXA/dwdDzXw3wFXYhBABlV6eODrdJc+qR2yEjdMWoQJ1bwPwRRRbsOYr6bk",
+  "previous_revision": "9234e7335d8a0dcc3ec740a2a14ecee0a221959b",
+  "current_revision": "90c408a0c54e43054867edf417f585474438feca",
+  "bytes": 64794,
+  "current_sha256": "88e42e5a7e55a9648a5ec217f6263f01a4a3fa53e1c9cdf9d95d0d044a87c83d",
+  "browser_surface_check": "passed",
+  "actual_chromium": true,
+  "methods": {
+    "authenticate": true,
+    "connect": true,
+    "reconnect": true,
+    "resetConnector": true
+  },
+  "provider_management_requests": 0,
+  "provider_responses": 0,
+  "unauthenticated_sdk_beacon_attempts": 0,
+  "actual_application_CSP": true,
+  "connect_src_violations": 2,
+  "profile_created": false
+}
