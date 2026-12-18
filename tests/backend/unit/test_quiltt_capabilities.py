@@ -234,3 +234,78 @@ def test_metadata_probe_has_no_financial_path_or_private_diagnostics(
         assert all(
             field not in query for field in ("mutation", "profile", "accounts", "transactions")
         )
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "none",
+        "environment",
+        "connector",
+        "production",
+        "live",
+        "extra",
+        "express",
+        "substitute",
+        "number",
+        "duplicate",
+        "missing",
+        "invalid_host",
+        "redirect",
+        "large",
+    ],
+)
+def test_public_connector_metadata_only(change, monkeypatch):
+    import io
+    import runpy
+    import urllib.request
+    from email.message import Message
+    from pathlib import Path
+    from unittest.mock import Mock
+
+    scripts = Path(__file__).resolve().parents[3] / "scripts"
+    check = runpy.run_path(str(scripts / "verify-quiltt-capabilities.py"))
+    fixture = runpy.run_path(str(scripts / "quiltt-hosted-fixture.py"))
+    unique = fixture["unique_object"]
+    html = """<div data-connector-id="synthetic" data-environment-id="env_Synthetic"
+    data-environment-mode="SANDBOX" data-has-live-data="false" data-debug="false"
+    data-settings='{"connect":{"finicity":{},"mx":{"disableSearch":false},"express":false,
+    "products":{"accountBalancesAndTransactions":{"required":true,"depth":3}},
+    "exitMetadata":false}}'></div>"""
+    replacements = {
+        "environment": ("env_Synthetic", "env_other"),
+        "connector": ("synthetic", "different"),
+        "production": ("SANDBOX", "PRODUCTION"),
+        "live": ('live-data="false"', 'live-data="true"'),
+        "extra": ('"products":{', '"products":{"investments":{},'),
+        "express": ('"express":false', '"express":true'),
+        "substitute": ('"mx"', '"plaid"'),
+        "number": ('"required":true', '"required":1'),
+        "duplicate": ('"mx":', '"mx":{},"mx":'),
+        "missing": ("data-connector-id", "data-other"),
+    }
+    if change in replacements:
+        html = html.replace(*replacements[change])
+    if change == "large":
+        html += " " * 524289
+    response = io.BytesIO(html.encode())
+    response.status = 200
+    response.headers = Message()
+    response.headers["Content-Type"] = "text/html"
+    opener = Mock()
+    opener.open.return_value = response
+    build = Mock(return_value=opener)
+    monkeypatch.setattr(urllib.request, "build_opener", build)
+    if change == "redirect":
+        opener.open.side_effect = lambda *a, **kw: build.call_args.args[0]().redirect_request()
+    connector = "synthetic" if change != "invalid_host" else "host.invalid/path"
+    if change == "none":
+        check["check_public_connector"](connector, "env_Synthetic", unique)
+        request = opener.open.call_args.args[0]
+        assert request.full_url == "https://synthetic.quiltt.app/"
+        assert request.get_method() == "GET" and request.data is None
+        assert set(k.lower() for k in request.headers) == {"user-agent"}
+    else:
+        with pytest.raises(fixture["FixtureFailure"] if change == "duplicate" else ValueError):
+            check["check_public_connector"](connector, "env_Synthetic", unique)
+    assert opener.open.call_count == (0 if change == "invalid_host" else 1)
