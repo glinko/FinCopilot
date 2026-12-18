@@ -138,8 +138,10 @@ export async function verifyPhoneLifecycle({
     await f.locator("[name=code]").fill(code);
     await submit(f);
     if (wrong) {
+      stage("phone " + flow.purpose + " rejection");
       await flow.page.locator("#fc-phone-error").waitFor({ timeout: 15000 });
       await form(flow.page, "code");
+      stage("phone " + flow.purpose + " session denial");
       await denySession(flow.c);
     }
   }
@@ -147,6 +149,7 @@ export async function verifyPhoneLifecycle({
     const flow = await start(purpose, actor, values);
     check(poll(actor, purpose) === null);
     await enter(flow, String(randomInt(1000000)).padStart(6, "0"), true);
+    stage("phone " + purpose + " capture denial");
     check(poll(actor, purpose) === null);
   }
   async function confirm(flow, password) {
@@ -245,6 +248,7 @@ export async function verifyPhoneLifecycle({
 
     // Wait out the cooldown before attributing this denial to the rolling limit.
     await decoy("login", "replacement", { password: newPassword });
+    stage("phone login final checks");
     return {
       passed: true,
       wrong_code_denied: true,

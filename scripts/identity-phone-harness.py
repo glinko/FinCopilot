@@ -51,7 +51,7 @@ def inspect(kind, identifier):
 
 def browser_stage(stderr):
     match = re.search(
-        r"Tenant identity check failed at: (phone (?:login|signup|change|recovery|notice) (?:capture|cooldown|entry|submit|wrong challenge|challenge|key|completed|after change|application identity|old session denial)) last HTTP ",
+        r"Tenant identity check failed at: (phone (?:login|signup|change|recovery|notice) (?:capture|cooldown|entry|submit|wrong challenge|rejection|session denial|capture denial|final checks|challenge|key|completed|after change|application identity|old session denial)) last HTTP ",
         stderr,
     )
     return match[1] if match else "browser"
