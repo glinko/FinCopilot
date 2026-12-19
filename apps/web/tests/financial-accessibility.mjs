@@ -1,5 +1,20 @@
 // P2-24. Authenticated synthetic UI only. Keep snapshots, amounts and record
 // references in memory. Surface a fixed stage rather than Playwright call logs.
+import { spawnSync } from "node:child_process";
+
+function nativeCheck(action, input = "") {
+  const run = spawnSync(
+    "/usr/bin/python3",
+    ["scripts/demo-accessibility.py", action],
+    {
+      input,
+      timeout: 15000,
+      stdio: ["pipe", "ignore", "ignore"],
+    },
+  );
+  check(run.status === 0);
+}
+
 function check(ok) {
   if (!ok) throw new Error("Financial accessibility check failed");
 }
@@ -11,6 +26,11 @@ async function keyboardFocus(page, button) {
   await page.keyboard.press("Shift+Tab");
   check(await button.evaluate((el) => document.activeElement !== el));
   await page.keyboard.press("Tab");
+  if (process.env.FINCOPILOT_MATRIX_DISPLAY) {
+    const name =
+      (await button.getAttribute("aria-label")) || (await button.innerText());
+    nativeCheck("speech", name);
+  }
   check(
     await button.evaluate((el) => {
       const style = getComputedStyle(el);
@@ -25,15 +45,23 @@ async function keyboardFocus(page, button) {
 }
 
 async function reflow(page, stage, surface, scroll, viewport) {
-  // 640x450 exercises the CSS layout area of a 1280x900 viewport at
-  // 200% zoom. This does not emulate a screen reader or change browser zoom.
+  const native = Boolean(process.env.FINCOPILOT_MATRIX_DISPLAY);
   try {
     for (const width of [320, 390, 768, 640, viewport.width]) {
       stage("P2-24 " + surface + " reflow " + width);
       await page.setViewportSize({
-        width,
-        height: width === 640 ? 450 : viewport.height,
+        width: native && width === 640 ? 1280 : width,
+        height: width === 640 ? (native ? 900 : 450) : viewport.height,
       });
+      if (native && width === 640) {
+        stage("P2-24 " + surface + " native zoom");
+        await page.bringToFront();
+        nativeCheck("zoom");
+        await page.waitForFunction(
+          () =>
+            devicePixelRatio === 2 && innerWidth === 640 && innerHeight === 450,
+        );
+      }
       check(
         await scroll.evaluate((el) => {
           const box = el.getBoundingClientRect();
@@ -47,6 +75,12 @@ async function reflow(page, stage, surface, scroll, viewport) {
           );
         }),
       );
+      if (native && width === 640) {
+        nativeCheck("restore");
+        await page.waitForFunction(
+          () => devicePixelRatio === 1 && innerWidth === 1280,
+        );
+      }
       if (
         width === 320 &&
         (await scroll.evaluate((el) => el.scrollWidth > el.clientWidth + 1))

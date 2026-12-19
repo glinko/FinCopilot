@@ -1537,7 +1537,10 @@ def main(
     platform_registry=False,
     quiltt_expected_origin=None,
     demo_matrix=False,
+    native_matrix=False,
 ):
+    if type(native_matrix) is not bool or (native_matrix and demo_matrix is not True):
+        raise S.StackError("Native checks require the isolated matrix")
     if type(demo_matrix) is not bool or (
         demo_matrix
         and (
@@ -2629,8 +2632,29 @@ print('ok')
                 payload["recovery_password"] = secrets.token_hex(32)
 
             def browser_run(options, seconds):
+                command = ["node", "apps/web/tests/tenant-identity.mjs"]
+                if native_matrix:
+                    # No input or synthetic values are interpolated into shell code.
+                    # Browser and reader share a private display and session bus.
+                    command = [
+                        "xvfb-run",
+                        "-a",
+                        "-s",
+                        "-screen 0 1600x1200x24 -nolisten tcp",
+                        "dbus-run-session",
+                        "--",
+                        "sh",
+                        "-ec",
+                        'export AT_SPI_BUS_ADDRESS="$DBUS_SESSION_BUS_ADDRESS" '
+                        'FINCOPILOT_MATRIX_DISPLAY="$DISPLAY" LANG=C.UTF-8; '
+                        "at-spi2-registryd >/dev/null 2>&1 & registry=$!; "
+                        "trap 'kill \"$registry\" 2>/dev/null || true' EXIT; "
+                        '"$@"',
+                        "demo-matrix",
+                        *command,
+                    ]
                 return subprocess.run(
-                    ["node", "apps/web/tests/tenant-identity.mjs"],
+                    command,
                     cwd=S.ROOT,
                     input=json.dumps(options),
                     text=True,
@@ -2643,6 +2667,7 @@ print('ok')
                     {
                         **payload,
                         "demo_matrix": True,
+                        "native_matrix": native_matrix,
                         "personas": list(DEMO_CONTEXTS),
                         "public_brand": False,
                     },
@@ -2650,10 +2675,14 @@ print('ok')
                 )
                 if result.returncode:
                     marker = re.search(
-                        r"(?m)^Tenant identity check failed at: (P2-24 [a-zA-Z0-9 /-]{1,120}) last HTTP",
+                        r"(?m)^Tenant identity check failed at: ((?:P2-24 |P2-17 fresh |hosted |A B |anonymous |explicit |one-use |concurrent |isolated |launch)[a-zA-Z0-9 /-]{0,155}) last HTTP",
                         result.stderr,
                     )
                     print("Matrix stage: " + (marker[1] if marker else "browser"), flush=True)
+                    print(
+                        json.dumps(closed_browser_failure(result.stderr, result.returncode)),
+                        flush=True,
+                    )
                     raise S.StackError("Isolated demo matrix failed")
                 validate_demo_matrix(json.loads(result.stdout))
                 print(
@@ -3105,8 +3134,11 @@ if __name__ == "__main__":
     parser.add_argument("--social-facebook", dest="social", action="store_const", const="facebook")
     parser.add_argument("--platform-registry", action="store_true", help="Isolated P2-48 registry")
     parser.add_argument("--demo-matrix", action="store_true", help="Isolated P2-24 financial views")
+    parser.add_argument(
+        "--demo-matrix-native", action="store_true", help="Private Xvfb, Chromium zoom and Orca"
+    )
     arguments = parser.parse_args()
-    if arguments.demo_matrix and len(sys.argv) != 2:
+    if (arguments.demo_matrix or arguments.demo_matrix_native) and len(sys.argv) != 2:
         parser.error("Select demo matrix alone")
     if arguments.quiltt_expected_origin is not None and arguments.quiltt_hosted_run_dir is None:
         parser.error("--quiltt-expected-origin requires --quiltt-hosted-run-dir")
@@ -3143,8 +3175,8 @@ if __name__ == "__main__":
                 raise S.StackError(
                     "Another verification run owns the compact-VM resource lock."
                 ) from None
-            if arguments.demo_matrix:
-                main(demo_matrix=True)
+            if arguments.demo_matrix or arguments.demo_matrix_native:
+                main(demo_matrix=True, native_matrix=arguments.demo_matrix_native)
             elif arguments.platform_registry:
                 main(platform_registry=True)
             elif arguments.social:

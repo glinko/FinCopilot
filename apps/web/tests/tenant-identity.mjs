@@ -769,7 +769,10 @@ async function freshDashboard(principal, a, suffix) {
 browserRun: try {
   const address = await startProxy();
   browser = await chromium.launch({
-    headless: true,
+    headless: !input.native_matrix,
+    ...(input.native_matrix
+      ? { args: ["--force-renderer-accessibility=complete"] }
+      : {}),
     proxy: { server: address, bypass: "<-loopback>" },
     ...(appleGateway
       ? {
@@ -3183,9 +3186,9 @@ browserRun: try {
       " server " +
       serverFailures.length;
   }
-  if (input.demo_matrix && stage.startsWith("P2-24")) {
+  if (input.demo_matrix) {
     const where =
-      /(?:demo-matrix|financial-accessibility)\.mjs:(\d{1,5}):/.exec(
+      /(?:demo-matrix|financial-accessibility|tenant-identity)\.mjs:(\d{1,5}):/.exec(
         error?.stack ?? "",
       );
     stage += " line " + (where?.[1] ?? "unknown");
