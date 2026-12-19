@@ -516,7 +516,13 @@ async def test_explicit_second_read_uses_second_fixed_key_and_preserves_private_
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
     "partial",
-    [{"issues": 1}, {"pages": 0}, {"available_pages_exhausted": False}, {"accepted": 0}],
+    [
+        {"issues": 1},
+        {"pages": 0},
+        {"available_pages_exhausted": False},
+        {"accepted": 0},
+        {"accepted": 1, "created": 2},
+    ],
 )
 async def test_incomplete_first_receipt_is_visible_but_cannot_authorize_replay(owner_flow, partial):
     flow = owner_flow

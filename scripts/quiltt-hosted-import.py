@@ -428,6 +428,7 @@ def complete_receipt(state):
         )
         and state["pages"] > 0
         and state["accepted"] > 0
+        and state["created"] <= state["accepted"]
         and state["issues"] == 0
     ):
         return state["pages"], state["accepted"], state["created"]

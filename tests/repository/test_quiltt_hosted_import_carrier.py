@@ -636,6 +636,7 @@ def test_unconfirmed_cost_stops_issuer_before_startup(monkeypatch, tmp_path, ori
         {},
         {"MX": False},
         {"FINICITY": False},
+        {"MX": True, "FINICITY": True},
         {"MX": True, "FINICITY": False},
         {"MX": False, "FINICITY": True},
         {"MX": 0, "FINICITY": False},
@@ -651,3 +652,31 @@ def test_basic_launch_rejects_unchecked_or_extended_history(origin, settings):
         raw["extended_history"] = settings
     with pytest.raises(HOSTED.FixtureFailure):
         HOSTED.intake(raw)
+
+
+@pytest.mark.parametrize("origin", ["MX", "FINICITY"])
+def test_extended_launch_requires_two_exact_observations_and_independent_approval(origin):
+    raw = reviewed_intake(origin)
+    raw["extended_history"] = {"MX": True, "FINICITY": True}
+    raw["extended_history_no_charge_confirmed"] = True
+    assert HOSTED.intake(raw) == raw
+    for change in (False, None, 1, "true"):
+        with pytest.raises(HOSTED.FixtureFailure):
+            HOSTED.intake({**raw, "extended_history_no_charge_confirmed": change})
+    for settings in (
+        {"MX": False, "FINICITY": False},
+        {"MX": True, "FINICITY": False},
+        {"MX": 1, "FINICITY": True},
+        {"MX": True},
+    ):
+        with pytest.raises(HOSTED.FixtureFailure):
+            HOSTED.intake({**raw, "extended_history": settings})
+    for field in (
+        "no_charge_confirmed",
+        "dashboard_rechecked",
+        "rights_confirmed",
+        "mx_enrichment",
+    ):
+        pin = raw["reviewed_sandbox"]
+        with pytest.raises(HOSTED.FixtureFailure):
+            HOSTED.intake({**raw, "reviewed_sandbox": {**pin, field: not pin[field]}})
