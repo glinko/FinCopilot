@@ -599,8 +599,20 @@ def verify_attempt_lookup_plan(db, ledger, job):
     )
     lookup = "FROM app.analytics_jobs WHERE grant_id=p_grant AND attempt_id=p_attempt FOR UPDATE"
     assert "SELECT * INTO j " + lookup in " ".join(definition.split())
-    # Only an index capability probe: tiny fixture statistics can favor a
-    # sequential scan. Both this setting and the fixture transaction are local.
+    # Both grant-leading indexes can have identical cost on a tiny fixture.
+    # Verify the exact unique access path independently of that tie-break.
+    assert db.scalar(
+        text(
+            "SELECT EXISTS (SELECT 1 FROM pg_index i "
+            "JOIN pg_class c ON c.oid=i.indexrelid JOIN pg_am a ON a.oid=c.relam "
+            "WHERE i.indrelid='app.analytics_jobs'::regclass AND a.amname='btree' "
+            "AND i.indisvalid AND i.indisready AND i.indisunique AND i.indimmediate "
+            "AND i.indpred IS NULL AND i.indnkeyatts=2 "
+            "AND pg_get_indexdef(i.indexrelid,1,true)='grant_id' "
+            "AND pg_get_indexdef(i.indexrelid,2,true)='attempt_id')"
+        )
+    )
+    # Transaction-local capability probe, not a latency benchmark.
     db.execute(text("SET LOCAL enable_seqscan=off"))
     query = lookup.replace("p_grant", ":grant").replace("p_attempt", ":attempt")
     plan = db.scalar(
@@ -609,14 +621,15 @@ def verify_attempt_lookup_plan(db, ledger, job):
     )[0]["Plan"]
     # Do not serialize plans or their bound identifiers in evidence.
     nodes = [plan]
-    keyed = False
+    grant_indexed = attempt_checked = False
     while nodes:
         node = nodes.pop()
         nodes.extend(node.get("Plans", ()))
+        condition = node.get("Index Cond", "")
         if node["Node Type"] in {"Index Scan", "Bitmap Index Scan"}:
-            condition = node.get("Index Cond", "")
-            keyed |= "grant_id =" in condition and "attempt_id =" in condition
-    assert keyed, "Analytics retry must have an index path for both key components"
+            grant_indexed |= "grant_id =" in condition
+        attempt_checked |= "attempt_id =" in condition or "attempt_id =" in node.get("Filter", "")
+    assert grant_indexed and attempt_checked, "Retry plan must scope and check the full key"
 
 
 async def test_completed_metadata_is_idempotent_without_reopening_financial_reads(
