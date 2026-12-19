@@ -761,7 +761,7 @@ DEMO_CONTEXTS = {
 
 def validate_demo_matrix(summary):
     required = [
-        {"persona": persona, "mode": mode, "contexts": contexts}
+        {"persona": persona, "mode": mode, "contexts": sorted(contexts)}
         for persona, contexts in DEMO_CONTEXTS.items()
         for mode in ("MODERN", "CLASSIC")
     ]
@@ -2639,6 +2639,12 @@ print('ok')
                     # No input or synthetic values are interpolated into shell code.
                     # Browser and reader share a private display and session bus.
                     command = [
+                        # Some xvfb-run packages merge stderr into stdout. Keep
+                        # the JSON channel separate from service diagnostics.
+                        "sh",
+                        "-ec",
+                        'exec 3>&1; exec "$@" >&2',
+                        "matrix-display",
                         "xvfb-run",
                         "-a",
                         "-s",
@@ -2651,7 +2657,7 @@ print('ok')
                         'FINCOPILOT_MATRIX_DISPLAY="$DISPLAY" LANG=C.UTF-8; '
                         "at-spi2-registryd >/dev/null 2>&1 & registry=$!; "
                         "trap 'kill \"$registry\" 2>/dev/null || true' EXIT; "
-                        '"$@"',
+                        '"$@" >&3 3>&-',
                         "demo-matrix",
                         *command,
                     ]
@@ -2677,33 +2683,10 @@ print('ok')
                 )
                 if result.returncode:
                     marker = re.search(
-                        r"(?m)^Tenant identity check failed at: ((?:P2-24 |P2-17 fresh |hosted |A B |anonymous |explicit |one-use |concurrent |isolated |launch)[a-zA-Z0-9 /-]{0,155}) last HTTP",
+                        r"(?m)^Tenant identity check failed at: ((?:P2-24 |P2-17 fresh )[a-zA-Z0-9 _-]{0,155}) last HTTP",
                         result.stderr,
                     )
                     print("Matrix stage: " + (marker[1] if marker else "browser"), flush=True)
-                    print(
-                        "Matrix diagnostics",
-                        [
-                            code
-                            for code in (
-                                "TimeoutError",
-                                "TypeError",
-                                "ERR_MODULE_NOT_FOUND",
-                                "EACCES",
-                                "xvfb-run: error",
-                                "ReferenceError",
-                                "SyntaxError",
-                                "ENOENT",
-                                "Tenant identity check failed",
-                                "unhandled",
-                                "uncaught",
-                                "P2-17",
-                                "P2-24",
-                            )
-                            if code in result.stderr
-                        ],
-                        flush=True,
-                    )
                     print(
                         json.dumps(closed_browser_failure(result.stderr, result.returncode)),
                         flush=True,

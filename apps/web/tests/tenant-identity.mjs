@@ -1049,6 +1049,7 @@ browserRun: try {
   const a = items.find((t) => t.slug === "fincopilot").id,
     b = items.find((t) => t.slug === "harbor-review").id;
   if (input.demo_matrix === true) {
+    control("presentation_available", { enabled: true });
     const { verifyDemoMatrix } = await import("./demo-matrix.mjs");
     await c.close();
     require(
@@ -3195,7 +3196,7 @@ browserRun: try {
       (error?.stack ?? "").matchAll(
         /(demo-matrix|financial-accessibility|tenant-identity)\.mjs:(\d{1,5}):/g,
       ),
-      (m) => m[1] + ".mjs:" + m[2] + ":0",
+      (m) => "/" + m[1] + ".mjs:" + m[2] + ":0",
     );
     process.stderr.write("\n" + frames.slice(0, 5).join("\n") + "\n");
   }

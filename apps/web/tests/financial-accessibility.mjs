@@ -21,12 +21,12 @@ function check(ok) {
 
 const named = (root, role, name) => root.getByRole(role, { name, exact: true });
 
-async function keyboardFocus(page, button) {
+async function keyboardFocus(page, button, speech = true) {
   await button.focus();
   await page.keyboard.press("Shift+Tab");
   check(await button.evaluate((el) => document.activeElement !== el));
   await page.keyboard.press("Tab");
-  if (process.env.FINCOPILOT_MATRIX_DISPLAY) {
+  if (speech && process.env.FINCOPILOT_MATRIX_DISPLAY) {
     const name =
       (await button.getAttribute("aria-label")) || (await button.innerText());
     nativeCheck("speech", name);
@@ -103,7 +103,7 @@ async function reflow(page, stage, surface, scroll, viewport) {
 }
 
 async function evidence(page, action, amount) {
-  await keyboardFocus(page, action);
+  await keyboardFocus(page, action, false);
   await page.keyboard.press("Enter");
   const panel = page.getByRole("region", { name: /Contribution evidence$/ });
   const heading = panel.getByRole("heading", { level: 3 });
@@ -140,82 +140,71 @@ export async function verifyFinancialAccessibility(page, stage) {
   const viewport = page.viewportSize();
   const entry = new URL(page.url());
   check(viewport && entry.pathname === "/understand");
-  try {
-    stage("P2-24 chart and table accessible equivalents");
-    const chart = named(
-      page,
-      "group",
-      "Observed net cash movement by period · USD",
-    );
-    const scroll = named(page, "region", "Cash movement table · USD");
-    const table = named(scroll, "table", "Exact observed cash movement · USD");
-    const bar = chart.getByRole("button").first();
-    await bar.waitFor();
-    await named(table, "columnheader", "Net").waitFor();
-    const period = await bar.innerText();
-    const row = table
-      .getByRole("row")
-      .filter({ has: named(page, "button", period) });
-    const amount = await row.getByRole("cell").nth(2).innerText();
-    check(/^−?\d+\.\d{2} USD$/.test(amount));
-    check((await chart.locator("strong").first().innerText()) === amount);
-    for (const region of [chart, row]) {
-      const tree = await region.ariaSnapshot();
-      check(
-        tree.includes(period) &&
-          tree.includes(amount) &&
-          tree.includes("button"),
-      );
-    }
-    await reflow(page, stage, "cash movement", scroll, viewport);
-    stage("P2-24 keyboard chart and table evidence");
-    const chartLinks = await evidence(page, bar, amount);
-    const tableLinks = await evidence(
-      page,
-      named(row, "button", period),
-      amount,
-    );
-    check(JSON.stringify(chartLinks) === JSON.stringify(tableLinks));
-
-    stage("P2-24 Review candidates accessible table");
-    await page.goto(new URL("/review", entry).href);
-    const review = named(page, "region", "Transaction review table");
-    const candidates = named(
-      review,
-      "table",
-      "Review candidates in this window",
-    );
-    await named(candidates, "columnheader", "Amount").waitFor();
-    const first = candidates
-      .getByRole("row")
-      .filter({ has: page.getByRole("button", { name: /^Review / }) })
-      .first();
-    const action = first.getByRole("button", { name: /^Review / });
-    await action.waitFor();
-    const bankAmount = await first.getByRole("cell").nth(2).innerText();
-    check(/^−?\d+\.\d{2} (USD|EUR)$/.test(bankAmount));
-    check((await first.ariaSnapshot()).includes(bankAmount));
-    await reflow(page, stage, "Review", review, viewport);
-    stage("P2-24 Review keyboard inspect without editing");
-    await keyboardFocus(page, action);
-    check((await action.getAttribute("aria-expanded")) === "false");
-    await page.keyboard.press("Enter");
-    const details = named(page, "region", "Transaction details");
-    await details.getByRole("heading", { level: 3 }).waitFor();
-    check((await action.getAttribute("aria-expanded")) === "true");
-    const tree = await details.ariaSnapshot();
+  stage("P2-24 chart and table accessible equivalents");
+  const chart = named(
+    page,
+    "group",
+    "Observed net cash movement by period · USD",
+  );
+  const scroll = named(page, "region", "Cash movement table · USD");
+  const table = named(scroll, "table", "Exact observed cash movement · USD");
+  const bar = chart.getByRole("button").first();
+  await bar.waitFor();
+  await named(table, "columnheader", "Net").waitFor();
+  const period = await bar.innerText();
+  const row = table
+    .getByRole("row")
+    .filter({ has: named(page, "button", period) });
+  const amount = await row.getByRole("cell").nth(2).innerText();
+  check(/^−?\d+\.\d{2} USD$/.test(amount));
+  check((await chart.locator("strong").first().innerText()) === amount);
+  for (const region of [chart, row]) {
+    const tree = await region.ariaSnapshot();
     check(
-      tree.includes("Bank amount: " + bankAmount) &&
-        tree.includes("Bank facts are read-only."),
+      tree.includes(period) && tree.includes(amount) && tree.includes("button"),
     );
-    stage("P2-24 return to Understand");
-    await page.goto(entry.href);
-    await bar.waitFor();
-    check(
-      (await bar.innerText()) === period &&
-        (await chart.locator("strong").first().innerText()) === amount,
-    );
-  } catch {
-    throw new Error("Financial accessibility verification failed");
   }
+  stage("P2-24 keyboard chart evidence");
+  const chartLinks = await evidence(page, bar, amount);
+  stage("P2-24 keyboard table evidence");
+  const tableLinks = await evidence(page, named(row, "button", period), amount);
+  check(JSON.stringify(chartLinks) === JSON.stringify(tableLinks));
+
+  // Check speech separately from the two matching drill-downs. AT-SPI
+  // traversal can span an entire background session revalidation cycle.
+  stage("P2-24 chart and table focus and speech");
+  await keyboardFocus(page, bar);
+  await keyboardFocus(page, named(row, "button", period));
+  await reflow(page, stage, "cash movement", scroll, viewport);
+}
+
+export async function verifyReviewAccessibility(page, stage) {
+  const viewport = page.viewportSize();
+  check(viewport && new URL(page.url()).pathname === "/review");
+  stage("P2-24 Review candidates accessible table");
+  const review = named(page, "region", "Transaction review table");
+  const candidates = named(review, "table", "Review candidates in this window");
+  await named(candidates, "columnheader", "Amount").waitFor();
+  const first = candidates
+    .getByRole("row")
+    .filter({ has: page.getByRole("button", { name: /^Review / }) })
+    .first();
+  const action = first.getByRole("button", { name: /^Review / });
+  await action.waitFor();
+  const bankAmount = await first.getByRole("cell").nth(2).innerText();
+  check(/^−?\d+\.\d{2} (USD|EUR)$/.test(bankAmount));
+  check((await first.ariaSnapshot()).includes(bankAmount));
+  await reflow(page, stage, "Review", review, viewport);
+  stage("P2-24 Review keyboard inspect without editing");
+  await keyboardFocus(page, action);
+  check((await action.getAttribute("aria-expanded")) === "false");
+  await page.keyboard.press("Enter");
+  const details = named(page, "region", "Transaction details");
+  await details.getByRole("heading", { level: 3 }).waitFor();
+  check((await action.getAttribute("aria-expanded")) === "true");
+  const tree = await details.ariaSnapshot();
+  check(
+    tree.includes("Bank amount: " + bankAmount) &&
+      tree.includes("Bank facts are read-only."),
+  );
 }

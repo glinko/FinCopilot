@@ -16,7 +16,7 @@ SPEC.loader.exec_module(RUN)
 class DemoMatrix(unittest.TestCase):
     def test_all_contexts_and_presentations_required_without_private_evidence(self):
         rows = [
-            {"persona": persona, "mode": mode, "contexts": list(contexts)}
+            {"persona": persona, "mode": mode, "contexts": sorted(contexts)}
             for persona, contexts in RUN.DEMO_CONTEXTS.items()
             for mode in ("MODERN", "CLASSIC")
         ]

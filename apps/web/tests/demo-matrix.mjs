@@ -1,4 +1,7 @@
-import { verifyFinancialAccessibility } from "./financial-accessibility.mjs";
+import {
+  verifyFinancialAccessibility,
+  verifyReviewAccessibility,
+} from "./financial-accessibility.mjs";
 
 // Each invocation starts with an independently authenticated, empty Owner.
 // Only fixed labels leave this file. IDs and exact results stay in memory.
@@ -40,6 +43,32 @@ function money(value) {
   );
 }
 
+// Next client-side transitions do not start a new document load. Track only
+// the page's own API reads, including queued session verification, so the
+// driver does not abandon in-flight work or compete for the same session.
+const activity = new WeakMap();
+function track(page) {
+  const current = { pending: new Set(), last: Date.now() };
+  activity.set(page, current);
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname.startsWith("/api/"))
+      current.pending.add(request);
+  });
+  const done = (request) => {
+    if (current.pending.delete(request)) current.last = Date.now();
+  };
+  page.on("requestfinished", done);
+  page.on("requestfailed", done);
+}
+async function settled(page) {
+  const current = activity.get(page);
+  const limit = Date.now() + 30000;
+  while (current.pending.size || Date.now() - current.last < 350) {
+    check(Date.now() < limit);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+}
+
 async function observe(page, path, method, action) {
   const [response] = await Promise.all([
     page.waitForResponse(
@@ -57,6 +86,8 @@ async function navigate(page, mode, path) {
     "navigation",
     mode === "MODERN" ? "Modern perspectives" : "Main navigation",
   );
+  // Let the previous screen finish its authenticated reads before leaving.
+  await settled(page);
   await nav.locator(`a[href="/${path}"]`).click();
   await page.waitForURL((url) => url.pathname === "/" + path);
 }
@@ -174,6 +205,7 @@ async function understand(page, mode, scope) {
     await page
       .getByText(/No observations in this authorized reporting window/)
       .waitFor();
+  await settled(page);
   return { query, income: income.groups, cash: cash.groups };
 }
 
@@ -193,6 +225,10 @@ async function review(page, mode, scope) {
   const { items } = await response.json();
   const table = named(page, "table", "Review candidates in this window");
   await table.waitFor();
+  await named(table, "columnheader", "Amount").waitFor();
+  check(
+    await table.evaluate((el) => el.closest('[role="region"]')?.tabIndex === 0),
+  );
   await named(page, "heading", "Transaction relationships").waitFor();
   await named(page, "heading", "Recurring patterns").waitFor();
   if (unified) {
@@ -214,6 +250,8 @@ async function review(page, mode, scope) {
       items.map((row) => money(row.transaction.amount)),
     ),
   );
+  await settled(page);
+  if (amounts.length) check((await table.ariaSnapshot()).includes(amounts[0]));
   return items.map((row) => [
     row.transaction.id,
     row.transaction.source_revision,
@@ -231,7 +269,7 @@ async function future(page, scope) {
   await named(page, "button", "Create a new plan").waitFor();
   await page.getByText(/No saved planning inputs/).waitFor();
   if (scope.type === "unified") {
-    const choice = page.getByLabel("Planning workspace", { exact: true });
+    const choice = named(page, "combobox", "Planning workspace");
     check(scope.ids.includes(await choice.inputValue()));
     check(
       sameSet(
@@ -256,7 +294,9 @@ export async function verifyDemoMatrix(
       new URL(page.url()).origin === origin &&
       new URL(page.url()).pathname === "/today",
   );
+  track(page);
   const inventory = async () => {
+    await settled(page);
     const active = await session(page);
     check(active.active_tenant?.tenant_id === tenant);
     const result = await api(page, "/api/v1/workspaces?limit=100", {
@@ -286,6 +326,11 @@ export async function verifyDemoMatrix(
         receipt.transaction_count > 0,
     );
   });
+  stage("P2-24 " + persona + " initial balance and Owner catalogue");
+  await page
+    .locator(".today-metric-group, .context-balance-record")
+    .first()
+    .waitFor();
   const rows = await inventory();
   const ids = receipt.workspace_ids;
   check(
@@ -306,11 +351,13 @@ export async function verifyDemoMatrix(
     ids: [id],
   }));
   scopes.push({ key: "unified", type: "unified", ids });
+  const visited = { MODERN: new Map(), CLASSIC: new Map() };
   let mode = "MODERN";
   for (const [index, scope] of scopes.entries()) {
     const mark = (screen) =>
       stage(`P2-24 ${persona} ${index} ${scope.type} ${mode} ${screen}`);
     mark("Today");
+    await settled(page);
     if (index > 0)
       balances = await observe(page, endpoint, "POST", () =>
         selector.selectOption(scope.key),
@@ -323,13 +370,17 @@ export async function verifyDemoMatrix(
       await verifyFinancialAccessibility(page, stage);
     mark("Review");
     const facts = await review(page, mode, scope);
+    if (persona === "salaried" && index === 0)
+      await verifyReviewAccessibility(page, stage);
     mark("Future");
     await navigate(page, mode, "future");
     await future(page, scope);
+    visited[mode].set(scope.key, scope.type);
     // Reverse the journey in the other presentation without reactivating,
     // changing authority or losing the current workspace in a full reload.
     mode = mode === "MODERN" ? "CLASSIC" : "MODERN";
     mark("change presentation");
+    await settled(page);
     const saved = await observe(
       page,
       "/api/v1/users/me/presentation",
@@ -343,6 +394,8 @@ export async function verifyDemoMatrix(
     await future(page, scope);
     mark("Review parity");
     check(same(await review(page, mode, scope), facts));
+    if (persona === "salaried" && index === 0)
+      await verifyReviewAccessibility(page, stage);
     mark("Understand parity");
     check(same(await understand(page, mode, scope), flow));
     if (persona === "salaried" && index === 0)
@@ -353,7 +406,9 @@ export async function verifyDemoMatrix(
     );
     check(same(await today(page, again, scope), first));
     check((await selector.inputValue()) === scope.key);
+    visited[mode].set(scope.key, scope.type);
   }
+  await settled(page);
   stage("P2-24 " + persona + " owned reset");
   await reset.waitFor();
   page.once("dialog", (dialog) =>
@@ -378,9 +433,8 @@ export async function verifyDemoMatrix(
     );
   });
   check((await inventory()).length === 0);
-  return ["MODERN", "CLASSIC"].map((mode) => ({
-    persona,
-    mode,
-    contexts: [...contexts[persona], "unified"],
-  }));
+  return Object.entries(visited).map(([mode, visits]) => {
+    check(sameSet([...visits.keys()], [...ids, "unified"]));
+    return { persona, mode, contexts: [...visits.values()].sort() };
+  });
 }
