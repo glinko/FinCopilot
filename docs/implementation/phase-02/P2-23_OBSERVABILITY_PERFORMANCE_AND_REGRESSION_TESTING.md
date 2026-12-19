@@ -1,6 +1,6 @@
 # P2-23 — Observability, performance and regression testing
 
-Status: proposed task; execution pending. Phase: 2. Criticality: high.
+Status: [in progress](reports/P2-23_REPORT.md). Phase: 2. Criticality: high.
 Source of status: [manifest](implementation.yaml); this static specification is not completion evidence.
 
 ## Objective and functional requirements

@@ -645,7 +645,7 @@
     "P2-20": "Verified shared Future primary without future income, separate dated conditional result, reserve/shortfall/calendar explanations and explicit current-proof plan editing. Unified narrows to one workspace; null is not zero. Denied and superseded snapshots cannot return during recovery or after saving.",
     "P2-21": "Verified event invalidation, canonical Owner rebuild and bounded separately authorized synthetic Sandbox service jobs. Current-source1741 Python/464 PostgreSQL-RabbitMQ cases, migrations/protected restore and actual OIDC pass. Source facts, manual confirmations and current revocation/consent checks are preserved; no shared activation or production access.",
     "P2-22": "Verified customer access terms, own authority/activity and confirmed human-review withdrawal using current tenant, exact scope and revision checks. Mixed export/erasure preserves other source facts and global preference; old job authority cannot return. Current full synthetic checks pass. Future producer/capture/statistical collector proof remains explicit; no runtime activation.",
-    "P2-23": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-23": "Added timing, readiness and access checks for analytics. Performance testing remains deferred.",
     "P2-24": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-26": "Verified account-wide presentation metadata and shared contracts, now reused by the first P2-27 consumer. Hosted Modern remains unavailable until separate protected activation; tenant presets and whole-phase parity retain their own tasks.",
     "P2-27": "Verified first shared Modern Present/Past, canonical routes and financial DOM, principal-wide preference, explicit Save/Discard/Cancel, concurrent-write protection and Classic fallback. Same financial APIs/components; The original unavailable Future slice is extended by verified P2-20; PROFESSIONAL remains unavailable. Hosted activation and whole-phase parity are separate.",
@@ -929,6 +929,9 @@
     "P2-29": [
       "Checked consent, provider substitution, account repair, exact amounts, signed test notifications, retries and withdrawal."
     ],
+    "P2-23": [
+      "Checked that analytics measurements exclude private values and distinguish missing information from stale data."
+    ],
     "P2-30": [
       "Checked the published connector, provider label, workspace and unchecked consent separately for MX and Finicity. Both isolated runs cleaned up."
     ]
@@ -1140,7 +1143,7 @@
       "Permanent member removal, ownership transfer and global identity deletion remain unavailable. Financial processing, staff review, provider disconnection and scoped financial erasure are separate."
     ],
     "P2-23": [
-      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+      "No measured performance targets. Hosted provider checks and broader browser coverage remain separate."
     ],
     "P2-24": [
       "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
@@ -1258,6 +1261,7 @@
   ],
   "changelog": [
     "2026-12-18: MX and Finicity passed separate browser checks up to consent. No bank linked.",
+    "2026-12-18: P2-23 in progress. Added analytics and background processing measurements.",
     "2026-12-18: P2-30 in progress. Checked the Quiltt library in Chrome without connecting an account.",
     "2026-12-18: P2-29 accepted for isolated ingestion. MX and Finicity still require hosted verification.",
     "2026-12-18: P2-29 passed isolated ingestion checks. External bank connections remain off.",

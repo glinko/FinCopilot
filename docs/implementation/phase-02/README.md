@@ -1,6 +1,6 @@
 # Phase 02 — Core Dashboard and Financial Analytics
 
-[P2-37](reports/P2-37_REPORT.md) and [P2-49](reports/P2-49_REPORT.md) were accepted. [P2-50](reports/P2-50_REPORT.md) was accepted for the isolated scope. [P2-32](reports/P2-32_REPORT.md), [P2-33](reports/P2-33_REPORT.md) and [P2-34](reports/P2-34_REPORT.md) were accepted. [Shared review](../review-environment/P2-51_PUBLICATION.md) displays 45 completed steps. [P2-51](reports/P2-51_REPORT.md) was accepted for the isolated scope. [P2-28](reports/P2-28_REPORT.md) was accepted. [P2-29](reports/P2-29_REPORT.md) was accepted for isolated ingestion. [P2-30](reports/P2-30_REPORT.md) is in progress. Recheck the Connector and no-charge terms before connecting any test bank. The mandatory denominator is unconfirmed, so the public phase percentage stays unset.
+[P2-37](reports/P2-37_REPORT.md) and [P2-49](reports/P2-49_REPORT.md) were accepted. [P2-50](reports/P2-50_REPORT.md) was accepted for the isolated scope. [P2-32](reports/P2-32_REPORT.md), [P2-33](reports/P2-33_REPORT.md) and [P2-34](reports/P2-34_REPORT.md) were accepted. [Shared review](../review-environment/P2-51_PUBLICATION.md) displays 45 completed steps. [P2-51](reports/P2-51_REPORT.md) was accepted for the isolated scope. [P2-28](reports/P2-28_REPORT.md) was accepted. [P2-29](reports/P2-29_REPORT.md) was accepted for isolated ingestion. [P2-30](reports/P2-30_REPORT.md) is in progress. Await Quiltt support before connecting a test bank. [P2-23](reports/P2-23_REPORT.md) covers analytics instrumentation and isolated regression checks. Performance measurements remain deferred. The mandatory denominator is unconfirmed, so the public phase percentage stays unset.
 
 For planning, the conservative 52-item count crosses the 39-item preparation threshold. Propose PLAN-03-001 reconciliation and a draft pack covering the approved early access stage, business context, allocation, evidence and tax readiness. Preserve separate manual enrollment until OPS-UI-01. PLAN-04-001 still needs an initial specification under ADR-024. Broader authoring remains deferred under the sequencing decision. No new phase work is authorized.
 
@@ -15,7 +15,7 @@ The [prior progress audit](../review-environment/reports/ROADMAP_AUDIT_2026-12-1
 P2-43 is maintainer-accepted under the approved [phone verifier and recovery contract](../../decisions/ADR-032-sandbox-phone-verification.md).
 [Verification](reports/P2-43_REPORT.md) covers signup, challenge limits, key rotation, contact replacement and session revocation on the isolated issuer.
 The maintainer accepted **P2-42** on the isolated synthetic issuer. [Recovery, revocation and expiry evidence](reports/P2-42_REPORT.md)
-covers aa52421 and df5837d. Phase 2 has 47 completed, 3 pending and two in
+covers aa52421 and df5837d. Phase 2 has 47 completed, 2 pending and three in
 progress out of 52 listed steps. P2-25 retains deferred direct Plaid work.
 Load testing remains deferred. [Review publication](../review-environment/P2-51_PUBLICATION.md) covers main through P2-51. Operator features remain isolated. Phase 2 stays open.
 
