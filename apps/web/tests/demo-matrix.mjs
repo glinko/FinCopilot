@@ -223,6 +223,12 @@ async function review(page, mode, scope) {
       sameSet(params.getAll("workspace_id"), unified ? [] : scope.ids),
   );
   const { items } = await response.json();
+  check(
+    items.length > 0 &&
+      items.every((row) =>
+        scope.ids.includes(row.transaction.source_workspace_id),
+      ),
+  );
   const table = named(page, "table", "Review candidates in this window");
   await table.waitFor();
   await named(table, "columnheader", "Amount").waitFor();
@@ -254,6 +260,7 @@ async function review(page, mode, scope) {
   if (amounts.length) check((await table.ariaSnapshot()).includes(amounts[0]));
   return items.map((row) => [
     row.transaction.id,
+    row.transaction.source_workspace_id,
     row.transaction.source_revision,
     row.transaction.amount,
     row.transaction.classification_revision,
@@ -370,8 +377,7 @@ export async function verifyDemoMatrix(
       await verifyFinancialAccessibility(page, stage);
     mark("Review");
     const facts = await review(page, mode, scope);
-    if (persona === "salaried" && index === 0)
-      await verifyReviewAccessibility(page, stage);
+    await verifyReviewAccessibility(page, mark);
     mark("Future");
     await navigate(page, mode, "future");
     await future(page, scope);
@@ -394,8 +400,7 @@ export async function verifyDemoMatrix(
     await future(page, scope);
     mark("Review parity");
     check(same(await review(page, mode, scope), facts));
-    if (persona === "salaried" && index === 0)
-      await verifyReviewAccessibility(page, stage);
+    await verifyReviewAccessibility(page, mark);
     mark("Understand parity");
     check(same(await understand(page, mode, scope), flow));
     if (persona === "salaried" && index === 0)
