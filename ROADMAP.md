@@ -1,6 +1,19 @@
 # Financial Copilot — Development Roadmap
 
-[P2-37](docs/implementation/phase-02/reports/P2-37_REPORT.md), [P2-49](docs/implementation/phase-02/reports/P2-49_REPORT.md), [P2-50](docs/implementation/phase-02/reports/P2-50_REPORT.md) and [P2-32–34](docs/implementation/review-environment/P2-34_PUBLICATION.md) were accepted within their recorded scope. [P2-51](docs/implementation/phase-02/reports/P2-51_REPORT.md) was maintainer-accepted for the isolated synthetic stack. Main records 45 of 52 listed closures. Public metadata now records 46, including [accepted P2-28 capability contracts](https://github.com/glinko/FinCopilot/blob/4f08bd8cd1a34d665cb51160256e168df9699255/docs/implementation/phase-02/reports/P2-28_REPORT.md), at source 4f08bd8c. That branch has not been merged here; recheck the dedicated Sandbox Connector before any test bank connection. The [daily audit](docs/implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-18.md) preserves the healthy b6e951af application release and separates its 44-closure scope from later metadata. Phase 2 remains open; its mandatory denominator and percentage stay unset.
+Current public metadata — 2026-12-19: 48 of 52 listed Phase 2 steps completed,
+3 in progress (P2-24, P2-25, P2-30), and P2-52 pending. Committed source ccab1977
+adds [P2-29 isolated MX/Finicity ingestion](https://github.com/glinko/FinCopilot/blob/ccab1977492af0f67a9a793fdfb395ab521b3890/docs/implementation/phase-02/reports/P2-29_REPORT.md)
+and [maintainer-accepted P2-23 instrumentation/regressions](https://github.com/glinko/FinCopilot/blob/ccab1977492af0f67a9a793fdfb395ab521b3890/docs/implementation/phase-02/reports/P2-23_REPORT.md)
+to the previously reflected P2-28 contracts. Performance measurements remain
+deferred. P2-24 has partial synthetic evidence; hosted route evidence in P2-30
+remains open. No hosted provider success or complete dashboard matrix is inferred.
+
+Main still records 45 closures through accepted [P2-51](docs/implementation/phase-02/reports/P2-51_REPORT.md).
+The [daily audit](docs/implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-19.md)
+publishes metadata without merging development code or changing the healthy
+[b6e951af application release](docs/implementation/review-environment/P2-34_PUBLICATION.md)
+and its 44-closure scope. Phase 2 remains open; its mandatory denominator and
+percentage stay unset.
 
 For planning, the conservative 52-item count crosses the 39-item preparation threshold. Propose PLAN-03-001 reconciliation and a draft pack covering the approved early access stage, business context, allocation, evidence and tax readiness. Preserve separate manual enrollment until OPS-UI-01. PLAN-04-001 still needs an initial specification under ADR-024. Broader authoring remains deferred under the sequencing decision. No new phase work is authorized.
 
@@ -12,7 +25,7 @@ Earlier milestone: [P2-44](docs/implementation/phase-02/reports/P2-44_REPORT.md)
 [Integration preparation for P2-45–47](docs/implementation/phase-02/SOCIAL_INTEGRATION_PREPARATION.md) now includes verified internal [Google](docs/implementation/phase-02/reports/P2-45_REPORT.md) and [Facebook](docs/implementation/phase-02/reports/P2-47_REPORT.md) flows. [Apple compatibility review](docs/architecture/APPLE_ADAPTER_COMPATIBILITY.md) ruled out the unmodified third-party adapter. [Apple protocol and browser checks](docs/implementation/phase-02/reports/P2-46_REPORT.md) passed with the isolated first-party adapter.
 [P2-43](docs/implementation/phase-02/reports/P2-43_REPORT.md) passed isolated phone signup, recovery, key rotation and session revocation checks.
 [Native recovery and session revocation](docs/implementation/phase-02/reports/P2-42_REPORT.md)
-passed on the isolated issuer. Phase 2 has 45 completed, 6 pending and one
+passed on the isolated issuer. Main's Phase 2 manifest has 45 completed, 6 pending and one
 in progress out of 52 listed steps. Direct Plaid remains deferred in P2-25.
 Mandatory completion percentage remains unset. Load testing, external mail,
 phase acceptance and publication are separate.

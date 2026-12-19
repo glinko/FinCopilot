@@ -1,12 +1,13 @@
 # Financial Copilot
 
-Current roadmap evidence — 2026-12-18: Phase 2/P2-28, 46 completed, 5 pending
-and P2-25 in progress out of 52 listed steps. Public metadata uses accepted source
-`4f08bd8cd1a34d665cb51160256e168df9699255`; main has 45 closures through P2-51.
-P2-28 confirms MX/Finicity capability contracts; the dedicated Sandbox Connector
-must be rechecked before any test bank connection. Its implementation remains
-on the [accepted branch](https://github.com/glinko/FinCopilot/commit/4f08bd8cd1a34d665cb51160256e168df9699255).
-The [daily metadata audit](docs/implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-18.md)
+Current roadmap evidence — 2026-12-19: Phase 2/P2-23, 48 completed, 1 pending
+and 3 in progress out of 52 listed steps. Public metadata uses committed source
+`ccab1977492af0f67a9a793fdfb395ab521b3890`; main retains 45 closures through P2-51.
+The separate branch adds accepted P2-28 capability contracts, P2-29 isolated
+MX/Finicity ingestion and P2-23 instrumentation/regressions with performance
+measurements deferred. P2-24, P2-25 and P2-30 remain in progress; P2-52 remains
+pending. No hosted MX/Finicity or direct Plaid success is inferred.
+The [daily metadata audit](docs/implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-19.md)
 preserves the healthy b6e951af runtime, schema `p233_0069`, with 44 closures at
 release. See the [application receipt](docs/implementation/review-environment/P2-34_PUBLICATION.md)
 and [P2-51 metadata receipt](docs/implementation/review-environment/P2-51_PUBLICATION.md).

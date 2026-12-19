@@ -17,18 +17,19 @@ The maintainer authorized automatic `/roadmap` updates after task acceptance.
 
 ## Current development position
 
-Verified 2026-12-18: healthy runtime b6e951af was published with 44 listed
+Verified 2026-12-19: healthy runtime b6e951af was published with 44 listed
 closures; see the [application receipt](../implementation/review-environment/P2-34_PUBLICATION.md).
 Main includes accepted P2-51 and 45 closures; its [metadata publication](../implementation/review-environment/P2-51_PUBLICATION.md)
-preserves the application. Accepted P2-28 on committed branch source 4f08bd8c
-adds capability contracts, with a required Connector recheck before connection.
-The [guarded daily update](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-18.md)
-publishes that source at P2-28/46 closures, 5 pending and P2-25 in progress,
+preserves the application. The [previous audit](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-18.md)
+adds accepted P2-28 contracts. Committed branch source ccab1977 also includes
+accepted P2-29 isolated ingestion and P2-23 instrumentation/regressions, with
+performance measurements deferred. The [guarded daily update](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-19.md)
+publishes that source at P2-23/48 closures, P2-52 pending and P2-24/25/30 in progress,
 stale=false. All container identities/images/start times and release markers
 stay unchanged at b6e951af. No development code merge, authority grant,
 provider activation or phase/denominator approval occurs. Preserve newer valid
-source 4f08bd8c instead of exporting older main; visibility [0,1,2] and counting
-[0] are retained. Active uncommitted P2-29 work is excluded from this projection.
+source ccab1977 instead of exporting older main; visibility [0,1,2] and counting
+[0] are retained. No P2-24 or hosted P2-30 completion is inferred from partial tests.
 
 SSH connection,2026-12-16: use local alias `fincopilot-dev`, destination
 192.168.88.56/Userfincopilot. Strict host-key verification uses the existing

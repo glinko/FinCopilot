@@ -6,10 +6,12 @@ The [application receipt](../implementation/review-environment/P2-34_PUBLICATION
 records recovery, additive upgrade, preserved records/permissions, six healthy
 services and authenticated browser checks. Existing CI findings remain recorded.
 The [P2-51 metadata receipt](../implementation/review-environment/P2-51_PUBLICATION.md)
-advances metadata to 45 closures. The [daily metadata audit](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-18.md)
-advances it to P2-28/46 closures from accepted source 4f08bd8c, preserving runtime
+advances metadata to 45 closures. The [December 18 audit](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-18.md)
+then records accepted P2-28 and 46 closures. The [December 19 metadata audit](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-19.md)
+advances it to P2-23/48 closures from committed source ccab1977, preserving runtime
 markers, images and start times. Main records 45 closures; runtime release scope
-records 44. No application rollout, authority grant or provider activation occurs.
+records 44. P2-24/25/30 remain in progress. No application rollout, authority grant
+or provider activation occurs.
 
 Management connection: `ssh -o BatchMode=yes fincopilot-dev`, currently
 192.168.88.56/Userfincopilot after the maintainer's DHCP correction. Local alias
