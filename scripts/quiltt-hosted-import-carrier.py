@@ -455,6 +455,10 @@ class ImportControl:
                         "transport_error",
                         "request_deadline",
                         "page_limit",
+                        "profile_rate_limited",
+                        "profile_service_unavailable",
+                        "profile_transport_timeout",
+                        "profile_transport_error",
                     }
                 )
                 return result

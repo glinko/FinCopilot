@@ -1210,3 +1210,32 @@ def test_explicit_helper_is_external_self_script_without_cookie_token_or_profile
         "api_key",
     ]:
         assert forbidden not in MODULE.JAVASCRIPT
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("drift", [False, True])
+async def test_mx_spaces_page_claims_and_rechecks_descriptor(monkeypatch, worker_fixture, drift):
+    from fincopilot_api import initial_sync
+
+    worker_fixture["provider"]["expected_connectivity_origin"] = "MX"
+    calls, waits = [], []
+
+    async def wait(delay):
+        waits.append(delay)
+        if drift:
+            monkeypatch.setattr(MODULE, "load_control", lambda *_: (worker_fixture, b"changed"))
+
+    async def execute(worker, hint, vault, readers):
+        calls.append(hint)
+        return ("more", "complete", "idle")[len(calls) - 1]
+
+    monkeypatch.setattr(MODULE.asyncio, "sleep", wait)
+    monkeypatch.setattr(initial_sync, "execute_page", execute)
+    job = MODULE.execute_import(Path("/private/quiltt-import.private.json"), NONCE, uid(51))
+    if drift:
+        with pytest.raises(MODULE.ImportUnavailable):
+            await job
+        assert len(calls) == 1
+    else:
+        assert (await job)["pages"] == 2 and len(calls) == 3
+    assert len(waits) == 1 and 0 < waits[0] <= 5

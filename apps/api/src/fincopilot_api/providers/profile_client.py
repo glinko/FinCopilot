@@ -18,6 +18,7 @@ from fincopilot_api.providers.quiltt import (
     DataModel,
     ProfileReceipt,
     QuilttConfig,
+    QuilttTransientReason,
     no_constant,
     retry_after,
     unique_object,
@@ -45,8 +46,15 @@ class ProfilePort(Protocol):
 class ProfileTransportFailure(ProviderError):
     """Closed failure; never include response bodies, URLs or request credentials."""
 
-    def __init__(self, code: ErrorCode, retry_after_seconds: int | None = None):
+    def __init__(
+        self,
+        code: ErrorCode,
+        retry_after_seconds: int | None = None,
+        *,
+        transient_reason: QuilttTransientReason | None = None,
+    ):
         super().__init__(code)
+        self.transient_reason = transient_reason
         self.retry_after_seconds = retry_after_seconds
 
 
@@ -172,13 +180,14 @@ class QuilttProfileClient:
                         raise ProfileTransportFailure(ErrorCode.DENIED)
                     if response.status_code in {404, 410}:
                         raise ProfileTransportFailure(ErrorCode.DISCONNECTED)
-                    if response.status_code == 429:
+                    if response.status_code == 429 or response.status_code >= 500:
                         raise ProfileTransportFailure(
                             ErrorCode.UNAVAILABLE,
                             retry_after(response.headers.get("Retry-After", "")),
+                            transient_reason=QuilttTransientReason.RATE_LIMITED
+                            if response.status_code == 429
+                            else QuilttTransientReason.SERVICE_UNAVAILABLE,
                         )
-                    if response.status_code >= 500:
-                        raise ProfileTransportFailure(ErrorCode.UNAVAILABLE)
                     if response.status_code != expected:
                         raise ProfileTransportFailure(ErrorCode.INVALID_RESPONSE)
                     if expected == 204:
@@ -207,8 +216,13 @@ class QuilttProfileClient:
                     return body
                 finally:
                     await response.aclose()
-        except (httpx.TransportError, TimeoutError):
-            raise ProfileTransportFailure(ErrorCode.UNAVAILABLE) from None
+        except (httpx.TransportError, TimeoutError) as error:
+            raise ProfileTransportFailure(
+                ErrorCode.UNAVAILABLE,
+                transient_reason=QuilttTransientReason.TRANSPORT_TIMEOUT
+                if isinstance(error, (httpx.TimeoutException, TimeoutError))
+                else QuilttTransientReason.TRANSPORT_ERROR,
+            ) from None
         except (ValueError, UnicodeError, RecursionError):
             raise ProfileTransportFailure(ErrorCode.INVALID_RESPONSE) from None
 

@@ -386,9 +386,21 @@ async def execute_import(control_path, expected_nonce, run_id):
         pages, retried = 0, False
         loop = asyncio.get_running_loop()
         deadline = loop.time() + MAX_SECONDS
+        # Space MX environment probes without skipping any checks or holding a lease.
+        # This is a local fixture budget, not an asserted vendor quota.
+        interval = 5 if config["provider"]["expected_connectivity_origin"] == "MX" else 0
+        next_start = loop.time()
         async with asyncio.timeout_at(deadline):
             for attempt in range(1, MAX_PAGES + 1):
                 check_control()
+                remaining = next_start - loop.time()
+                if remaining > 0:
+                    require(
+                        next_start < deadline and time.time() + remaining < config["expires_at"]
+                    )
+                    await asyncio.sleep(remaining)
+                    check_control()
+                next_start = loop.time() + interval
                 vault = source.vault()
                 try:
                     result = await execute_page(worker, hint, vault, readers)

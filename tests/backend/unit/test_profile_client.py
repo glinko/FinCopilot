@@ -251,3 +251,20 @@ async def test_wrong_profile_receipt_cannot_become_a_binding(wrong):
 
     with pytest.raises(ProviderError):
         await client(handler).get(identity)
+
+
+@pytest.mark.parametrize(
+    "status,reason", [(429, "profile_rate_limited"), (503, "profile_service_unavailable")]
+)
+async def test_environment_check_preserves_closed_failure_and_wait(status, reason):
+    from fincopilot_api.initial_sync import SyncTemporaryFailure
+
+    port = client(lambda request: httpx.Response(status, headers={"Retry-After": "17"}, text=KEY))
+    try:
+        with pytest.raises(ProviderError) as error:
+            await port.verify_environment()
+        assert error.value.retry_after_seconds == 17
+        assert SyncTemporaryFailure(cause=error.value).reason == reason
+        assert KEY not in repr(error.value)
+    finally:
+        await port.aclose()

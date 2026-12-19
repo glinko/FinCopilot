@@ -22,6 +22,7 @@ from sqlalchemy.exc import DBAPIError
 from fincopilot_api.provider_usage import UsageUnavailable, WorkerMeter, metered
 from fincopilot_api.providers.contracts import ErrorCode, ProviderError, ProviderTransaction
 from fincopilot_api.providers.normalization import normalize_mock, normalize_quiltt
+from fincopilot_api.providers.profile_client import ProfileTransportFailure
 from fincopilot_api.providers.quiltt import DataModel, QuilttFailure, QuilttTransientReason
 from fincopilot_api.telemetry.events import measured
 from fincopilot_api.tenancy import VerifiedTenantTransaction
@@ -123,6 +124,11 @@ class SyncTemporaryFailure(TransientFailure):
             )
         elif isinstance(cause, TimeoutError):
             self.reason = "page_timeout"
+        elif (
+            isinstance(cause, ProfileTransportFailure)
+            and type(cause.transient_reason) is QuilttTransientReason
+        ):
+            self.reason = "profile_" + cause.transient_reason.value
         elif (
             isinstance(cause, QuilttFailure)
             and type(cause.transient_reason) is QuilttTransientReason
