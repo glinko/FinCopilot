@@ -272,6 +272,23 @@ class PytestEvidence(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Required invariant evidence missing"):
                 GUARD.validate(self.report, "workers")
 
+    def test_each_phase_two_persona_is_mandatory_on_both_database_runs(self):
+        self.assertEqual(len(GUARD.DEMO_PERSONA_IDENTITIES), 6)
+        for profile in ("backend-current", "workers"):
+            for identity in GUARD.DEMO_PERSONA_IDENTITIES:
+                with self.subTest(profile=profile, identity=identity):
+                    suite = self.fixture(profile)
+                    row = next(
+                        item
+                        for item in suite
+                        if (item.get("classname"), item.get("name")) == identity
+                    )
+                    # Preserve counts so only the omitted scenario can fail validation.
+                    row.set("name", "test_unrelated_case")
+                    self.write(suite)
+                    with self.assertRaisesRegex(ValueError, "Required invariant evidence missing"):
+                        GUARD.validate(self.report, profile)
+
     def test_backend_allows_only_enumerated_worker_omissions(self):
         self.write(self.fixture("backend-current", skips=True))
         self.assertEqual(

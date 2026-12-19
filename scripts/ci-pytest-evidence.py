@@ -2265,8 +2265,24 @@ REGISTRY_STATISTICS_IDENTITIES = frozenset(
     )
 )
 
+DEMO_PERSONA_IDENTITIES = frozenset(
+    (
+        "tests.backend.integration.test_synthetic_demo",
+        f"test_phase_two_demo_scoped_analytics[{persona}]",
+    )
+    for persona in (
+        "salaried",
+        "family",
+        "freelancer",
+        "small_business",
+        "financial_stress",
+        "multiple_businesses",
+    )
+)
+
 REQUIRED_INTEGRATION = (
     REQUIRED_INTEGRATION
+    | DEMO_PERSONA_IDENTITIES
     | REGISTRY_STATISTICS_IDENTITIES
     | ENTRY_IDENTITIES
     | QUILTT_ORIGIN_IDENTITIES

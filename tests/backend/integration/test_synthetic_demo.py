@@ -4,6 +4,7 @@ import asyncio
 import json
 import re
 import time
+from collections import Counter
 from dataclasses import dataclass, field
 from datetime import date
 from uuid import UUID, uuid4
@@ -13,10 +14,10 @@ import jwt
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 from financial_fixture import tenant_transaction
-from fincopilot_api import finance
+from fincopilot_api import analytics_scope, finance
 from fincopilot_api.app import create_app
 from fincopilot_api.settings import load_settings
-from fincopilot_api.synthetic.contracts import DatasetConfig
+from fincopilot_api.synthetic.contracts import PERSONA_KEYS, DatasetConfig
 from fincopilot_api.synthetic.generator import generate
 from fincopilot_api.synthetic.service import DemoReceipt, activate, reset
 from fincopilot_api.tenancy import TenantAccessDenied
@@ -775,6 +776,92 @@ async def test_valid_owner_transfer_denies_cached_activation_and_reset(
                 ),
                 parameters,
             )
+
+
+@pytest.mark.parametrize("persona", PERSONA_KEYS)
+async def test_phase_two_demo_scoped_analytics(ledger, activations, persona):
+    """Real activation through scoped analytics, without treating a household as a grant."""
+    factory, owner, other, *_ = ledger
+    baseline = await counts(factory, owner)
+    # The third freelance month deliberately has no client receipts.
+    months = 3 if persona == "freelancer" else 1
+    value = DatasetConfig(persona, months, 224, date(2026, 11, 30))
+    dataset = generate(value)
+    receipt = await activations.create(owner, value)
+    assert await activations.create(owner, value) == receipt
+    sources = {source.workspace_key: source for source in dataset.connections}
+    assert len(receipt.workspace_ids) == len(set(receipt.workspace_ids)) == len(sources)
+    accounts, seen = set(), set()
+    posted = []
+    for workspace, identity in zip(dataset.workspaces, receipt.workspace_ids, strict=True):
+        source = sources[workspace.key]
+        query = analytics_scope.AnalyticsQuery(
+            view=workspace.type,
+            workspace_ids=(identity,),
+            start=dataset.history_start,
+            end_exclusive=date(2026, 12, 1),
+        )
+        with pytest.raises(FinancialAccessDenied):
+            async with tenant_transaction(factory, other) as context:
+                await analytics_scope.select_owner(context, query)
+
+        # Preserve multiplicity of separate equal purchases and exact currency/exponent.
+        expected = Counter(
+            (row.facts.transaction_date, row.facts.normalized(), row.facts.merchant_name)
+            for row in source.transactions
+            if row.facts.status == "posted"
+        )
+        observed = Counter()
+        async with tenant_transaction(factory, owner) as context:
+            selection = await analytics_scope.select_owner(context, query)
+            assert len(selection.account_ids) == len(source.accounts)
+            assert accounts.isdisjoint(selection.account_ids)
+            accounts.update(selection.account_ids)
+            cursor = None
+            for _ in range(1 + len(source.transactions) // 10):
+                page = await analytics_scope.owner_records(context, selection, cursor, limit=10)
+                assert page.coverage == "bounded_local_window"
+                assert [item.object_id for item in page.evidence] == [
+                    item.transaction.id for item in page.items
+                ]
+                for item in page.items:
+                    tx = item.transaction
+                    assert tx.id not in seen and tx.tenant_id == ledger[3].tenant_id
+                    assert (
+                        tx.source_workspace_id == identity
+                        and tx.account_id in selection.account_ids
+                    )
+                    assert tx.status == "posted" and tx.amount == tx.source_amount
+                    seen.add(tx.id)
+                    observed[tx.transaction_date, tx.amount.domain(), tx.merchant_name] += 1
+                    posted.append(tx)
+                if page.next_cursor is None:
+                    break
+                assert cursor is None or page.next_cursor.int > cursor.int
+                cursor = page.next_cursor
+            else:
+                pytest.fail("Demo analytics exceeded its source row bound")
+        assert observed == expected
+    assert len(accounts) == receipt.account_count
+    assert {tx.amount.currency for tx in posted} == {"USD", "EUR"}
+    assert sum(tx.amount.domain() == Money(-777, "USD", 2) for tx in posted) == 2
+    if persona == "freelancer":
+        assert {
+            tx.transaction_date.month for tx in posted if tx.merchant_name == "Sample Counterparty"
+        } == {9, 10}
+    if persona == "multiple_businesses":
+        assert (
+            len(
+                {
+                    tx.source_workspace_id
+                    for tx in posted
+                    if tx.merchant_name == "Sample Common Supplier"
+                }
+            )
+            == 2
+        )
+    await activations.remove(owner, receipt)
+    assert await counts(factory, owner) == baseline
 
 
 @pytest.mark.parametrize(

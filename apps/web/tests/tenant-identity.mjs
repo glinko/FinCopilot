@@ -54,6 +54,110 @@ const probe = "/__isolated_proxy_probe_" + crypto.randomUUID();
 function require(value) {
   if (!value) throw new Error("check failed");
 }
+// P2-24. Compare only in memory. No financial text in diagnostics or files.
+// Check the populated regions, not the unrelated controls in the demo shell.
+async function financialPresentation(page, mode) {
+  const cash = page.getByRole("region", {
+    name: "Recorded cash balances",
+    exact: true,
+  });
+  const activity = page.getByRole("region", {
+    name: "Recorded activity",
+    exact: true,
+  });
+  const balances = page.getByRole("region", {
+    name: "Cash, debt & coverage",
+    exact: true,
+  });
+  const link = activity.getByRole("link", {
+    name: "View transactions",
+    exact: true,
+  });
+  stage = `P2-24 ${mode} named financial regions`;
+  await cash.getByText("1.00 USD", { exact: true }).waitFor();
+  await cash.getByText("Freshness unverified", { exact: true }).waitFor();
+  await cash.getByText("Observation time unknown", { exact: true }).waitFor();
+  await activity.getByText("−90071992547409.93 USD", { exact: true }).waitFor();
+  await balances
+    .getByRole("article", { name: "Available cash", exact: true })
+    .getByText("Unknown", { exact: true })
+    .waitFor();
+  require((await link.getAttribute("href")) === "/transactions");
+  const original = page.viewportSize();
+  require(original);
+  try {
+    // 640 CSS pixels also covers the layout width of a 1280px viewport
+    // at 200% zoom. This tests reflow, not the browser zoom control.
+    for (const width of [320, 390, 768, 640, original.width]) {
+      stage = `P2-24 ${mode} financial reflow ${width}`;
+      await page.setViewportSize({ width, height: original.height });
+      for (const region of [cash, activity, balances]) {
+        require(
+          await region.evaluate((element) => {
+            const bounds = element.getBoundingClientRect();
+            const values = element.querySelectorAll(
+              ".today-money, .today-record-money",
+            );
+            return (
+              bounds.width > 0 &&
+              bounds.left >= -1 &&
+              bounds.right <= innerWidth + 1 &&
+              values.length > 0 &&
+              Array.from(values).every((value) => {
+                const box = value.getBoundingClientRect();
+                return (
+                  box.width > 0 &&
+                  box.height > 0 &&
+                  box.left >= bounds.left - 1 &&
+                  box.right <= bounds.right + 1 &&
+                  value.scrollWidth <= value.clientWidth + 1 &&
+                  value.scrollHeight <= value.clientHeight + 1
+                );
+              })
+            );
+          }),
+        );
+      }
+    }
+    stage = `P2-24 ${mode} keyboard activity navigation`;
+    await link.focus();
+    await page.keyboard.press("Shift+Tab");
+    require(
+      await link.evaluate((element) => document.activeElement !== element),
+    );
+    await page.keyboard.press("Tab");
+    require(
+      await link.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return (
+          document.activeElement === element &&
+          element.matches(":focus-visible") &&
+          style.outlineStyle !== "none" &&
+          parseFloat(style.outlineWidth) > 0
+        );
+      }),
+    );
+    stage = `P2-24 ${mode} qualified balance parity`;
+    const metrics = [];
+    for (const name of [
+      "Recorded current cash",
+      "Available cash",
+      "Liabilities",
+      "Net position",
+    ]) {
+      const metric = balances.getByRole("article", { name, exact: true });
+      await metric.getByRole("heading", { name, exact: true }).waitFor();
+      metrics.push(await metric.innerText());
+    }
+    return JSON.stringify([
+      await cash.locator(".today-cash-card").innerText(),
+      await activity.getByRole("listitem").innerText(),
+      metrics,
+    ]);
+  } finally {
+    await page.setViewportSize(original);
+  }
+}
 function control(op, extra = {}) {
   const result = spawnSync("python3", [input.control], {
     input: JSON.stringify({ op, ...extra }),
@@ -1345,6 +1449,7 @@ browserRun: try {
   require(
     (await availableMetric.getByText("Unknown", { exact: true }).count()) === 1,
   );
+  const classicPresentation = await financialPresentation(page, "Classic");
   stage = "P2-27 protected isolated cutover and existing principal default";
   control("presentation_available", { enabled: true });
   await page.goto(origin + "/settings");
@@ -1393,6 +1498,10 @@ browserRun: try {
     .getByRole("heading", { name: "Cash, debt & coverage", exact: true })
     .waitFor();
   await page.getByText("−90071992547409.93 USD", { exact: true }).waitFor();
+  require(
+    (await financialPresentation(page, "Modern")) === classicPresentation,
+  );
+  stage = "P2-27 actual Past canonical financial parity";
   await modernNav.getByRole("link", { name: "Past", exact: true }).click();
   await page.getByText("−90071992547409.93 USD", { exact: true }).waitFor();
   const canonicalDetailLink = page.locator(
