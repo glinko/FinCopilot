@@ -1,5 +1,16 @@
 # Quiltt Connector SDK audit
 
+## P2-30 · 2026-12-19
+
+The current Connector script at the same HTTPS URL was downloaded twice.
+Both bodies were identical. Replacing the literal revision 90c408a with
+10832d1 in the previously verified 64,794 bytes reproduced the new body
+byte for byte. No code, destination, origin policy or API change. Retain
+90c408a and retire 9234e73. [Direct Chrome test](QUILTT_SDK_REVISION_DRIFT_P230_EXTENDED.json)
+verified the new pair with application CSP and all four methods, without
+creating a Profile. This asset test does not establish bank connectivity.
+Rollback restores the previous pair and pauses new launches on drift.
+
 ## P2-30 · 2026-12-18
 
 Two HTTPS downloads, including one with the loopback origin, gave the

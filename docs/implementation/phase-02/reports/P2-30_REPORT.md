@@ -11,20 +11,20 @@ Implementation and tests 5f16c168133f80170c2e801fec7153623ed3b634.
 |---|---|---|
 | QMF-01, PROV-01 owned environment and schema | passed metadata | passed metadata |
 | Dedicated Connector settings | maintainer and published HTML | maintainer and published HTML |
-| Temporary Extended Transactions History switch-off | maintainer confirmed off | maintainer confirmed off |
+| Extended Transactions History | enabled, confirmed free in Sandbox | enabled, confirmed free in Sandbox |
 | Isolated Chrome registration to unchecked consent | passed | passed |
-| Vendor-hosted basic link | not launched | not launched |
-| QMF-02/13 login, SDK exit, verified selection, import and second login | not_run | not_run |
-| QMF-03–12 canonical reads, amounts, replay, history, scope, recovery, outage, enrichment and overlap | isolated P2-29 only | isolated P2-29 only |
+| Vendor-hosted link | verified MX binding twice | pending |
+| QMF-02/13 login, SDK exit, verified selection, import and second login | fresh login, verified selection and partial import | pending |
+| QMF-03–12 canonical reads, amounts, replay, history, scope, recovery, outage, enrichment and overlap | 8 balances and 300 transactions, partial | isolated P2-29 only |
 | QMF-14 notification, QMF-17 same-attempt fallback | not_run | not_run |
 | QMF-15 no disclosure | local checks only | local checks only |
 | QMF-16 upgrade and restore | unchanged P2-29 evidence | unchanged P2-29 evidence |
-| QMF-18 cleanup | local journal tested, no remote resources created | local journal tested, no remote resources created |
+| QMF-18 cleanup | two owned Profiles reconciled | pending |
 
 USR-05-AC1–3, USR-06-AC1–3, USR-07-AC1–3 and USR-18-AC1–3
-remain open for each hosted route. No evidence of extended history,
-upstream refresh, fallback or external deletion. No customer account,
-session, bank credential, Profile or external notification receiver used.
+remain open for full verification. No evidence of complete extended history,
+upstream refresh or fallback. Test institutions and synthetic identities only.
+No external notification receiver used.
 Direct Plaid and load testing remain deferred. The older mediated Plaid
 run is separate. Keep MX Enrichment off and FinGoal independent.
 
@@ -49,7 +49,9 @@ ADR-016/018/019/020, canonical amounts and current consent checks.
    custody root. Prepare HostedFixture with a fresh nonce and tested revision.
    Supply the six established fields plus reviewed_sandbox and extended_history
    through the private intake. Record extended_history as
-   `{"MX": false, "FINICITY": false}` only after verifying both switches off.
+   `{"MX": true, "FINICITY": true}` with extended_history_no_charge_confirmed
+   true only when both switches and free history have been verified.
+   For basic-only runs require both false and omit the extra confirmation.
    This is operator evidence and cannot change Quiltt settings. Only pass the operator-verified origin, environment_id,
    connector_id, schema_sha256 and attestation flags to that object.
    The issuer assigns tenant, configuration and reference. Never pass keys
@@ -267,3 +269,76 @@ intake. Confirm charge scope for the basic routes and MX Enrichment separately
 if not covered by the response. The history price alone establishes no
 enrichment rights, billing entitlement or permission to promote suggestions
 into user-confirmed decisions. Direct Plaid remains deferred.
+
+## Extended history · 2026-12-19
+
+Resumed from df877788 on codex/p230-extended-sandbox. The maintainer
+confirmed no Sandbox charges for both connections, reads, extended
+history and MX Enrichment. They then disabled MX Enrichment and confirmed
+both history switches remain enabled. This supersedes the earlier
+basic-only selection. No change to FinGoal, production rights or
+provider routing. No direct Plaid, load tests, deployment or shared data.
+
+### Test harness and checks
+
+4d36569f requires both extended settings to match exactly, with a separate
+true extended_history_no_charge_confirmed for the enabled case. The
+ordinary no_charge_confirmed and rights checks remain mandatory.
+Reject created > accepted even if the provider reports completion.
+No additional provider fields, permissions or migrations. Revert the
+test commits only after cleanup of all runs pinned to those commits.
+
+* Windows baseline on df877788 using the six-file command above, 465
+  tests and 44 subtests. Repeated at 4d36569f on Windows and the isolated
+  Linux VM, 470 tests and 44 subtests each. After the fingerprint change
+  at c7daf637 both platforms passed 472 tests and 44 subtests each.
+  Used --tb=line on Windows and --tb=no on Linux. All exited 0.
+* Repeated the metadata verifier with the dedicated Connector selection.
+  Both origins, environment and schema matched. Rechecked before each
+  transfer using the same trusted comparison. Billing confirmation came
+  from the maintainer, not the public Connector or GraphQL.
+* Each run used a fresh journal and private transfer over pinned SSH.
+  Local Windows operator, Chrome with a fresh context, real isolated
+  registration and second login, separate synthetic Owner and PostgreSQL,
+  gateway, cache and issuer. Ran verify-tenant-identity.py as described
+  above. For the parent SDK script only, the browser used retained original
+  CDN bytes of revision 90c408a after SHA384 verification. Browser SRI
+  and CSP were unchanged. The hosted iframe, provider and app requests
+  were not simulated. This is not evidence of a fresh CDN load in those
+  journeys. The current asset has a separate direct Chrome check.
+
+### MX · 4d36569f
+
+1. The maintainer reported OAuth. The server validated the expected MX
+   binding and the same actor, tenant, workspace and Profile before
+   preparing import. A guarded count later showed 14 accounts. The
+   import page did not open. PostgreSQL logged Acquisition paused in
+   lifecycle_require_acquisition_pre_manual. No import was scheduled.
+   At cleanup the lifecycle was already enabled and active. The earlier
+   exact state is unknown. Do not infer credentials, a particular bank
+   fixture or a permanent denial from this attempt.
+2. New attempt, maintainer confirmed OAuth return. The operator exercised
+   verified account setup, Reload connections and Check provider status
+   before requesting import. Server authorization succeeded. Eight accounts,
+   eight balance observations with timestamps. A restricted worker read
+   12 pages and stored 300 transactions across five accounts with zero
+   issues. The observed date span was 29 days, not a history-depth claim.
+   SQL showed two attempts on the next checkpoint, no live lease,
+   temporarily_unavailable and exhausted=false. The bounded executor
+   returned operation_unconfirmed. No fresh delivery or second import
+   was issued. The specific transient cause is unknown. No evidence of
+   full pagination or idempotent replay.
+3. Independently the status query for the canonical fingerprint reached
+   statement_timeout. c7daf637 scopes the header selection to the requested
+   workspace and accounts, then reads the exact current versions within
+   a single SQL snapshot. Missing or invisible versions invalidate the
+   result. RLS, transaction guards and SQL timeouts are unchanged.
+   Retest at MX volume before claiming the timeout is fixed.
+4. Both initial cleanup calls returned pending and the operator exited 1.
+   Reconciliation using the original journal and exact revision via
+   --quiltt-hosted-cleanup returned cleanup_complete, exit 0, each time.
+   A single deletion attempt was recorded per known Profile. Recovery
+   confirmed absence without issuing a second DELETE. The first recovery
+   included aggregate-only SQL diagnostics after the environment guard.
+   No retained run directory or disposable container after either check.
+   No claim about downstream vendor retention.

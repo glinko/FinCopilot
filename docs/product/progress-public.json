@@ -656,7 +656,7 @@
     "P2-27": "Verified first shared Modern Present/Past, canonical routes and financial DOM, principal-wide preference, explicit Save/Discard/Cancel, concurrent-write protection and Classic fallback. Same financial APIs/components; The original unavailable Future slice is extended by verified P2-20; PROFESSIONAL remains unavailable. Hosted activation and whole-phase parity are separate.",
     "P2-28": "Confirmed the MX and Finicity schema. Recheck the dedicated test connector before connecting any bank.",
     "P2-29": "Verified separate MX and Finicity paths with simulated bank responses. Both are off by default.",
-    "P2-30": "Both test routes reached the consent screen in Chrome after registration and a fresh sign-in.",
+    "P2-30": "MX verified eight balances and imported 300 transactions. The full history is unconfirmed.",
     "P2-31": "Verified bounded selected-tenant participants and confirmed role/status changes with current browser/administrator checks, revision/idempotency and atomic last-admin protection. Self-demotion rotates browser authority; off/on does not revive old staff/job grants. Financial facts and ownership remain separate. Current full synthetic checks pass; no runtime activation.",
     "P2-32": "The intended account can accept once. Invitations expire after 24 hours and can be canceled.",
     "P2-33": "Version checks protect against overwriting another edit. Public branding stays separate.",
@@ -1174,7 +1174,7 @@
       "Recheck configuration, rights and costs before connecting a test bank. Hosted verification and cleanup are pending for both providers."
     ],
     "P2-30": [
-      "Sandbox extended history is enabled for both routes, with enrichment enabled for MX, according to the maintainer. Hosted import, cleanup and fallback remain unverified."
+      "Both test routes have extended history enabled. MX Enrichment is temporarily off. Full history and fallback remain unverified."
     ],
     "P2-31": [
       "Load/25k/1M remains deferred; no production or phase acceptance.",

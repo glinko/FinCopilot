@@ -155,7 +155,20 @@ Do not treat the published HTML as a stable provider API. Investigate a
 mismatch before changing the check. The check grants no runtime permission,
 executes no JavaScript and cannot establish fees or extended history status.
 
-## Temporary basic-only test scope
+## Extended history in Sandbox · 2026-12-19
+
+The maintainer confirmed that Sandbox connections, reads and extended
+history are free on both routes. They confirmed both history switches
+enabled and MX Enrichment switched off for this run. FinGoal remains
+separate. Before each new intake check both history switches together.
+When both are enabled require the independent operator field
+`extended_history_no_charge_confirmed` set to true alongside the existing
+cost, scope, configuration and permission checks. Mixed settings and
+non-boolean values fail. This additional field is intake-only. It is
+never sent to the vendor and cannot block cleanup. It does not establish
+actual history depth, rights for other uses or production pricing.
+
+## Historical basic-only test scope
 
 The maintainer authorized switching off Extended Transactions History for
 both Sandbox integrations. This supersedes the earlier instruction to leave
