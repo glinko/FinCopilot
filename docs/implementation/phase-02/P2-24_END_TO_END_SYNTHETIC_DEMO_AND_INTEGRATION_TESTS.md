@@ -1,6 +1,6 @@
 # P2-24 — End-to-end synthetic demo and integration tests
 
-Status: in progress. Phase: 2. Criticality: high.
+Status: [in progress](reports/P2-24_REPORT.md). See the [coverage index](reports/P2-24_COVERAGE.md). Phase: 2. Criticality: high.
 Source of status: [manifest](implementation.yaml); this static specification is not completion evidence.
 
 ## Objective and functional requirements

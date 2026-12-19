@@ -934,6 +934,9 @@
     "P2-29": [
       "Checked consent, provider substitution, account repair, exact amounts, signed test notifications, retries and withdrawal."
     ],
+    "P2-24": [
+      "All six demo profiles passed database checks. Browser checks covered Classic and Modern, sign-in and permissions. Restore and background job tests passed."
+    ],
     "P2-23": [
       "Checked that analytics measurements exclude private values and distinguish missing information from stale data."
     ],
@@ -1266,6 +1269,7 @@
   ],
   "changelog": [
     "2026-12-18: MX and Finicity passed separate browser checks up to consent. No bank linked.",
+    "2026-12-19: P2-24 synthetic checks passed. Hosted bank and accessibility coverage remains incomplete.",
     "2026-12-18: P2-23 accepted with load tests deferred. P2-24 started.",
     "2026-12-18: P2-23 in progress. Added analytics and background processing measurements.",
     "2026-12-18: P2-30 in progress. Checked the Quiltt library in Chrome without connecting an account.",
