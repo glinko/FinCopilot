@@ -347,6 +347,8 @@ def closed_browser_failure(stderr, returncode):
         return {"category": "diagnostic_unavailable"}
     names = (
         "tenant-identity",
+        "demo-matrix",
+        "financial-accessibility",
         "identity-capture",
         "identity-failure",
         "credential-revocation",
@@ -2679,6 +2681,29 @@ print('ok')
                         result.stderr,
                     )
                     print("Matrix stage: " + (marker[1] if marker else "browser"), flush=True)
+                    print(
+                        "Matrix diagnostics",
+                        [
+                            code
+                            for code in (
+                                "TimeoutError",
+                                "TypeError",
+                                "ERR_MODULE_NOT_FOUND",
+                                "EACCES",
+                                "xvfb-run: error",
+                                "ReferenceError",
+                                "SyntaxError",
+                                "ENOENT",
+                                "Tenant identity check failed",
+                                "unhandled",
+                                "uncaught",
+                                "P2-17",
+                                "P2-24",
+                            )
+                            if code in result.stderr
+                        ],
+                        flush=True,
+                    )
                     print(
                         json.dumps(closed_browser_failure(result.stderr, result.returncode)),
                         flush=True,

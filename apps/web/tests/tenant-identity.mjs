@@ -1051,6 +1051,10 @@ browserRun: try {
   if (input.demo_matrix === true) {
     const { verifyDemoMatrix } = await import("./demo-matrix.mjs");
     await c.close();
+    require(
+      Boolean(input.native_matrix) ===
+        Boolean(process.env.FINCOPILOT_MATRIX_DISPLAY),
+    );
     const rows = [];
     for (const [index, persona] of input.personas.entries()) {
       const { dashboardContext, dashboardPage } = await freshDashboard(
@@ -3187,11 +3191,13 @@ browserRun: try {
       serverFailures.length;
   }
   if (input.demo_matrix) {
-    const where =
-      /(?:demo-matrix|financial-accessibility|tenant-identity)\.mjs:(\d{1,5}):/.exec(
-        error?.stack ?? "",
-      );
-    stage += " line " + (where?.[1] ?? "unknown");
+    const frames = Array.from(
+      (error?.stack ?? "").matchAll(
+        /(demo-matrix|financial-accessibility|tenant-identity)\.mjs:(\d{1,5}):/g,
+      ),
+      (m) => m[1] + ".mjs:" + m[2] + ":0",
+    );
+    process.stderr.write("\n" + frames.slice(0, 5).join("\n") + "\n");
   }
   process.stderr.write(identityFailureLine(stage, lastHttp, error));
   process.exitCode = 1;
