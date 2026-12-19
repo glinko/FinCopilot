@@ -51,6 +51,7 @@ class Reader(QuilttClient):
     origin = "MOCK"
     status = "SYNCING"
     account_origin = None
+    account_ids = ("acct_Synthetic",)
     currency = None
 
     async def connector_snapshot(self, session):
@@ -66,12 +67,13 @@ class Reader(QuilttClient):
                 else [],
                 "accounts": [
                     {
-                        "id": "acct_Synthetic",
+                        "id": account_id,
                         "kind": "DEPOSITORY",
                         "currencyCode": self.currency,
                         "provider": self.account_origin or self.origin,
                         "connection": {"id": connection},
                     }
+                    for account_id in self.account_ids
                 ]
                 if self.connected
                 else [],

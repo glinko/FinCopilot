@@ -305,9 +305,12 @@ def owner_flow(monkeypatch, enabled):
             return SimpleNamespace(
                 one=lambda: ("development", "synthetic", "fincopilot-dev", NONCE)
             )
-        assert "WITH headers AS MATERIALIZED" in sql
+        assert "WITH verified_accounts AS MATERIALIZED" in sql
+        assert "headers AS MATERIALIZED" in sql
+        assert "SELECT account_id FROM verified_accounts" in sql
         assert "t.tenant_id=:tenant AND t.source_workspace_id=:workspace" in sql
-        assert "tenant_id=:tenant AND binding_id=:binding" in sql
+        assert "tenant_id=:tenant AND workspace_id=:workspace" in sql
+        assert "AND binding_id=:binding" in sql
         assert "v.source_workspace_id=t.source_workspace_id" in sql
         assert "v.transaction_id=t.id AND v.revision=t.source_revision" in sql
         assert sql.index("ORDER BY t.id LIMIT :limit") < sql.index("LEFT JOIN LATERAL")

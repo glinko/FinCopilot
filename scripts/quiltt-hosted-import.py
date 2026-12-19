@@ -679,13 +679,16 @@ class HostedImport:
                 rows = (
                     await context.session.execute(
                         text("""
-                            WITH headers AS MATERIALIZED (
+                            WITH verified_accounts AS MATERIALIZED (
+                                SELECT account_id FROM app.account_external_refs
+                                WHERE tenant_id=:tenant AND workspace_id=:workspace
+                                  AND binding_id=:binding
+                            ), headers AS MATERIALIZED (
                                 SELECT t.id,t.tenant_id,t.source_workspace_id,t.source_revision
                                 FROM app.transactions t
                                 WHERE t.tenant_id=:tenant AND t.source_workspace_id=:workspace
                                   AND t.account_id IN (
-                                      SELECT account_id FROM app.account_external_refs
-                                      WHERE tenant_id=:tenant AND binding_id=:binding
+                                      SELECT account_id FROM verified_accounts
                                   )
                                 ORDER BY t.id LIMIT :limit
                             )

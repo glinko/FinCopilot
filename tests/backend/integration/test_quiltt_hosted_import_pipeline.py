@@ -71,8 +71,12 @@ async def test_explicit_owned_import_real_bff_worker_canonical_balances_and_curr
     pages = 13 if origin == "MX" and transition == "stable" else 1
     page_size = 25 if pages > 1 else 1
     expected_rows = pages * page_size
+    account_count, active_count = (8, 5) if pages > 1 else (1, 1)
+    account_ids = tuple(f"acct_Synthetic{i}" for i in range(account_count))
+    sandbox[2].account_ids = account_ids
     value, attempt = await verified(ledger, sandbox)
     imported = await discover(ledger, value, attempt)
+    assert len(imported.items) == account_count
     account = imported.items[0].account_id
     factory, actor, stranger, workspace, *_ = ledger
     async with tenant_transaction(factory, actor) as context:
@@ -160,12 +164,13 @@ async def test_explicit_owned_import_real_bff_worker_canonical_balances_and_curr
                 ],
                 "accounts": [
                     {
-                        "id": "acct_Synthetic",
+                        "id": account_id,
                         "kind": "DEPOSITORY",
                         "currencyCode": "USD",
                         "provider": origin,
                         "connection": {"id": "conn_Synthetic"},
                     }
+                    for account_id in account_ids
                 ],
             }
         elif query == quiltt.ACCOUNTS:
@@ -173,12 +178,12 @@ async def test_explicit_owned_import_real_bff_worker_canonical_balances_and_curr
                 "profile": {"id": pins.external_id},
                 "accounts": [
                     {
-                        "id": "acct_Synthetic",
+                        "id": account_id,
                         "kind": "DEPOSITORY",
                         "currencyCode": "USD",
                         "provider": origin,
                         "balance": {
-                            "id": "bal_Synthetic",
+                            "id": f"bal_Synthetic{i}",
                             "at": None,
                             "source": "SYNC",
                             "current": "EXACT_BALANCE",
@@ -186,6 +191,7 @@ async def test_explicit_owned_import_real_bff_worker_canonical_balances_and_curr
                             "limit": None,
                         },
                     }
+                    for i, account_id in enumerate(account_ids)
                 ],
             }
         else:
@@ -204,7 +210,7 @@ async def test_explicit_owned_import_real_bff_worker_canonical_balances_and_curr
                         {
                             "node": {
                                 "id": f"txn_SyntheticOwnedImport{page_index * page_size + offset}",
-                                "account": {"id": "acct_Synthetic"},
+                                "account": {"id": account_ids[offset % active_count]},
                                 "amount": "EXACT_AMOUNT",
                                 "currencyCode": "USD",
                                 "date": "2026-12-01",
@@ -357,7 +363,9 @@ async def test_explicit_owned_import_real_bff_worker_canonical_balances_and_curr
                     await controller.guard(context, other_config)
             assert calls == metadata_calls
         response = await client.post(MODULE.PREFIX + "/initial", headers=headers, json={})
-        assert response.status_code == 200 and response.json()["balance_observations"] == 1
+        assert (
+            response.status_code == 200 and response.json()["balance_observations"] == account_count
+        )
         count_after_first = len(calls)
         assert (
             await client.post(MODULE.PREFIX + "/initial", headers=headers, json={})
@@ -399,26 +407,35 @@ async def test_explicit_owned_import_real_bff_worker_canonical_balances_and_curr
         assert not status.json()["canonical_second_read_unchanged"]
         async with tenant_transaction(factory, actor) as context:
             scope = await resolve_scope(context, "unified", None)
-            transaction = await context.session.scalar(
-                text("SELECT id FROM app.transactions WHERE account_id=:account"),
-                {"account": account},
-            )
+            transaction, active = (
+                await context.session.execute(
+                    text(
+                        "SELECT min(id::text)::uuid, count(DISTINCT account_id) FROM app.transactions "
+                        "WHERE tenant_id=:tenant AND source_workspace_id=:workspace"
+                    ),
+                    {"tenant": workspace.tenant_id, "workspace": workspace.id},
+                )
+            ).one()
+            assert active == active_count
             actual = await finance.get_transaction(context, scope, transaction)
             assert (
                 actual.facts.source_amount == actual.facts.normalized() == Money(-12345, "USD", 2)
             )
-            balance = (
+            balances = (
                 await context.session.execute(
                     text(
                         "SELECT current_minor,observed_at,raw_values,timestamp_source FROM app.balance_snapshots WHERE binding_id=:binding"
                     ),
                     {"binding": pins.binding},
                 )
-            ).one()
-            assert balance.current_minor is balance.observed_at is None
-            assert (
-                balance.raw_values["current"] == "32109" and balance.timestamp_source == "unknown"
-            )
+            ).all()
+            assert len(balances) == account_count
+            for balance in balances:
+                assert balance.current_minor is balance.observed_at is None
+                assert (
+                    balance.raw_values["current"] == "32109"
+                    and balance.timestamp_source == "unknown"
+                )
         assert (
             await client.post(MODULE.PREFIX + "/replay", headers=headers, json={})
         ).status_code == 200
