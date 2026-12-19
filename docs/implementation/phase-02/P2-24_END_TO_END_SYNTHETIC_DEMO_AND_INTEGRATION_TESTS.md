@@ -1,6 +1,6 @@
 # P2-24 — End-to-end synthetic demo and integration tests
 
-Status: proposed task; execution pending. Phase: 2. Criticality: high.
+Status: in progress. Phase: 2. Criticality: high.
 Source of status: [manifest](implementation.yaml); this static specification is not completion evidence.
 
 ## Objective and functional requirements

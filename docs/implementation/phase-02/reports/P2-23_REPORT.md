@@ -1,6 +1,8 @@
 # P2-23 — Analytics measurements and regression checks
 
-2026-12-18 · in_progress · codex/p223-observability · p225-plaid/FinCopilot
+**Completed by maintainer acceptance of 9ad34c72 on 2026-12-18.** Performance tests remain deferred. No measured target or hosted provider result follows.
+
+Original report 2026-12-18 · in_progress · codex/p223-observability · p225-plaid/FinCopilot
 Base 8bff667c (clean). Application and broker revision da96258b0fd5d4ea6d0bcd89718e5924948acb22.
 Revision 79e33e95321704b158e47b3bcf08ee448934f34e changes only the plan test.
 The maintainer postponed load testing and direct Plaid. Hosted MX and Finicity
@@ -184,7 +186,7 @@ one-use export, directory and mobile privacy. Cleanup completed.
 
 ## Handoff
 
-Keep P2-23 in progress. Repeat on the intended integrated revision when
+At handoff P2-23 was in progress. The subsequent acceptance above supersedes that status. Repeat on the intended integrated revision when
 the deferred PERF-01 environment is authorized. Retain outstanding
 provider and UI breadth limits above. Recheck the broker, access and
 financial equivalence on any change to those interfaces. No further

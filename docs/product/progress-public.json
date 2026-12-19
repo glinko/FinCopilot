@@ -584,6 +584,11 @@
       "evidence": "maintainer-accepted-p2-28-capabilities",
       "revision": "a6fe38fc15a4c4eb6e8329dd56cc3c80c5c3e4f0"
     },
+    "P2-23": {
+      "accepted": true,
+      "evidence": "maintainer-accepted-p2-23-performance-deferred",
+      "revision": "9ad34c7238d35eb9fddf20f8e8c06fb5bc9b863e"
+    },
     "P2-29": {
       "accepted": true,
       "evidence": "implementer-verified-p2-29-quiltt-ingestion",
@@ -646,7 +651,7 @@
     "P2-21": "Verified event invalidation, canonical Owner rebuild and bounded separately authorized synthetic Sandbox service jobs. Current-source1741 Python/464 PostgreSQL-RabbitMQ cases, migrations/protected restore and actual OIDC pass. Source facts, manual confirmations and current revocation/consent checks are preserved; no shared activation or production access.",
     "P2-22": "Verified customer access terms, own authority/activity and confirmed human-review withdrawal using current tenant, exact scope and revision checks. Mixed export/erasure preserves other source facts and global preference; old job authority cannot return. Current full synthetic checks pass. Future producer/capture/statistical collector proof remains explicit; no runtime activation.",
     "P2-23": "Added timing, readiness and access checks for analytics. Performance testing remains deferred.",
-    "P2-24": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
+    "P2-24": "Checking the synthetic demo across six financial situations and both presentations.",
     "P2-26": "Verified account-wide presentation metadata and shared contracts, now reused by the first P2-27 consumer. Hosted Modern remains unavailable until separate protected activation; tenant presets and whole-phase parity retain their own tasks.",
     "P2-27": "Verified first shared Modern Present/Past, canonical routes and financial DOM, principal-wide preference, explicit Save/Discard/Cancel, concurrent-write protection and Classic fallback. Same financial APIs/components; The original unavailable Future slice is extended by verified P2-20; PROFESSIONAL remains unavailable. Hosted activation and whole-phase parity are separate.",
     "P2-28": "Confirmed the MX and Finicity schema. Recheck the dedicated test connector before connecting any bank.",
@@ -1146,7 +1151,7 @@
       "No measured performance targets. Hosted provider checks and broader browser coverage remain separate."
     ],
     "P2-24": [
-      "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
+      "Synthetic checks only. Direct Plaid is deferred and MX and Finicity await provider confirmation."
     ],
     "P2-26": [
       "P2-27 source verifies the first Modern consumer; hosted activation stays separate. PROFESSIONAL is unsupported.",
@@ -1261,6 +1266,7 @@
   ],
   "changelog": [
     "2026-12-18: MX and Finicity passed separate browser checks up to consent. No bank linked.",
+    "2026-12-18: P2-23 accepted with load tests deferred. P2-24 started.",
     "2026-12-18: P2-23 in progress. Added analytics and background processing measurements.",
     "2026-12-18: P2-30 in progress. Checked the Quiltt library in Chrome without connecting an account.",
     "2026-12-18: P2-29 accepted for isolated ingestion. MX and Finicity still require hosted verification.",
@@ -1357,6 +1363,6 @@
   ],
   "development": {
     "current_phase": 2,
-    "checkpoint": "P2-29"
+    "checkpoint": "P2-23"
   }
 }

@@ -270,7 +270,7 @@ tasks:
   report: reports/P2-22_REPORT.md
 - id: P2-23
   name: Observability, performance and regression testing
-  status: in_progress
+  status: completed
   criticality: high
   review_required: false
   dependencies:
@@ -293,7 +293,7 @@ tasks:
   report: reports/P2-23_REPORT.md
 - id: P2-24
   name: End-to-end synthetic demo and integration tests
-  status: pending
+  status: in_progress
   criticality: high
   review_required: false
   dependencies:
