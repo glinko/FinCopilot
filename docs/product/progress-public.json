@@ -941,7 +941,7 @@
       "Checked that analytics measurements exclude private values and distinguish missing information from stale data."
     ],
     "P2-30": [
-      "Finicity returned the same 107 transactions on the second read. MX status now shows all 300 saved transactions. The next page was not requested. All five test profiles were removed."
+      "Finicity returned the same 107 transactions on the second read. MX status now shows all 300 saved transactions. The next page was not requested. All six test profiles were removed."
     ]
   },
   "limitations": {

@@ -19,7 +19,7 @@ Implementation and tests 5f16c168133f80170c2e801fec7153623ed3b634.
 | QMF-14 notification, QMF-17 same-attempt fallback | not_run | not_run |
 | QMF-15 no disclosure | local checks only | local checks only |
 | QMF-16 upgrade and restore | unchanged P2-29 evidence | unchanged P2-29 evidence |
-| QMF-18 cleanup | four owned Profiles reconciled | one owned Profile reconciled |
+| QMF-18 cleanup | five owned Profiles reconciled | one owned Profile reconciled |
 
 USR-05-AC1–3, USR-06-AC1–3, USR-07-AC1–3 and USR-18-AC1–3
 remain open for full verification. No evidence of complete extended history,
@@ -550,3 +550,21 @@ image or service was removed.
 P2-30 remains in progress. Next verify paced reads via fresh MX OAuth
 and obtain QMF-17 route evidence. No direct Plaid, load testing or
 change of the active review portal.
+
+### Paced MX hosted attempt · 2026-12-19 · d52da0e0
+
+The dedicated Sandbox intake and `node artifacts/p230-sdk-ext.mjs`
+passed. `python -u artifacts/p230-interactive.py MX` reached Chrome
+registration, fresh login and the hosted iframe. Guarded SQL showed
+the attempt still issued after its five-minute expiry, zero bindings,
+zero linked accounts, no transactions and no sync work. No statement
+timeout. No evidence of completed OAuth or of paced page reads.
+Keep the prior successful binding and partial import separate.
+
+Operator cleanup returned pending (exit 1). The journal showed a known
+Profile and a deletion attempt. `python -u artifacts/p230-start-hosted.py MX --cleanup`
+confirmed clean (exit 0) without a second DELETE. Zero matching
+containers and no owned run directory remained. Six review services
+healthy. Reclaimed seven nonshared build cache entries from these
+isolated API builds. Next prepare the stand before requesting readiness
+and open the short-lived form upon confirmation.
