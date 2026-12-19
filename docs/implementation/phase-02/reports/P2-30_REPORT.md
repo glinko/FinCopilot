@@ -13,13 +13,13 @@ Implementation and tests 5f16c168133f80170c2e801fec7153623ed3b634.
 | Dedicated Connector settings | maintainer and published HTML | maintainer and published HTML |
 | Extended Transactions History | enabled, confirmed free in Sandbox | enabled, confirmed free in Sandbox |
 | Isolated Chrome registration to unchecked consent | passed | passed |
-| Vendor-hosted link | verified MX binding twice | pending |
-| QMF-02/13 login, SDK exit, verified selection, import and second login | fresh login, verified selection and partial import | pending |
-| QMF-03–12 canonical reads, amounts, replay, history, scope, recovery, outage, enrichment and overlap | 8 balances and 300 transactions, partial | isolated P2-29 only |
+| Vendor-hosted link | verified MX binding twice | verified Finicity binding |
+| QMF-02/13 login, SDK exit, verified selection, import and second login | fresh login, verified selection and partial import | verified selection, import and replay |
+| QMF-03–12 canonical reads, amounts, replay, history, scope, recovery, outage, enrichment and overlap | 8 balances and 300 transactions, partial | 4 balances and 107 transactions unchanged on replay, lifecycle checks open |
 | QMF-14 notification, QMF-17 same-attempt fallback | not_run | not_run |
 | QMF-15 no disclosure | local checks only | local checks only |
 | QMF-16 upgrade and restore | unchanged P2-29 evidence | unchanged P2-29 evidence |
-| QMF-18 cleanup | two owned Profiles reconciled | pending |
+| QMF-18 cleanup | three owned Profiles reconciled | one owned Profile reconciled |
 
 USR-05-AC1–3, USR-06-AC1–3, USR-07-AC1–3 and USR-18-AC1–3
 remain open for full verification. No evidence of complete extended history,
@@ -342,3 +342,82 @@ test commits only after cleanup of all runs pinned to those commits.
    included aggregate-only SQL diagnostics after the environment guard.
    No retained run directory or disposable container after either check.
    No claim about downstream vendor retention.
+
+### Finicity · c7daf637
+
+* The first window stopped before consent and before any Profile intent.
+  The local interactive helper treated an unsupported command as terminal.
+  It cleaned up with exit 0. The helper now allows reselecting the owned
+  workspace before provider launch and explicitly rejects unknown commands.
+* Fresh attempt with the maintained scope and a separate owned directory.
+  After registration, enrollment and fresh login the test operator opened
+  the reviewed Connector at the maintainer's direction. The maintainer
+  completed the hosted bank interaction. No specific FinBank portal or
+  login is inferred from that return. The backend proved Finicity, actor,
+  Profile, configuration and source. The operator drove account setup,
+  reloaded the connection and checked provider status before import.
+* First scheduled read reported four balance observations, five pages,
+  107 accepted and 107 created. The second reported four observations,
+  five pages, 107 accepted and none created. Both exhausted the available
+  pages with no issues, passed the duplicate delivery idle check and used
+  restricted direct execution, not RabbitMQ. The browser read the guarded
+  API and verified the same canonical fingerprint, count and full receipts.
+  This confirms the new status query at 107 rows, not at MX volume.
+* Read-only aggregates after the environment and run guards matched both
+  SQL receipts. Four accounts, four timestamped balance observations,
+  107 transactions across two accounts. All current versions had a source
+  amount and date, matching workspace, currency and exponent. The span
+  between observed dates was 179 days on both runs. Neither a full
+  24-month period nor zero activity on other accounts is inferred.
+* Initial cleanup pending, operator exit 1. Original journal recorded
+  the single delete attempt. The exact recovery command returned
+  cleanup_complete, exit 0. No repeat DELETE. Zero retained containers
+  and zero owned run directories on recheck.
+
+### Final MX attempt and disposition · 2026-12-19
+
+The maintainer authorized a new attempt with one account if the bank
+offered a choice. They reported no selection and returned to the app.
+The independent SQL check showed one cancelled attempt, zero bindings,
+zero accounts and zero lifecycle rows. The cause cannot be determined
+from cancellation. No import or retry on this attempt. Initial cleanup
+pending (operator exit 1), followed by observed clean journal with the
+known Profile and delete_attempted true. Final inventory had zero
+owned run directories and zero matching containers. All six shared
+review services remained healthy. The two successful MX bindings refer
+to the earlier separate attempts, not this one.
+
+* The test operator ran `python -u artifacts/p230-interactive.py MX`
+  or `FINICITY` from Windows after a pinned private transfer. Local
+  scripts and journals are ignored operator files. On pending cleanup,
+  preserve the tested commit, verify journal state and use the documented
+  cleanup-only command if still pending. The final MX journal reached
+  clean during automatic teardown. Never reissue an uncertain deletion.
+  Two individually checked, nonshared, reclaimable API build cache entries
+  were cleared for VM headroom. No shared service or volume was removed.
+* At 04523bce the [asset audit](../../../providers/QUILTT_CONNECTOR_SDK_AUDIT.md)
+  records direct browser verification of the rotated SDK integrity list.
+  `node artifacts/p230-sdk-ext.mjs` on the proposed pair, the Quiltt
+  Vitest command above (32 tests), web typecheck, SDK ESLint and Prettier,
+  and Ruff check and format --check for the four changed Python files
+  exited 0. Windows `python -X utf8 -m unittest discover -s tests/repository
+  -p 'test_*.py'` ran 340 with 29 platform skips, exit 0.
+
+P2-30 remains in progress. For MX, capture a closed reason for transient
+reads, support bounded continuation from verified checkpoints and test
+the optimized fingerprint at 300+ rows before another full-volume run.
+Do not increase SQL deadlines, discard partial pages or claim replay
+based on unchanged counts alone. The operator needed several distinct
+steps after OAuth. Provide a clear next action and explicit progress from
+verification through account setup, provider status and import in a future
+Accounts UI change. Separate successful routes do not prove fallback,
+webhook delivery, repair, deletion at the underlying institution, full
+history or production readiness. No GitHub push or portal deployment.
+
+Final Windows checks from 04523bce with the documentation updates exited 0.
+Ruff check and format --check on Python changes since df877788,
+`python scripts/export-openapi.py --check`,
+`pnpm --filter @fincopilot/api-client run check:generated`,
+`scripts/review-sync.py` local generate (48 completed, P2-23 checkpoint),
+`python scripts/check_repository.py --syntax` and `git diff --check df877788`
+passed. No remote roadmap publication.

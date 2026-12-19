@@ -1,6 +1,6 @@
 # P2-30 — MX and Finicity hosted Sandbox evidence and handoff
 
-Status: [in progress, hosted checks pending](reports/P2-30_REPORT.md). Phase: 2. Criticality: high.
+Status: [in progress, Finicity replay verified and MX import partial](reports/P2-30_REPORT.md). Phase: 2. Criticality: high.
 Source of status: [manifest](implementation.yaml); this static specification is not completion evidence.
 
 ## Objective and functional requirements
