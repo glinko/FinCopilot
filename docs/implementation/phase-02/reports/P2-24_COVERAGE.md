@@ -4,9 +4,24 @@ This is a selection guide for the [task](../P2-24_END_TO_END_SYNTHETIC_DEMO_AND_
 
 Test references use repository paths with the following substitutions. I/name → tests/backend/integration/test_name.py, U/name → tests/backend/unit/test_name.py, R/name → tests/repository/test_name.py, B/name → apps/web/tests/name.mjs, W/name → apps/web/tests/name.test.tsx or .test.ts. Each reference identifies a suite to inspect against the assigned assertions. Components and simulated transports alone cannot establish browser or hosted evidence.
 
+## Owner browser selections
+
+Each row requires both Modern and Classic on Today, Understand, Review and Future. Compare the same sources in the same signed-in session. The driver checks distinct workspace IDs in memory, then emits only context types. A failed scenario invalidates the run.
+
+| Synthetic profile | Required selections per presentation | Both presentations |
+|---|---|---:|
+| Salaried | Personal, unified | 4 |
+| Family | Household, two distinct personal, unified | 8 |
+| Freelancer | Personal, business, unified | 6 |
+| Small business | Personal, business, unified | 6 |
+| Financial stress | Personal, unified | 4 |
+| Multiple businesses | Personal, two distinct businesses, unified | 8 |
+
+For every selection verify each Review transaction's source workspace and amount, the accessible amount header, focusable region, first amount in the accessibility tree, keyboard inspection of read-only details, table reflow, native zoom and Orca speech generation. For Salaried personal in both presentations also compare the chart and table on Understand, including source links, keyboard, reflow, zoom and Orca speech. The ordinary --demo-matrix command omits native zoom and speech. No audio, manual reader, recipient or cross-household coverage is implied by the Owner matrix.
+
 ## Financial journeys
 
-Use I/synthetic_demo (test_phase_two_demo_scoped_analytics) for all six PERSONA_KEYS with seed 224, three months for freelancer and one for each other persona. Inspect per-workspace evidence, exact source amounts, USD/EUR, duplicate amounts, receipt gaps, multiple businesses and reset. R/ci_pytest_evidence guards the parameter set. The separate test_maximum_24_month_demo_imports_and_resets_for_each_persona is outside this bounded scenario. Pair U/synthetic_data and W/demo-panel with B/tenant-identity (financialPresentation) for Classic/Modern reflow, keyboard and visible financial values. The 640 CSS pixel check approximates a 1280 viewport at double zoom without exercising native zoom. Separate per-persona import/reset integrity from actual journeys in both presentations. An import does not establish household grants, multi-business navigation, stressed cash flow or irregular income UX. Require separate screen, API and canonical evidence for each applicable context.
+Use I/synthetic_demo (test_phase_two_demo_scoped_analytics) for all six PERSONA_KEYS with seed 224, three months for freelancer and one for each other persona. Inspect per-workspace evidence, exact source amounts, USD/EUR, duplicate amounts, receipt gaps, multiple businesses and reset. R/ci_pytest_evidence guards the parameter set. The separate test_maximum_24_month_demo_imports_and_resets_for_each_persona is outside this bounded scenario. Pair U/synthetic_data and W/demo-panel with B/tenant-identity (financialPresentation) for Classic/Modern reflow, keyboard and visible financial values. The basic 640 CSS pixel check approximates a 1280 viewport at double zoom. Use B/demo-matrix and B/financial-accessibility via scripts/verify-tenant-identity.py --demo-matrix-native for real Chromium zoom and focused Orca speech. R/demo_matrix checks the completeness of the output. Separate per-persona import/reset integrity from actual journeys in both presentations. An import does not establish household grants, multi-business navigation, stressed cash flow or irregular income UX. Require separate screen, API and canonical evidence for each applicable context.
 
 | Cases | Test references | Boundary to verify |
 |---|---|---|
@@ -25,7 +40,7 @@ Use I/synthetic_demo (test_phase_two_demo_scoped_analytics) for all six PERSONA_
 | F2-045, F2-046, F2-053 | I/domain_events I/analytics_rebuild I/analytics_jobs I/analytics_jobs_workers | Compare full recomputation with replay and restart. Check revocation at claim and commit on real database and broker. |
 | F2-047, F2-048 | I/analytics_scope I/metric_evidence_http I/analytics_races W/workspace-isolation | Reject foreign cache/evidence keys and revoked grants. |
 | F2-049, PRIV-01 | I/phase2_privacy_lifecycle I/privacy_lifecycle I/privacy_lifecycle_workers B/privacy-lifecycle | Verify protected restore and suppression with tests/backend/integration/privacy_restore_flow.py. Recheck derived data, administration and global preferences. |
-| F2-050, F2-051, F2-055, UI-01 | W/states W/understand-view W/today-overview W/review-inbox-view B/management-accessibility B/tenant-identity | Check error and stale states, keyboard, focus, chart alternatives and evidence navigation. Explicitly record untested screen-reader journeys and 320/390/768 px, desktop and 200% zoom combinations. |
+| F2-050, F2-051, F2-055, UI-01 | W/states W/understand-view W/today-overview W/review-inbox-view B/management-accessibility B/tenant-identity B/financial-accessibility | Check error and stale states, keyboard, focus, chart alternatives and evidence navigation. Explicitly record untested screen-reader journeys and 320/390/768 px, desktop and 200% zoom combinations. |
 | F2-052 | I/analytics_http I/quiltt_origin_pipeline W/financial-browser B/tenant-identity | Trace exact minor units beyond safe JavaScript integers. |
 | F2-054 | U/telemetry U/analytics_telemetry U/analytics_worker_metrics I/observability | Exercise exceptions, unknown labels, logs, spans and private metrics. |
 | PREF-01, PREF-02, PREF-03, MOD-01, MOD-02, MOD-03, MOD-04, R2-PRESET-01, TA-12, TA-13 | I/presentation I/dashboard_presets W/presentation-mode W/navigation B/dashboard-presets B/tenant-identity | Compare Classic and Modern at identical scope, revisions and periods. Check draft isolation, global defaults, failed save, fallback and tenant change. Do not infer all screens from one parity comparison. |

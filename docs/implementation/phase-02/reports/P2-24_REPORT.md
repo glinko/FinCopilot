@@ -16,7 +16,7 @@ The index lists where to look. Only runs recorded below provide new evidence.
 The Phase 0 foundation is closed. P2-16–22 provide authorized selections,
 analytics, evidence, lifecycle, event and privacy services. The maintainer
 accepted [P2-23](P2-23_REPORT.md) with measurements deferred. Preserve the
-P2-25 direct Plaid deferral. P2-30 waits on the maintainer's support request.
+P2-25 direct Plaid deferral. At baseline P2-30 awaited support. See the December 19 update below.
 No hosted connection, payment, remote data import, provider activation or
 load test belongs to this run. Earlier Quiltt-Plaid proof remains historical.
 MX and Finicity tests use local doubles only. No new family grants. No
@@ -150,10 +150,112 @@ generated client check, repository syntax and local progress projection
 passed. Local snapshot has 48 completed, 3 in progress, 1 pending, current
 accepted checkpoint P2-23. No public sync performed.
 
-P2-24 remains in progress. In particular, repeat the applicable hosted
+At the initial checkpoint P2-24 remained in progress. In particular, repeat the applicable hosted
 journeys when authorized, after billing confirmation for MX and Finicity
 and separate resumption of direct Plaid. The six database scenarios and
 authenticated browser sample are complementary. They do not establish
 a complete six-by-two presentation matrix across every context. Retain
 native zoom, assistive technology and remaining criterion-level follow-up
 in the index. No acceptance of those gaps or Phase 2 is implied.
+
+## Owner matrix and accessibility follow-up · 2026-12-19
+
+Base ae385d21, same worktree and branch. Test changes ccab1977 through
+83d48585. No database, runtime or provider changes. The maintainer has
+since reported that Quiltt confirmed free Sandbox extended history and
+enabled settings now include history for both providers and MX Enrichment.
+See [P2-30](P2-30_REPORT.md) for the revised hosted handoff. No hosted
+calls in these checks. Direct Plaid and load tests remain deferred.
+
+### Reproduction and boundaries
+
+* Run `python scripts/verify-tenant-identity.py --demo-matrix-native`
+  with the locked project tools on Linux. The native extension needs
+  Xvfb, xauth, dbus-run-session, at-spi2-registryd on PATH, libXtst,
+  GTK 3, AT-SPI bindings and Orca importable by /usr/bin/python3, with
+  their schemas. The isolated VM used a private temporary runtime
+  extracted from Ubuntu packages with memory-backed settings and the
+  pinned Playwright Chromium. No service installation or real desktop
+  input. The ordinary --demo-matrix option does not prove native zoom
+  or speech generation.
+* As with the earlier run, a local launcher reused the web image after
+  checking its production source fingerprint and the API image after ID
+  and dependency checks. It mounted the current API and domain source
+  read-only, set the disposable issuer's JVM tier limit to 1 and ran
+  the script with the indicated argument. Fresh database, realm, cache
+  and gateway. No changes to SQL deadlines. No GitHub Actions or shared
+  deployment.
+* The driver enables Modern on the temporary issuer stack before
+  registering six distinct synthetic users. It checks zero initial
+  workspaces, explicit enrollment, the activation receipt and exact Owner
+  catalogue. Both modes visit the same selections in opposite screen
+  order. Compare Today balances, Understand reports and Review records
+  against API responses. Future checks the empty planning state and scope
+  boundaries. After each persona, confirm reset of that dataset and an
+  empty Owner catalogue. Only the profile, presentation and types of
+  visited contexts leave the comparison. R/demo_matrix rejects missing,
+  duplicate, shortened or over-disclosing output and mixed hosted modes.
+* At 83d48585 the extended Salaried personal checks used keyboard focus, Enter,
+  equivalent chart and table links, review details, local scrolling and
+  widths 320, 390, 768 and desktop. Native Ctrl+plus from 1280 × 900 must
+  reach a 640 × 450 CSS viewport and devicePixelRatio 2 before restoration.
+  Orca's Chromium speech generator checks the actual focused AT-SPI button
+  name and role on chart, table and Review. No audio recording or manual
+  screen reader session. At that revision other profiles got scoped financial comparisons
+  and Review table semantics, not a repeat of that extended assistive
+  technology sequence.
+* Diagnostic attempts exposed missing rollout setup, merged Xvfb output,
+  an unstable locator for the planning selector, and intermittent failed
+  reads around rapid transitions and background verification. PostgreSQL
+  logged advisory lock timeouts during diagnostics. The driver now waits
+  for the page's API activity to settle and separates speech checks from
+  evidence comparison. The exploratory five-profile run correctly failed
+  the completeness check. None of these attempts count as a full pass.
+  These changes do not establish that rapid concurrent navigation can
+  never produce a 503.
+
+### Verification log
+
+* First full native run at 83d48585 exited 0. Six users, 12 profile/mode
+  pairs and 36 verified selections across Today, Understand, Review and
+  Future. The temporary stack was removed. The detailed speech, zoom and
+  keyboard sequence in this revision was limited to Salaried personal.
+* Windows `pnpm --filter @fincopilot/web test` exited 0 with 724 tests in
+  63 files. The eight new component cases cover the Understand and Review
+  surfaces. `pnpm --filter @fincopilot/web lint` and
+  `pnpm --filter @fincopilot/web typecheck` exited 0. Existing unused
+  variable warning in tests/review-profile.mjs:211. At 59adc7b9,
+  `pnpm --filter @fincopilot/web exec eslint` and the corresponding
+  `exec prettier --check` on tests/{demo-matrix,financial-accessibility,tenant-identity}.mjs
+  and tests/{understand-view,review-inbox-view}.test.tsx both exited 0.
+* Windows `python -m unittest discover -s tests/repository -p 'test_*.py'`
+  at 83d48585 ran 340 tests, 29 platform skips, exit 0. No changes to
+  application code, database, issuer policy, unit or component tests
+  between 83d48585 and 59adc7b9.
+* Review follow-up 59adc7b9 requires every Review transaction to have an
+  in-scope source workspace, includes that workspace in the parity check
+  and requires a populated Review table. It extends the Review keyboard,
+  speech, responsive and zoom sequence to every selection. The dedicated
+  Understand chart/table sequence remains on Salaried personal.
+
+### Current disposition
+
+The second complete native run at 59adc7b9f280f6ca684e4663e435d6a87bf3e3af
+exited 0. All 36 selections in the coverage table passed, including the
+expanded source, zoom, keyboard and Orca assertions on Review. Both
+Salaried personal presentations passed the matching Understand drill-downs.
+The disposable identity resources were removed. Linux repository unittest
+discovery at this revision exited 0 with 340 tests run and one platform skip.
+
+Ruff check and format --check on the changed Python files,
+`python scripts/export-openapi.py --check`,
+`pnpm --filter @fincopilot/api-client run check:generated`,
+`python scripts/check_repository.py --syntax` and local review-sync.generate
+exited 0. The local projection retains P2-23 and 48 completed steps.
+
+This completes the requested synthetic Owner matrix and targeted accessibility
+follow-up. P2-24 stays in_progress for the separate hosted journeys and
+catalogue reconciliation. Do not infer full UI-01 conformance across all
+screens, platforms or manual assistive technologies. Direct Plaid and load
+tests remain deferred. No hosted MX or Finicity attempt, phase acceptance,
+push, public roadmap synchronization or deployment.

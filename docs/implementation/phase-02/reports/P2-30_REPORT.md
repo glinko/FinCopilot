@@ -255,3 +255,15 @@ run directory and containers were absent on recheck. No bank link,
 Profile creation, transaction request or Finicity launch in this run.
 Keep P2-30 in progress. Confirm that both providers' basic synthetic
 connections and reads cannot generate charges before another live intake.
+
+### Maintainer update during P2-24 · 2026-12-19
+
+The maintainer reports that Quiltt support confirmed Extended Transactions
+History is free in Sandbox and that they enabled it for MX and Finicity.
+They also enabled Enrichment for MX. This supersedes the earlier disabled
+setting. No live Dashboard inspection or provider request in this update.
+Before a future hosted run reconcile the actual product settings with the
+intake. Confirm charge scope for the basic routes and MX Enrichment separately
+if not covered by the response. The history price alone establishes no
+enrichment rights, billing entitlement or permission to promote suggestions
+into user-confirmed decisions. Direct Plaid remains deferred.
