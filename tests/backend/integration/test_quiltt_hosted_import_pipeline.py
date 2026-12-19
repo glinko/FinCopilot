@@ -67,6 +67,10 @@ async def test_explicit_owned_import_real_bff_worker_canonical_balances_and_curr
     transition,
 ):
     origin = sandbox[2].origin
+    # Reproduce the MX checkpoint after 300 rows without external bank calls.
+    pages = 13 if origin == "MX" and transition == "stable" else 1
+    page_size = 25 if pages > 1 else 1
+    expected_rows = pages * page_size
     value, attempt = await verified(ledger, sandbox)
     imported = await discover(ledger, value, attempt)
     account = imported.items[0].account_id
@@ -186,6 +190,10 @@ async def test_explicit_owned_import_real_bff_worker_canonical_balances_and_curr
             }
         else:
             assert query == quiltt.BANK_TRANSACTIONS
+            after = json.loads(request.content)["variables"]["after"]
+            page_index = int(after) if after is not None else 0
+            assert 0 <= page_index < pages
+            more = page_index + 1 < pages
             if transition == "consent_revoked_before_commit":
                 async with tenant_transaction(factory, actor) as context:
                     await privacy.revoke(context, consent)
@@ -195,7 +203,7 @@ async def test_explicit_owned_import_real_bff_worker_canonical_balances_and_curr
                     "edges": [
                         {
                             "node": {
-                                "id": "txn_SyntheticOwnedImport",
+                                "id": f"txn_SyntheticOwnedImport{page_index * page_size + offset}",
                                 "account": {"id": "acct_Synthetic"},
                                 "amount": "EXACT_AMOUNT",
                                 "currencyCode": "USD",
@@ -206,8 +214,12 @@ async def test_explicit_owned_import_real_bff_worker_canonical_balances_and_curr
                                 "provider": origin,
                             }
                         }
+                        for offset in range(page_size)
                     ],
-                    "pageInfo": {"hasNextPage": False, "endCursor": None},
+                    "pageInfo": {
+                        "hasNextPage": more,
+                        "endCursor": str(page_index + 1) if more else None,
+                    },
                 },
             }
         raw = (
@@ -378,11 +390,12 @@ async def test_explicit_owned_import_real_bff_worker_canonical_balances_and_curr
         first = await MODULE.execute_import(path, settings.instance_id, str(run))
         assert (
             first["phase"] == "complete"
+            and first["pages"] == pages
             and first["duplicate_delivery_idle"]
             and not first["broker_tested"]
         )
         status = await client.get(MODULE.PREFIX + "/status", headers=headers)
-        assert status.status_code == 200 and status.json()["canonical_count"] == 1
+        assert status.status_code == 200 and status.json()["canonical_count"] == expected_rows
         assert not status.json()["canonical_second_read_unchanged"]
         async with tenant_transaction(factory, actor) as context:
             scope = await resolve_scope(context, "unified", None)
@@ -423,8 +436,10 @@ async def test_explicit_owned_import_real_bff_worker_canonical_balances_and_curr
         assert isinstance(second_run, UUID) and second_run != run
         second = await MODULE.execute_import(path, settings.instance_id, str(second_run))
         assert second["phase"] == "complete" and second["duplicate_delivery_idle"]
+        assert second["pages"] == pages
         final = await client.get(MODULE.PREFIX + "/status", headers=headers)
         assert final.status_code == 200 and final.json()["canonical_second_read_unchanged"]
+        assert final.json()["canonical_count"] == expected_rows
         with migration_engine.connect() as db:
             assert tuple(
                 db.execute(

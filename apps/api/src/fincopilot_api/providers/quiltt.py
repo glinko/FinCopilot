@@ -8,6 +8,7 @@ from collections.abc import Awaitable, Callable
 from datetime import date, datetime, timezone
 from decimal import Decimal
 from email.utils import parsedate_to_datetime
+from enum import StrEnum
 from math import ceil
 from typing import Annotated, Any, Literal
 from uuid import UUID
@@ -54,8 +55,25 @@ ENRICHMENT_TRANSACTION = """query($id:ID!) {profile {id} transaction(id:$id) {
  remoteData {fingoal {enrichment {timestamp response {category isRecurring transactionTags}}}}}}"""
 
 
+class QuilttTransientReason(StrEnum):
+    """Closed diagnostic for the last failed read. Never copy transport data."""
+
+    RATE_LIMITED = "rate_limited"
+    SERVICE_UNAVAILABLE = "service_unavailable"
+    TRANSPORT_TIMEOUT = "transport_timeout"
+    TRANSPORT_ERROR = "transport_error"
+    REQUEST_DEADLINE = "request_deadline"
+
+
 class QuilttFailure(ProviderError):
-    def __init__(self, code: ErrorCode, retry_after_seconds: int | None = None):
+    def __init__(
+        self,
+        code: ErrorCode,
+        retry_after_seconds: int | None = None,
+        *,
+        transient_reason: QuilttTransientReason | None = None,
+    ):
+        self.transient_reason = transient_reason
         super().__init__(code)
         self.retry_after_seconds = retry_after_seconds
 
@@ -323,7 +341,8 @@ class ProfileReceipt(DataModel):
 
 
 class _Temporary(ProviderError):
-    def __init__(self, delay: int | None = None, retry: bool = True):
+    def __init__(self, reason: QuilttTransientReason, delay: int | None = None, retry: bool = True):
+        self.reason = reason
         self.delay, self.retry = delay, retry
         super().__init__(ErrorCode.UNAVAILABLE)
 
@@ -432,12 +451,18 @@ class QuilttClient:
                 raise QuilttFailure(ErrorCode.DENIED)
             if status in {404, 410}:
                 raise QuilttFailure(ErrorCode.DISCONNECTED)
-            if status == 429:
+            if status in {429, 503}:
                 header = response.headers.get("Retry-After")
                 delay = retry_after(header) if header is not None else None
-                raise _Temporary(delay, header is None or delay is not None and delay <= 2)
-            if status in {500, 502, 503, 504}:
-                raise _Temporary()
+                raise _Temporary(
+                    QuilttTransientReason.RATE_LIMITED
+                    if status == 429
+                    else QuilttTransientReason.SERVICE_UNAVAILABLE,
+                    delay,
+                    header is None or delay is not None and delay <= 2,
+                )
+            if status in {500, 502, 504}:
+                raise _Temporary(QuilttTransientReason.SERVICE_UNAVAILABLE)
             if status != 200 or response.headers.get("Quiltt-Version") != VERSION:
                 raise QuilttFailure(ErrorCode.INVALID_RESPONSE)
             raw = bytearray()
@@ -504,14 +529,28 @@ class QuilttClient:
                     try:
                         return await self._attempt(method, path, secret, payload, auth)
                     except (httpx.HTTPError, _Temporary) as error:
-                        temporary = error if isinstance(error, _Temporary) else _Temporary()
+                        temporary = (
+                            error
+                            if isinstance(error, _Temporary)
+                            else _Temporary(
+                                QuilttTransientReason.TRANSPORT_TIMEOUT
+                                if isinstance(error, httpx.TimeoutException)
+                                else QuilttTransientReason.TRANSPORT_ERROR
+                            )
+                        )
                         if attempt == 2 or not temporary.retry:
-                            raise QuilttFailure(ErrorCode.UNAVAILABLE, temporary.delay) from None
+                            raise QuilttFailure(
+                                ErrorCode.UNAVAILABLE,
+                                temporary.delay,
+                                transient_reason=temporary.reason,
+                            ) from None
                         await self._sleep(
                             temporary.delay if temporary.delay is not None else 0.1 * 2**attempt
                         )
         except TimeoutError:
-            raise QuilttFailure(ErrorCode.UNAVAILABLE) from None
+            raise QuilttFailure(
+                ErrorCode.UNAVAILABLE, transient_reason=QuilttTransientReason.REQUEST_DEADLINE
+            ) from None
         except (ValueError, RecursionError, UnicodeError):
             raise QuilttFailure(ErrorCode.INVALID_RESPONSE) from None
         raise QuilttFailure(ErrorCode.UNAVAILABLE)

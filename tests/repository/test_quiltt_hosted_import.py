@@ -1134,8 +1134,12 @@ async def test_worker_only_retries_one_explicit_temporary_page_with_current_cont
         result = await execution
         assert result["pages"] == 2 and result["duplicate_delivery_idle"]
     else:
-        with pytest.raises(MODULE.ImportUnavailable):
+        with pytest.raises(MODULE.ImportUnavailable) as raised:
             await execution
+        if scenario in {"second_failure", "too_late", "last_attempt"}:
+            assert raised.value.reason == "temporary"
+        elif scenario == "page_limit":
+            assert raised.value.reason == "page_limit"
     assert len(calls) == expected_calls and waits == expected_waits
     assert all(worker is calls[0][0] and hint is calls[0][1] for worker, hint in calls)
 

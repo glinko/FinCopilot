@@ -33,6 +33,12 @@ class ImportUnavailable(Exception):
         super().__init__("Owned Sandbox import unavailable")
 
 
+class ImportInterrupted(ImportUnavailable):
+    def __init__(self, reason):
+        super().__init__()
+        self.reason = reason
+
+
 def require(value):
     if not value:
         raise ImportUnavailable() from None
@@ -389,11 +395,15 @@ async def execute_import(control_path, expected_nonce, run_id):
                 except SyncTemporaryFailure as error:
                     # Reclaim the same durable run through the worker's lease and
                     # checkpoint checks. Failed calls consume the page budget.
-                    require(not retried and attempt < MAX_PAGES)
                     delay = error.delay
                     require(type(delay) is int and delay > 0)
-                    require(loop.time() + delay < deadline)
-                    require(time.time() + delay < config["expires_at"])
+                    if (
+                        retried
+                        or attempt == MAX_PAGES
+                        or loop.time() + delay >= deadline
+                        or time.time() + delay >= config["expires_at"]
+                    ):
+                        raise ImportInterrupted(error.reason) from None
                     retried = True
                     await asyncio.sleep(delay)
                     continue
@@ -409,7 +419,9 @@ async def execute_import(control_path, expected_nonce, run_id):
                         "transport": "restricted_db_direct",
                         "broker_tested": False,
                     }
-        raise ImportUnavailable()
+        raise ImportInterrupted("page_limit")
+    except ImportInterrupted:
+        raise
     except Exception:
         raise ImportUnavailable() from None
     finally:
@@ -881,6 +893,10 @@ def main():
             )
         )
         print(json.dumps(result, sort_keys=True))
+        return 0
+    except ImportInterrupted as error:
+        # The private command succeeded in identifying a stop, not a completed import.
+        print(json.dumps({"phase": "operation_unconfirmed", "reason": error.reason}))
         return 0
     except Exception:
         print('{"phase":"operation_unconfirmed"}')

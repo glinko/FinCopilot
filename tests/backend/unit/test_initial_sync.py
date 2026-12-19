@@ -280,3 +280,28 @@ async def test_real_bank_only_http_projection_ignores_enrichment_and_checks_inve
             assert len(normalized_page(selected, page, datetime.now(timezone.utc))["accepted"]) == 1
     finally:
         await client.aclose()
+
+
+def test_temporary_failure_only_exposes_closed_diagnostics():
+    from fincopilot_api.initial_sync import SyncTemporaryFailure
+    from sqlalchemy.exc import DBAPIError
+
+    class Cancelled(Exception):
+        sqlstate = "57014"
+
+    for error, expected in [
+        (DBAPIError("private", {}, Cancelled("private")), "db_cancelled"),
+        (DBAPIError("private", {}, Exception("private")), "db_transient"),
+        (TimeoutError("private"), "page_timeout"),
+        (q.QuilttFailure(q.ErrorCode.UNAVAILABLE), "provider_unavailable"),
+        (
+            q.QuilttFailure(
+                q.ErrorCode.UNAVAILABLE, transient_reason=q.QuilttTransientReason.RATE_LIMITED
+            ),
+            "rate_limited",
+        ),
+        (Exception("private"), "temporary"),
+    ]:
+        failure = SyncTemporaryFailure(7, cause=error)
+        assert failure.reason == expected and failure.delay == 7
+        assert "private" not in repr(vars(failure)) + str(failure)

@@ -251,13 +251,14 @@ async def test_rate_limit_retries_are_bounded_and_retry_after_respected(after):
 
 
 @pytest.mark.parametrize("header", ["300", "invalid-private-header", "9999999999999999999"])
-async def test_long_or_unknown_rate_delay_is_returned_without_immediate_retry(header):
+@pytest.mark.parametrize("status", [429, 503])
+async def test_long_or_unknown_rate_delay_is_returned_without_immediate_retry(header, status):
     calls = []
     client = q.QuilttClient(
         config(),
         httpx.MockTransport(
             lambda request: (
-                calls.append(request) or httpx.Response(429, headers={"Retry-After": header})
+                calls.append(request) or httpx.Response(status, headers={"Retry-After": header})
             )
         ),
     )
@@ -265,6 +266,12 @@ async def test_long_or_unknown_rate_delay_is_returned_without_immediate_retry(he
         await client.accounts(session())
     assert error.value.code == ErrorCode.UNAVAILABLE and len(calls) == 1
     assert error.value.retry_after_seconds == (300 if header == "300" else None)
+    assert error.value.transient_reason is (
+        q.QuilttTransientReason.RATE_LIMITED
+        if status == 429
+        else q.QuilttTransientReason.SERVICE_UNAVAILABLE
+    )
+    assert str(error.value) == ErrorCode.UNAVAILABLE.value
     await client.aclose()
 
 
@@ -288,6 +295,7 @@ async def test_network_retry_bound_and_sanitization():
     with pytest.raises(q.QuilttFailure) as error:
         await client.accounts(session())
     assert len(calls) == 3 and error.value.code == ErrorCode.UNAVAILABLE
+    assert error.value.transient_reason is q.QuilttTransientReason.TRANSPORT_ERROR
     assert "private-network" not in str(error.value)
     await client.aclose()
 
@@ -304,6 +312,36 @@ async def test_whole_operation_deadline_includes_slow_stream(monkeypatch):
     with pytest.raises(q.QuilttFailure) as error:
         await client.accounts(session())
     assert error.value.code == ErrorCode.UNAVAILABLE
+    assert error.value.transient_reason is q.QuilttTransientReason.REQUEST_DEADLINE
+    await client.aclose()
+
+
+@pytest.mark.parametrize("last", [502, "timeout"])
+async def test_final_failed_read_keeps_only_a_closed_reason(last):
+    calls = []
+
+    def respond(request):
+        calls.append(request)
+        if len(calls) < 3:
+            return httpx.Response(429)
+        if last == "timeout":
+            raise httpx.ReadTimeout("private-timeout-detail", request=request)
+        return httpx.Response(last, text="private-response")
+
+    async def sleep(_):
+        pass
+
+    client = q.QuilttClient(config(), httpx.MockTransport(respond), sleep)
+    with pytest.raises(q.QuilttFailure) as error:
+        await client.accounts(session())
+    assert len(calls) == 3
+    assert error.value.transient_reason is (
+        q.QuilttTransientReason.TRANSPORT_TIMEOUT
+        if last == "timeout"
+        else q.QuilttTransientReason.SERVICE_UNAVAILABLE
+    )
+    assert str(error.value) == ErrorCode.UNAVAILABLE.value
+    assert "private" not in repr(vars(error.value))
     await client.aclose()
 
 

@@ -680,3 +680,20 @@ def test_extended_launch_requires_two_exact_observations_and_independent_approva
         pin = raw["reviewed_sandbox"]
         with pytest.raises(HOSTED.FixtureFailure):
             HOSTED.intake({**raw, "reviewed_sandbox": {**pin, field: not pin[field]}})
+
+
+@pytest.mark.parametrize("reason", ["db_cancelled", "rate_limited", "page_limit", "private"])
+def test_interruption_is_unconfirmed_and_never_retried(tmp_path, reason):
+    c, operator, _ = control(tmp_path)
+    operator.prepare()
+    c.db.return_value = [{"id": ID(20), "idempotency_key": operator._pins["request_id"]}]
+    result = {"phase": "operation_unconfirmed", "reason": reason}
+    c.compose.return_value = json.dumps(result)
+    if reason == "private":
+        with pytest.raises(IMPORT.CarrierFailure):
+            operator.execute()
+    else:
+        assert operator.execute() == result
+    with pytest.raises(IMPORT.CarrierFailure):
+        operator.execute()
+    c.compose.assert_called_once()

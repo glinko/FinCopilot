@@ -22,7 +22,7 @@ from sqlalchemy.exc import DBAPIError
 from fincopilot_api.provider_usage import UsageUnavailable, WorkerMeter, metered
 from fincopilot_api.providers.contracts import ErrorCode, ProviderError, ProviderTransaction
 from fincopilot_api.providers.normalization import normalize_mock, normalize_quiltt
-from fincopilot_api.providers.quiltt import DataModel
+from fincopilot_api.providers.quiltt import DataModel, QuilttFailure, QuilttTransientReason
 from fincopilot_api.telemetry.events import measured
 from fincopilot_api.tenancy import VerifiedTenantTransaction
 from fincopilot_api.worker.contracts import WorkerConfig
@@ -112,8 +112,24 @@ ReaderFactory = Callable[[SyncClaim], AbstractAsyncContextManager[BankReader]]
 
 
 class SyncTemporaryFailure(TransientFailure):
-    def __init__(self, delay: int = 5):
+    def __init__(self, delay: int = 5, *, cause: Exception | None = None):
         self.delay = delay
+        self.reason = "temporary"
+        if isinstance(cause, DBAPIError):
+            self.reason = (
+                "db_cancelled"
+                if getattr(cause.orig, "sqlstate", None) == "57014"
+                else "db_transient"
+            )
+        elif isinstance(cause, TimeoutError):
+            self.reason = "page_timeout"
+        elif (
+            isinstance(cause, QuilttFailure)
+            and type(cause.transient_reason) is QuilttTransientReason
+        ):
+            self.reason = cause.transient_reason.value
+        elif isinstance(cause, ProviderError):
+            self.reason = "provider_unavailable"
         super().__init__("sync_temporarily_unavailable")
 
 
@@ -388,7 +404,7 @@ async def execute_page(
         except DBAPIError:
             pass  # Lease expiry is the durable fallback; never release another claim.
         if transient:
-            raise SyncTemporaryFailure(delay) from None
+            raise SyncTemporaryFailure(delay, cause=error) from None
         raise TerminalFailure("sync_denied_or_invalid") from None
     finally:
         engine.dispose()

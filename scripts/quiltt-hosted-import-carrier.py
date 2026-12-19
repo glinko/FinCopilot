@@ -439,6 +439,25 @@ class ImportControl:
                     timeout=150,
                 )
             )
+            if type(result) is dict and result.get("phase") == "operation_unconfirmed":
+                require(
+                    set(result) == {"phase", "reason"}
+                    and result["reason"]
+                    in {
+                        "temporary",
+                        "db_cancelled",
+                        "db_transient",
+                        "page_timeout",
+                        "provider_unavailable",
+                        "rate_limited",
+                        "service_unavailable",
+                        "transport_timeout",
+                        "transport_error",
+                        "request_deadline",
+                        "page_limit",
+                    }
+                )
+                return result
             require(
                 type(result) is dict
                 and set(result)
