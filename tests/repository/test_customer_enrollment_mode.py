@@ -112,6 +112,7 @@ class CustomerEnrollmentMode(unittest.TestCase):
         namespace = {
             "__name__": "__main__",
             "argparse": argparse,
+            "HOSTED_REFERENCES": IDENTITY.HOSTED_REFERENCES,
             "Path": Path,
             "S": SimpleNamespace(ROOT=root, StackError=RuntimeError),
             "main": main,
@@ -192,6 +193,7 @@ class CustomerEnrollmentMode(unittest.TestCase):
                     main.assert_called_once_with(
                         capture_delivery=False,
                         hosted_run_dir=None,
+                        quiltt_expected_origin=None,
                         email_lifecycle=lifecycle,
                         customer_enrollment_only=narrow,
                     )
