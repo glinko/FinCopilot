@@ -356,9 +356,11 @@ async def recurring_review(
     request: Request, principal: CurrentUser, tenant: SelectedTenant, value: SeriesWrite
 ) -> RecurringSeriesResponse:
     async with owner_operation(request, principal, tenant, value.query) as (context, selection):
-        return RecurringSeriesResponse.from_domain(
+        response = RecurringSeriesResponse.from_domain(
             await recurring_series.review(context, selection, value.id, value.decision)
         )
+        request.state.analytics_event = "recurring_" + value.decision.state
+        return response
 
 
 @router.post(
@@ -400,10 +402,13 @@ async def insights_page(
             evaluated_at=datetime.now(timezone.utc),
             profile=metric_profile(request),
         )
-        return InsightPageResponse(
+        response = InsightPageResponse(
             items=tuple(InsightResponse.from_domain(v) for v in result.items),
             next_cursor=result.next_cursor,
         )
+        if any(item.effective_state == "invalidated" for item in response.items):
+            request.state.analytics_event = "insight_invalidated"
+        return response
 
 
 @router.post("/insights/read", response_model=InsightResponse, operation_id="read_owner_insight")
@@ -411,7 +416,7 @@ async def insights_read(
     request: Request, principal: CurrentUser, tenant: SelectedTenant, value: ObjectRequest
 ) -> InsightResponse:
     async with owner_operation(request, principal, tenant, value.query) as (context, selection):
-        return InsightResponse.from_domain(
+        response = InsightResponse.from_domain(
             await insight_rules.get(
                 context,
                 selection,
@@ -420,6 +425,9 @@ async def insights_read(
                 profile=metric_profile(request),
             )
         )
+        if response.effective_state == "invalidated":
+            request.state.analytics_event = "insight_invalidated"
+        return response
 
 
 @router.post(
@@ -475,7 +483,7 @@ async def insights_refresh(
             clock is not None and set(clock.workspace_ids) != set(selection.query.workspace_ids)
         ):
             raise HTTPException(503)
-        return InsightsRefreshResponse.from_domain(
+        response = InsightsRefreshResponse.from_domain(
             await insight_rules.refresh(
                 context,
                 selection,
@@ -488,3 +496,6 @@ async def insights_refresh(
                 liquidity_calendar=clock,
             )
         )
+        if any(item.effective_state == "invalidated" for item in response.items):
+            request.state.analytics_event = "insight_invalidated"
+        return response

@@ -210,4 +210,6 @@ async def review(
         row = await economic.get(context, scope, value.id)
         await _snapshot(context, scope, selection, row.source_id, row.target_id)
         result = await economic.review(context, scope, value.id, value.decision)
-        return _response(selection, result)
+        response = _response(selection, result)
+        request.state.analytics_event = "relationship_" + value.decision.state
+        return response

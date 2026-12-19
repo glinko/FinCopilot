@@ -25,6 +25,7 @@ from fincopilot_api.analytics_read_context import AnalyticsReadContext, reader_s
 from fincopilot_api.analytics_scope import OwnerSelection, current_owner, digest, scalar
 from fincopilot_api.balance_analytics import ReportingCalendar
 from fincopilot_api.contracts import ApiModel, UtcDatetime
+from fincopilot_api.telemetry.events import CURRENT
 from fincopilot_api.tenancy import VerifiedTenantTransaction
 
 
@@ -345,10 +346,13 @@ async def _deliver(
     valid = evaluated_at is not None and value.content.get("profile_revision") == (
         profile.revision if profile else None
     )
+    age_seconds = None
     if evaluated_at is not None:
         aware(evaluated_at)
         captured_at = datetime.fromisoformat(value.content["evaluated_at"])
         valid = valid and evaluated_at >= captured_at
+        if valid:
+            age_seconds = (evaluated_at - captured_at).total_seconds()
     if valid and evaluated_at is not None:
         window = await economic_contributions.contributions(context, selection)
         readiness, _ = await income_cashflow._readiness(
@@ -373,6 +377,8 @@ async def _deliver(
             valid = bool(readiness) and all(
                 proof.comparison_eligible and not proof.missing_requirements for proof in readiness
             )
+    if valid and age_seconds is not None and (span := CURRENT.get()) is not None:
+        span.telemetry.projections.observe_age(age_seconds)
     return (
         value
         if valid

@@ -586,8 +586,41 @@ async def test_enrollment_revocation_and_reenrollment_never_resurrect_old_jobs(
         )
 
 
+def verify_attempt_lookup_plan(db, ledger, job):
+    """P2-23: probe retry-key access, without executing or timing a rebuild."""
+    verify_target(db, ledger)
+    # EXPLAIN on the PL/pgSQL wrapper hides its internal access path. Pin the
+    # inspected statement to the installed scheduler, never execute catalog SQL.
+    definition = db.scalar(
+        text(
+            "SELECT pg_get_functiondef("
+            "'worker.analytics_job_schedule(uuid,uuid,uuid,text,date)'::regprocedure)"
+        )
+    )
+    lookup = "FROM app.analytics_jobs WHERE grant_id=p_grant AND attempt_id=p_attempt FOR UPDATE"
+    assert "SELECT * INTO j " + lookup in " ".join(definition.split())
+    # Only an index capability probe: tiny fixture statistics can favor a
+    # sequential scan. Both this setting and the fixture transaction are local.
+    db.execute(text("SET LOCAL enable_seqscan=off"))
+    query = lookup.replace("p_grant", ":grant").replace("p_attempt", ":attempt")
+    plan = db.scalar(
+        text("EXPLAIN (FORMAT JSON, COSTS OFF) SELECT * " + query),
+        {"grant": job.grant_id, "attempt": job.attempt_id},
+    )[0]["Plan"]
+    # Do not serialize plans or their bound identifiers in evidence.
+    nodes = [plan]
+    keyed = False
+    while nodes:
+        node = nodes.pop()
+        nodes.extend(node.get("Plans", ()))
+        if node["Node Type"] in {"Index Scan", "Bitmap Index Scan"}:
+            condition = node.get("Index Cond", "")
+            keyed |= "grant_id =" in condition and "attempt_id =" in condition
+    assert keyed, "Analytics retry must have an index path for both key components"
+
+
 async def test_completed_metadata_is_idempotent_without_reopening_financial_reads(
-    ledger, analytics_service
+    ledger, analytics_service, migration_engine
 ):
     service = analytics_service
     enrollment = await enroll(ledger, service)
@@ -598,6 +631,17 @@ async def test_completed_metadata_is_idempotent_without_reopening_financial_read
         receipt = await authority.complete(context, "d" * 64)
     assert receipt.status == "completed" and receipt.generation == job.expected_generation
     assert receipt.job_id == job.job_id and receipt.principal_id == service.principal_id
+    with migration_engine.begin() as db:
+        verify_attempt_lookup_plan(db, ledger, job)
+    replay = await authority.schedule(
+        service.factory,
+        service.principal_id,
+        enrollment.grant_id,
+        job.attempt_id,
+        enrollment.policy_key,
+    )
+    assert replay.job_id == job.job_id and replay.status == "completed"
+    assert replay.expected_generation == job.expected_generation
     another_attempt = await authority.schedule(
         service.factory, service.principal_id, enrollment.grant_id, uuid4(), enrollment.policy_key
     )

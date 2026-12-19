@@ -9,7 +9,7 @@ from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from fincopilot_api.telemetry.events import emit_current, span
-from fincopilot_api.telemetry.metrics import Telemetry
+from fincopilot_api.telemetry.metrics import ANALYTICS_ROUTES, Telemetry
 
 PUBLIC_ERRORS: dict[int, tuple[str, str]] = {
     400: ("bad_request", "Request is invalid."),
@@ -53,6 +53,23 @@ class RequestContextMiddleware:
     def __init__(self, app: ASGIApp, telemetry: Telemetry) -> None:
         self.app = app
         self.telemetry = telemetry
+
+    def _analytics(self, scope: Scope, status: int, outcome: str, elapsed: float) -> None:
+        # Only the matched server route may select a fixed family. Never parse
+        # the incoming path, request body or serialized response for metrics.
+        operation_id = getattr(scope.get("route"), "operation_id", None)
+        if type(operation_id) is not str or operation_id not in ANALYTICS_ROUTES:
+            return
+        self.telemetry.analytics(ANALYTICS_ROUTES[operation_id], outcome, elapsed)
+        if status in (401, 403):
+            self.telemetry.analytics_event("denied")
+        if not 200 <= status < 300:
+            return
+        state = scope["state"]
+        if operation_id == "read_owner_readiness" and "analytics_readiness" in state:
+            self.telemetry.analytics_readiness(*state["analytics_readiness"])
+        if "analytics_event" in state:
+            self.telemetry.analytics_event(state["analytics_event"])
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
@@ -103,7 +120,14 @@ class RequestContextMiddleware:
                     else "server_error"
                 )
                 code = "ok" if status < 400 else PUBLIC_ERRORS.get(status, PUBLIC_ERRORS[500])[0]
-                self.telemetry.observe(operation, outcome, time.perf_counter() - started)
+                elapsed = time.perf_counter() - started
+                self.telemetry.observe(operation, outcome, elapsed)
+                try:
+                    self._analytics(scope, status, outcome, elapsed)
+                except Exception:
+                    emit_current(
+                        "collector", "collector_unavailable", "server_error", logging.ERROR
+                    )
                 emit_current(
                     operation, code, outcome, logging.ERROR if status >= 500 else logging.INFO
                 )

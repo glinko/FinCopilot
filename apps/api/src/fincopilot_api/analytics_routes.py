@@ -47,6 +47,7 @@ from fincopilot_api.business_projection_routes import recipient_operation
 from fincopilot_api.contracts import ApiModel, ErrorEnvelope
 from fincopilot_api.finance_routes import CurrentUser
 from fincopilot_api.financial_history import FinancialRecord
+from fincopilot_api.telemetry.metrics import freshness_signal
 from fincopilot_api.tenancy import VerifiedTenantTransaction
 from fincopilot_api.workspace_authorization import WorkspaceScope
 from fincopilot_api.workspace_routes import SelectedTenant
@@ -216,7 +217,9 @@ async def readiness(
             datetime.now(timezone.utc),
             profile=metric_profile(request),
         )
-        return ReadinessResponse.from_domain(result)
+        response = ReadinessResponse.from_domain(result)
+        request.state.analytics_readiness = (response.status, freshness_signal(response.groups))
+        return response
 
 
 @router.post(

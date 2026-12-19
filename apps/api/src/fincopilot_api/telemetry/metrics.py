@@ -1,11 +1,13 @@
 import logging
 import math
 import time
-from typing import Literal
+from collections.abc import Sequence
+from typing import Literal, Protocol
 
 from prometheus_client import CollectorRegistry, Counter, Gauge, Histogram, generate_latest
 
 from fincopilot_api.telemetry.events import OPERATIONS, OUTCOMES, emit
+from fincopilot_api.telemetry.projections import ProjectionMetrics
 
 DEPENDENCIES = frozenset({"database", "cache", "identity", "privacy", "broker", "worker"})
 QUEUES = frozenset(
@@ -26,10 +28,104 @@ QUEUES = frozenset(
 )
 
 
+ANALYTICS_ROUTES = {
+    "read_owner_spending": "spending",
+    "read_owner_cashflow": "cashflow",
+    "read_owner_balances": "balances",
+    "read_owner_trends": "trends",
+    "read_owner_readiness": "readiness",
+    "page_owner_analytics_evidence": "evidence",
+    "read_owner_metric_evidence": "evidence",
+    "resolve_owner_analytics_evidence": "evidence",
+    "read_recipient_analytics_summary": "recipient",
+    "page_recipient_analytics_evidence": "evidence",
+    "resolve_recipient_analytics_evidence": "evidence",
+    "read_owner_liquidity": "liquidity",
+    "read_owner_planning_calendar": "planning",
+    "list_owner_plans": "planning",
+    "read_owner_plan": "planning",
+    "read_owner_occurrence": "planning",
+    "page_owner_recurring": "recurring",
+    "read_owner_recurring": "recurring",
+    "review_owner_recurring": "recurring",
+    "refresh_owner_recurring": "recurring",
+    "page_owner_insights": "insights",
+    "read_owner_insight": "insights",
+    "refresh_owner_insights": "insights",
+    "page_owner_relationships": "relationships",
+    "read_owner_relationship": "relationships",
+    "review_owner_relationship": "relationships",
+    "query_staff_analysis_accounts": "staff",
+    "query_staff_analysis_transactions": "staff",
+}
+ANALYTICS_FAMILIES = frozenset(ANALYTICS_ROUTES.values())
+ANALYTICS_EVENTS = frozenset(
+    {
+        "denied",
+        "relationship_confirmed",
+        "relationship_rejected",
+        "recurring_confirmed",
+        "recurring_paused",
+        "recurring_dismissed",
+        "recurring_ended",
+        "insight_invalidated",
+    }
+)
+
+
+class _ReadinessGroup(Protocol):
+    @property
+    def missing_requirements(self) -> tuple[str, ...]: ...
+
+
+def freshness_signal(groups: Sequence[_ReadinessGroup]) -> str:
+    """Use only clock signals already established by the authorized evaluator.
+
+    Absence of a flag does not prove that data is current. Count one signal per
+    response, even when multiple groups share the same underlying source.
+    """
+    unknown = not groups
+    for group in groups:
+        for requirement in group.missing_requirements:
+            if requirement in ("fresh_balance_required", "fresh_history_required"):
+                return "stale"
+            if requirement in (
+                "metric_policy_unconfigured",
+                "authorized_accounts",
+                "balance_age_unconfigured",
+                "history_age_unconfigured",
+                "trusted_balance_clock",
+                "trusted_history_clock",
+            ):
+                unknown = True
+    return "unknown" if unknown else "not_flagged"
+
+
 class Telemetry:
     def __init__(self, service: Literal["api", "worker"]):
         self.service = service
         self.registry = CollectorRegistry()
+        self.projections = ProjectionMetrics(self.registry)
+        if service == "api":
+            self.analytics_duration = Histogram(
+                "fincopilot_analytics_duration_seconds",
+                "Analytics HTTP attempt time including authorization and response",
+                ("family", "outcome"),
+                buckets=(0.005, 0.025, 0.1, 0.25, 0.5, 1, 2, 5, 20, 60),
+                registry=self.registry,
+            )
+            self.analytics_readiness_count = Counter(
+                "fincopilot_analytics_readiness_total",
+                "Successful readiness responses by status and detected clock flags",
+                ("status", "freshness"),
+                registry=self.registry,
+            )
+            self.analytics_events = Counter(
+                "fincopilot_analytics_events_total",
+                "Analytics HTTP observations, including replays, not unique effects",
+                ("event",),
+                registry=self.registry,
+            )
         self.operations = Counter(
             "fincopilot_operations_total",
             "Observed technical attempts, not financial effects",
@@ -121,6 +217,46 @@ class Telemetry:
             self.consumers.labels(service).set(-1)
             for queue in QUEUES:
                 self.queues.labels(queue).set(-1)
+
+    def analytics(self, family: str, outcome: str, duration: float) -> None:
+        if (
+            self.service != "api"
+            or type(family) is not str
+            or family not in ANALYTICS_FAMILIES
+            or type(outcome) is not str
+            or outcome not in ("success", "redirect", "client_error", "server_error")
+            or type(duration) not in (float, int)
+            or duration < 0
+            or duration > 1e308
+            or not math.isfinite(duration)
+        ):
+            raise ValueError("Unsupported analytics measurement")
+        try:
+            self.analytics_duration.labels(family, outcome).observe(duration)
+        except Exception:
+            emit(self.service, "collector", "collector_unavailable", "server_error", logging.ERROR)
+
+    def analytics_readiness(self, status: str, freshness: str) -> None:
+        if (
+            self.service != "api"
+            or type(status) is not str
+            or status not in ("ready", "ready_with_warnings", "not_ready", "unknown")
+            or type(freshness) is not str
+            or freshness not in ("stale", "unknown", "not_flagged")
+        ):
+            raise ValueError("Unsupported readiness measurement")
+        try:
+            self.analytics_readiness_count.labels(status, freshness).inc()
+        except Exception:
+            emit(self.service, "collector", "collector_unavailable", "server_error", logging.ERROR)
+
+    def analytics_event(self, event: str) -> None:
+        if self.service != "api" or type(event) is not str or event not in ANALYTICS_EVENTS:
+            raise ValueError("Unsupported analytics event")
+        try:
+            self.analytics_events.labels(event).inc()
+        except Exception:
+            emit(self.service, "collector", "collector_unavailable", "server_error", logging.ERROR)
 
     def observe(self, operation: str, outcome: str, duration: float) -> None:
         if (

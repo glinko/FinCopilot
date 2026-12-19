@@ -9,8 +9,10 @@ from __future__ import annotations
 import asyncio
 import json
 import re
+import time
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Any, Literal
 from urllib.parse import urlsplit
 from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
@@ -35,6 +37,8 @@ from sqlalchemy.pool import NullPool
 
 from fincopilot_api import analytics_job_authority as authority
 from fincopilot_api.analytics_job_runner import AnalyticsJobPolicy, run_job
+from fincopilot_api.telemetry.events import CURRENT, span
+from fincopilot_api.telemetry.metrics import Telemetry
 from fincopilot_api.worker.app import make_exchange, make_queue, retry_delay
 from fincopilot_api.worker.store import TerminalFailure, TransientFailure
 
@@ -177,6 +181,9 @@ async def execute_hint_async(
             factory, config.principal_id, hint.grant_id, hint.job_id, hint.claim_id
         ) as context:
             receipt = await run_job(context, policy)
+        # Only a successfully exited transaction proves the rebuild committed.
+        if receipt.status == "completed":
+            _observe_lag(claimed.evaluated_at, receipt.completed_at)
         return receipt.status
     except FinancialConflict:
         raise TransientFailure("analytics_state_unavailable") from None
@@ -197,6 +204,19 @@ async def execute_hint_async(
         raise TerminalFailure("analytics_scope_denied") from None
     finally:
         await engine.dispose()
+
+
+def _observe_lag(evaluated: datetime, completed: datetime) -> None:
+    current = CURRENT.get()
+    if current is None or current.telemetry.service != "worker":
+        return
+    try:
+        seconds = (completed - evaluated).total_seconds()
+        if seconds >= 0:
+            current.telemetry.projections.lag.observe(seconds)
+    except Exception:
+        # A collector failure cannot make an already committed delivery retry.
+        return
 
 
 async def _mark_failure(
@@ -250,6 +270,8 @@ def create_analytics_worker(
 ) -> Celery:
     registered = _policies(policies)
     app = Celery("fincopilot-analytics-jobs", broker=config.broker_url, backend=None)
+    telemetry = Telemetry("worker")
+    app._telemetry = telemetry
     exchange = make_exchange("fincopilot.analytics_jobs", type="direct", durable=True)
     dead = make_exchange("fincopilot.analytics_jobs.failed", type="direct", durable=True)
     app.conf.update(
@@ -310,24 +332,42 @@ def create_analytics_worker(
 
     @app.task(bind=True, name=TASK, max_retries=3, shared=False)  # type: ignore[untyped-decorator]
     def consume(task: Any, envelope: object) -> None:
+        started = time.perf_counter()
+        outcome = "invalid"
         try:
-            hint = AnalyticsJobHint.parse(envelope)
-        except ValueError:
-            raise Ignore() from None
-        retries = task.request.retries
-        if type(retries) is not int or not 0 <= retries <= 3:
-            raise Ignore() from None
-        try:
-            execute_hint(config, hint, registered)
-        except (TransientFailure, SoftTimeLimitExceeded):
-            if retries >= 3:
-                _retire_exhausted(config, hint)
-                raise Reject("analytics_job_unavailable", requeue=False) from None
-            raise task.retry(
-                exc=TransientFailure("analytics_state_unavailable"), countdown=retry_delay(retries)
-            ) from None
-        except Exception:
-            raise Reject("analytics_job_denied", requeue=False) from None
+            try:
+                hint = AnalyticsJobHint.parse(envelope)
+            except ValueError:
+                raise Ignore() from None
+            retries = task.request.retries
+            if type(retries) is not int or not 0 <= retries <= 3:
+                raise Ignore() from None
+            outcome = "server_error"
+            try:
+                # No broker reference, principal or financial identifier enters a span.
+                with span(telemetry, uuid4()):
+                    result = execute_hint(config, hint, registered)
+                outcome = {
+                    "completed": "success",
+                    "duplicate": "duplicate",
+                    "superseded": "terminal",
+                    "suppressed": "terminal",
+                }.get(result, "unknown")
+            except (TransientFailure, SoftTimeLimitExceeded):
+                if retries >= 3:
+                    outcome = "terminal"
+                    _retire_exhausted(config, hint)
+                    raise Reject("analytics_job_unavailable", requeue=False) from None
+                outcome = "retry"
+                raise task.retry(
+                    exc=TransientFailure("analytics_state_unavailable"),
+                    countdown=retry_delay(retries),
+                ) from None
+            except Exception:
+                outcome = "terminal"
+                raise Reject("analytics_job_denied", requeue=False) from None
+        finally:
+            telemetry.observe("task", outcome, time.perf_counter() - started)
 
     app.finalize()
     for name in tuple(app.tasks):
