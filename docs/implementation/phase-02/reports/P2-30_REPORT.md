@@ -13,13 +13,13 @@ Implementation and tests 5f16c168133f80170c2e801fec7153623ed3b634.
 | Dedicated Connector settings | maintainer and published HTML | maintainer and published HTML |
 | Extended Transactions History | enabled, confirmed free in Sandbox | enabled, confirmed free in Sandbox |
 | Isolated Chrome registration to unchecked consent | passed | passed |
-| Vendor-hosted link | verified MX binding twice | verified Finicity binding |
+| Vendor-hosted link | verified MX binding three times | verified Finicity binding |
 | QMF-02/13 login, SDK exit, verified selection, import and second login | fresh login, verified selection and partial import | verified selection, import and replay |
 | QMF-03–12 canonical reads, amounts, replay, history, scope, recovery, outage, enrichment and overlap | 8 balances and 300 transactions, partial | 4 balances and 107 transactions unchanged on replay, lifecycle checks open |
 | QMF-14 notification, QMF-17 same-attempt fallback | not_run | not_run |
 | QMF-15 no disclosure | local checks only | local checks only |
 | QMF-16 upgrade and restore | unchanged P2-29 evidence | unchanged P2-29 evidence |
-| QMF-18 cleanup | three owned Profiles reconciled | one owned Profile reconciled |
+| QMF-18 cleanup | four owned Profiles reconciled | one owned Profile reconciled |
 
 USR-05-AC1–3, USR-06-AC1–3, USR-07-AC1–3 and USR-18-AC1–3
 remain open for full verification. No evidence of complete extended history,
@@ -421,3 +421,132 @@ Ruff check and format --check on Python changes since df877788,
 `scripts/review-sync.py` local generate (48 completed, P2-23 checkpoint),
 `python scripts/check_repository.py --syntax` and `git diff --check df877788`
 passed. No remote roadmap publication.
+
+## MX investigation and automatic routing · 2026-12-19
+
+Resumed on codex/p230-extended-sandbox from 2dbda42d, clean worktree.
+The previous hosted run had two distinct failures. A status read reached
+PostgreSQL's statement deadline. The independent worker stopped at a
+checkpoint with a generic transient code. The old record cannot attribute
+the worker failure to a particular provider response or database error.
+
+* 0a76a502 preserves a fixed category for private interrupted reads without
+  returning SQL, response bodies, URLs, headers, cursors or credentials.
+  SQL cancellation (57014) does not alone prove a statement timeout.
+  503 now observes Retry-After under the existing 429 bounds. Keep one
+  bounded reclaim of the same run, the original lease, consent, page and
+  time limits, and no automatic re-execution on uncertain outcomes.
+* Reproduced on the isolated Linux VM with real PostgreSQL and a synthetic
+  HTTP transport. At 2dbda42d plus a focused test, one account passed
+  13 pages of 25 rows and replay (49.63 s). With eight linked accounts
+  and activity on five, 325 rows committed but the first status returned
+  HTTP 503. The database reported statement timeout inside
+  provider_source_visible. The single-account test missed this regression.
+* a95dce6c materializes the authorized account set once in the same SQL
+  snapshot as transaction headers and exact versions. No privilege,
+  RLS, schema, consent or SQL deadline changes. With the corrected query
+  (script blob 180b168d), same 8/5 fixture, 13 pages, 325 rows, second
+  read unchanged, duplicate delivery idle and no timeout (49.74 s).
+  The isolated runner used 2dbda42d plus tests and the updated helper,
+  via a focused temporary launcher for
+  `python3 -u scripts/verify-backend.py --isolated-only --quiltt-origin-checks`,
+  only `test_explicit_owned_import_real_bff_worker_canonical_balances_and_current_consent[stable-MX]`.
+  Stopped-DB readiness 503, liveness 200, teardown verified. This is
+  functional regression coverage, not performance or hosted evidence.
+* No migrations. Revert the scoped changes only after reconciling
+  every pinned fixture. Doing so restores the previous timeout risk.
+
+### QMF-17
+
+The dedicated metadata verifier matched both enabled routes, required
+product, owned Sandbox and schema. [Quiltt's guide](https://www.quiltt.dev/connector/provider-fallback)
+distinguishes automatic redirection before a login loads from prompted
+recovery after login opens. SDK callbacks do not identify each attempted
+route. An importer outage, cancellation, wrong credentials, separate
+successful links or a repair cannot demonstrate automatic fallback.
+
+For a hosted receipt, obtain a synthetic institution eligible for MX and
+Finicity for this product, a controlled pre-login failure and a way for
+Quiltt to confirm both routes in one attempt. Pin the expected final
+origin and verify backend inventory, source and cleanup. Do not enable a
+different provider, disturb shared settings or substitute a new origin
+on an existing binding. No such dual-route fixture confirmed. QMF-17
+remains not_run.
+
+Proposed support question (not sent)
+
+> Can you provide a Sandbox institution supported by both MX and
+> Finicity for balances and transactions, and a supported procedure
+> that makes the first provider fail before login loads? How can we
+> verify both provider names in the same attempt without sharing bank
+> data or tokens? Does the Sandbox API-key introspection endpoint have
+> its own request limit or recommended cadence for paginated reads?
+
+### Hosted MX on a95dce6c
+
+* The original prepared intake at 0a76a502 was disposed unused before
+  changing revision. A busy verification lock on the first a95dce6c
+  launch left exactly the prepared intake and state, no Profile or
+  runtime. Rechecked ownership, revision and prepared state before launch.
+  `node artifacts/p230-sdk-ext.mjs` passed against the direct CDN.
+  The new Chrome journey used direct SDK loading, with the same CSP and
+  integrity checks and no intercepted script. Verified hosted login,
+  fresh sign-in, synthetic MX OAuth and backend selection. Broker not used.
+* `python -u artifacts/p230-interactive.py MX` exercised the owned
+  launcher above. Eight balances, 12 pages, 300 accepted, 300 created
+  on five accounts, zero issues, 29 days between observed dates.
+  Issued status after operation_unconfirmed. The browser returned
+  300 canonical transactions and exhausted=false. Guarded read-only SQL
+  matched 300 current versions with source amount, date, workspace,
+  currency and exponent. No PostgreSQL statement timeout observed.
+* The metered worker history proved the stop occurred **before** the
+  next bank page. The last successful bank_page was followed by two
+  transient environment_check events, six seconds apart. Twelve bank
+  pages succeeded and none failed. The profile client verifies the
+  configured environment through the auth API before each page.
+  This explains the observed checkpoint stop on this attempt. Neither
+  HTTP 429 nor a specific upstream fault is established. The preceding
+  hosted attempt did not retain this breakdown. No blind retry or
+  additional worker delivery. No confirmed end of history or replay.
+* Initial cleanup returned pending, operator exit 1. The journal had a
+  known Profile and one delete attempt. `python -u artifacts/p230-start-hosted.py MX --cleanup`
+  returned cleanup_complete and exit 0. No second DELETE. Rechecked
+  zero matching containers, no owned run directory and six healthy
+  shared review services.
+* f36c4de5 spaces MX page starts by at least five seconds in the private
+  fixture, outside any lease. This is a conservative local pacing choice.
+  Recheck expiry and the immutable descriptor after waiting. Keep the
+  20 attempts, 120 seconds, per-page environment check, inventory
+  and consent controls unchanged. Profile transport distinguishes 429,
+  service and network failures, honoring valid Retry-After on 5xx.
+  Do not assume this resolves a real upstream interruption.
+
+### Checks
+
+Windows API venv with API and domain source roots on PYTHONPATH.
+`python -m pytest -q -p no:cacheprovider --tb=line tests/repository/test_quiltt_hosted_carrier.py tests/repository/test_quiltt_hosted_fixture.py tests/repository/test_quiltt_hosted_import_carrier.py tests/repository/test_quiltt_hosted_import.py tests/backend/unit/test_quiltt_client.py tests/backend/unit/test_quiltt_capabilities.py tests/backend/unit/test_initial_sync.py tests/backend/unit/test_quiltt_origin_runtime.py tests/backend/unit/test_quiltt_unapproved_origins.py tests/backend/unit/test_profile_client.py`
+passed 625 tests and 44 subtests (exit 0). Earlier run excluding
+test_profile_client.py passed 593 tests plus 44 subtests at a95dce6c.
+`python scripts/verify-quiltt-capabilities.py --private-directory <private> --connector-file <selection>`
+passed with the source roots set. The initial invocation without the
+source roots failed at import before any request.
+
+At f36c4de5, `ruff check --no-cache` and `ruff format --check --no-cache`
+on all Python changes from 2dbda42d, `python -m mypy` on the three
+changed API modules with MYPYPATH set to the same roots,
+`python scripts/export-openapi.py --check`,
+`pnpm --filter @fincopilot/api-client run check:generated`,
+local `scripts/review-sync.py` generate (48, P2-23),
+`python scripts/check_repository.py --syntax` and `git diff --check 2dbda42d`
+passed, exit 0. No deployment or remote roadmap sync.
+
+Focused rerun against f36c4de5 (file hashes verified in the isolated
+overlay) passed the same stable-MX 8/5 case in 144.17 seconds across
+both deliveries. Bank responses were simulated. After the hosted run,
+six individually verified nonshared, reclaimable API/web build cache
+records from this task were removed for disk headroom. No shared volume,
+image or service was removed.
+
+P2-30 remains in progress. Next verify paced reads via fresh MX OAuth
+and obtain QMF-17 route evidence. No direct Plaid, load testing or
+change of the active review portal.
