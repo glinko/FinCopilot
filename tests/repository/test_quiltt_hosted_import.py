@@ -305,7 +305,18 @@ def owner_flow(monkeypatch, enabled):
             return SimpleNamespace(
                 one=lambda: ("development", "synthetic", "fincopilot-dev", NONCE)
             )
-        assert "FROM app.transactions" in sql
+        assert "WITH headers AS MATERIALIZED" in sql
+        assert "t.tenant_id=:tenant AND t.source_workspace_id=:workspace" in sql
+        assert "tenant_id=:tenant AND binding_id=:binding" in sql
+        assert "v.source_workspace_id=t.source_workspace_id" in sql
+        assert "v.transaction_id=t.id AND v.revision=t.source_revision" in sql
+        assert sql.index("ORDER BY t.id LIMIT :limit") < sql.index("LEFT JOIN LATERAL")
+        assert parameters == {
+            "tenant": UUID(value["tenant_id"]),
+            "workspace": UUID(value["workspace_id"]),
+            "binding": UUID(value["binding_id"]),
+            "limit": MODULE.MAX_ROWS + 1,
+        }
         return SimpleNamespace(all=lambda: flow.rows)
 
     async def scalar(query, parameters):
@@ -511,6 +522,24 @@ async def test_explicit_second_read_uses_second_fixed_key_and_preserves_private_
         assert not (await client.get(MODULE.PREFIX + "/status")).json()[
             "canonical_second_read_unchanged"
         ]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("invalid", ["missing_version", "overflow"])
+async def test_partial_canonical_snapshot_cannot_authorize_replay(owner_flow, invalid):
+    flow = owner_flow
+    async with httpx2.AsyncClient(
+        transport=httpx2.ASGITransport(flow.app), base_url="http://localhost:13000"
+    ) as client:
+        assert (await client.post(MODULE.PREFIX + "/initial", json={})).status_code == 200
+        flow.states[UUID(uid(51))] = "complete"
+        if invalid == "missing_version":
+            flow.rows.append((UUID(uid(41)), 1, *([None] * 9)))
+        else:
+            flow.rows *= MODULE.MAX_ROWS + 1
+        assert (await client.get(MODULE.PREFIX + "/status")).status_code == 404
+        assert (await client.post(MODULE.PREFIX + "/replay", json={})).status_code == 409
+        assert flow.calls.count("provider_read") == 1
 
 
 @pytest.mark.asyncio

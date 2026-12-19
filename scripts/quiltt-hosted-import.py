@@ -661,25 +661,47 @@ class HostedImport:
                             },
                         }
                     )
+                # Keep one statement snapshot. Bound RLS-visible headers first, then
+                # probe each current version by workspace, transaction and revision.
+                # OFFSET 0 prevents flattening the indexed lateral lookup.
                 rows = (
                     await context.session.execute(
-                        text(
-                            "SELECT t.id,t.source_revision,v.amount_minor,v.source_amount_minor,v.source_sign,"
-                            "v.currency,v.currency_exponent,v.transaction_date,v.status,v.merchant_name,v.provider_category "
-                            "FROM app.transactions t JOIN app.transaction_versions v ON v.tenant_id=t.tenant_id "
-                            "AND v.transaction_id=t.id AND v.revision=t.source_revision "
-                            "WHERE t.tenant_id=:tenant AND t.account_id IN "
-                            "(SELECT account_id FROM app.account_external_refs WHERE tenant_id=:tenant AND binding_id=:binding) "
-                            "ORDER BY t.id LIMIT :limit"
-                        ),
+                        text("""
+                            WITH headers AS MATERIALIZED (
+                                SELECT t.id,t.tenant_id,t.source_workspace_id,t.source_revision
+                                FROM app.transactions t
+                                WHERE t.tenant_id=:tenant AND t.source_workspace_id=:workspace
+                                  AND t.account_id IN (
+                                      SELECT account_id FROM app.account_external_refs
+                                      WHERE tenant_id=:tenant AND binding_id=:binding
+                                  )
+                                ORDER BY t.id LIMIT :limit
+                            )
+                            SELECT t.id,t.source_revision,v.amount_minor,v.source_amount_minor,
+                                   v.source_sign,v.currency,v.currency_exponent,v.transaction_date,
+                                   v.status,v.merchant_name,v.provider_category
+                            FROM headers t LEFT JOIN LATERAL (
+                                SELECT v.amount_minor,v.source_amount_minor,v.source_sign,
+                                       v.currency,v.currency_exponent,v.transaction_date,v.status,
+                                       v.merchant_name,v.provider_category
+                                FROM app.transaction_versions v
+                                WHERE v.tenant_id=t.tenant_id
+                                  AND v.source_workspace_id=t.source_workspace_id
+                                  AND v.transaction_id=t.id AND v.revision=t.source_revision
+                                OFFSET 0
+                            ) v ON true ORDER BY t.id
+                        """),
                         {
                             "tenant": UUID(config["tenant_id"]),
+                            "workspace": UUID(config["workspace_id"]),
                             "binding": UUID(config["binding_id"]),
                             "limit": MAX_ROWS + 1,
                         },
                     )
                 ).all()
-                require(len(rows) <= MAX_ROWS)
+                # amount_minor is NOT NULL. A missing/hidden current revision
+                # invalidates the entire receipt instead of shortening the read.
+                require(len(rows) <= MAX_ROWS and all(row[2] is not None for row in rows))
                 fingerprint = hashlib.sha256(
                     json.dumps([tuple(row) for row in rows], default=str).encode()
                 ).digest()
