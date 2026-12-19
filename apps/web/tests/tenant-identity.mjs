@@ -682,6 +682,90 @@ async function signIn(c, username = "demo", password = input.password) {
     .waitFor();
   return { page: p, callback };
 }
+async function freshDashboard(principal, a, suffix) {
+  stage = "P2-17 fresh dashboard principal browser context";
+  const dashboardContext = await context();
+  const dashboardPage = await dashboardContext.newPage();
+  stage = "P2-17 fresh dashboard principal OIDC registration page";
+  await dashboardPage.goto(origin + "/api/auth/login?mode=register");
+  for (const [fieldIndex, [id, value]] of [
+    ["username", input.username + suffix],
+    ["email", input.username + suffix + "@example.invalid"],
+    ["firstName", "Synthetic"],
+    ["lastName", "Context Owner"],
+    ["password", input.registration_password],
+    ["password-confirm", input.registration_password],
+  ].entries()) {
+    stage = "P2-17 fresh dashboard registration field index " + fieldIndex;
+    if (await dashboardPage.locator("#" + id).count())
+      await dashboardPage.locator("#" + id).fill(value);
+  }
+  stage = "P2-17 fresh dashboard principal registration submit";
+  await dashboardPage.locator('input[type="submit"]').click();
+  stage = "P2-17 fresh dashboard principal actual OIDC callback";
+  await dashboardPage.waitForURL(origin + "/today", { timeout: 15000 });
+  stage = "P2-17 fresh dashboard principal has no organization";
+  await dashboardPage
+    .getByRole("heading", { name: "No organization access yet", exact: true })
+    .waitFor();
+  const dashboardIdentity = await session(dashboardPage);
+  stage = "P2-17 fresh dashboard principal no implicit enrollment";
+  require(
+    dashboardIdentity.user.id !== principal &&
+      dashboardIdentity.active_tenant === null &&
+      (await api(dashboardPage, "/api/v1/tenants")).data.items.length === 0,
+  );
+  stage = "P2-17 fresh dashboard principal default preference";
+  const dashboardDefault = await api(
+    dashboardPage,
+    "/api/v1/users/me/presentation",
+  );
+  stage = "P2-17 fresh dashboard principal actual Modern default";
+  require(
+    dashboardDefault.status === 200 &&
+      dashboardDefault.data.choice === null &&
+      dashboardDefault.data.revision === 0 &&
+      dashboardDefault.data.default_mode === "MODERN" &&
+      dashboardDefault.data.effective_mode === "MODERN" &&
+      dashboardDefault.data.modern_available === true &&
+      dashboardDefault.data.principal_id === dashboardIdentity.user.id,
+  );
+  stage = "P2-17 fresh dashboard principal explicit tenant user enrollment";
+  control("enroll_context_member", { member: dashboardIdentity.user.id });
+  stage = "P2-17 fresh dashboard principal chooses existing tenant";
+  await dashboardPage.reload();
+  const dashboardSession = await choose(dashboardPage, a);
+  stage = "P2-17 fresh dashboard principal empty Owner catalogue response";
+  const emptyDashboardSpaces = await api(
+    dashboardPage,
+    "/api/v1/workspaces?limit=100",
+    { headers: proofs(dashboardSession, a) },
+  );
+  stage = "P2-17 fresh dashboard principal empty Owner inventory";
+  require(
+    emptyDashboardSpaces.status === 200 &&
+      emptyDashboardSpaces.data.items.length === 0 &&
+      emptyDashboardSpaces.data.has_more === false,
+  );
+  stage = "P2-17 fresh dashboard principal actual Modern navigation";
+  await dashboardPage
+    .getByRole("navigation", { name: "Modern perspectives", exact: true })
+    .waitFor();
+  stage = "P2-17 fresh dashboard principal ready Activate button";
+  await dashboardPage.waitForFunction(() => {
+    const button = Array.from(document.querySelectorAll("button")).find(
+      (button) => button.textContent === "Activate synthetic demo",
+    );
+    return button && !button.disabled;
+  });
+  stage = "P2-17 fresh dashboard principal no existing active demo control";
+  require(
+    (await dashboardPage
+      .getByRole("button", { name: "Reset this dataset", exact: true })
+      .count()) === 0,
+  );
+  return { dashboardContext, dashboardPage };
+}
 browserRun: try {
   const address = await startProxy();
   browser = await chromium.launch({
@@ -961,6 +1045,37 @@ browserRun: try {
   require(items.length === 2);
   const a = items.find((t) => t.slug === "fincopilot").id,
     b = items.find((t) => t.slug === "harbor-review").id;
+  if (input.demo_matrix === true) {
+    const { verifyDemoMatrix } = await import("./demo-matrix.mjs");
+    await c.close();
+    const rows = [];
+    for (const [index, persona] of input.personas.entries()) {
+      const { dashboardContext, dashboardPage } = await freshDashboard(
+        principal,
+        a,
+        "-matrix-" + index,
+      );
+      try {
+        const result = await verifyDemoMatrix(dashboardPage, {
+          stage: (value) => {
+            stage = value;
+          },
+          origin,
+          api,
+          session,
+          proofs,
+          tenant: a,
+          persona,
+        });
+        rows.push(...result);
+        require(serverFailures.length === 0 && clientErrors.length === 0);
+      } finally {
+        await dashboardContext.close();
+      }
+    }
+    process.stdout.write(JSON.stringify({ demo_matrix: rows }));
+    break browserRun;
+  }
   let publicBrandEvidence;
   if (input.public_brand === true) {
     publicBrandEvidence = await verifyPublicBrand({
@@ -2553,86 +2668,10 @@ browserRun: try {
   // The original Owner intentionally retains a revoked manual source. Its
   // Unified scope must keep failing closed; do not regrant that consent to make
   // a positive dashboard scenario pass. Use another actual synthetic principal.
-  stage = "P2-17 fresh dashboard principal browser context";
-  const dashboardContext = await context();
-  const dashboardPage = await dashboardContext.newPage();
-  stage = "P2-17 fresh dashboard principal OIDC registration page";
-  await dashboardPage.goto(origin + "/api/auth/login?mode=register");
-  for (const [fieldIndex, [id, value]] of [
-    ["username", input.username + "-contexts"],
-    ["email", input.username + "-contexts@example.invalid"],
-    ["firstName", "Synthetic"],
-    ["lastName", "Context Owner"],
-    ["password", input.registration_password],
-    ["password-confirm", input.registration_password],
-  ].entries()) {
-    stage = "P2-17 fresh dashboard registration field index " + fieldIndex;
-    if (await dashboardPage.locator("#" + id).count())
-      await dashboardPage.locator("#" + id).fill(value);
-  }
-  stage = "P2-17 fresh dashboard principal registration submit";
-  await dashboardPage.locator('input[type="submit"]').click();
-  stage = "P2-17 fresh dashboard principal actual OIDC callback";
-  await dashboardPage.waitForURL(origin + "/today", { timeout: 15000 });
-  stage = "P2-17 fresh dashboard principal has no organization";
-  await dashboardPage
-    .getByRole("heading", { name: "No organization access yet", exact: true })
-    .waitFor();
-  const dashboardIdentity = await session(dashboardPage);
-  stage = "P2-17 fresh dashboard principal no implicit enrollment";
-  require(
-    dashboardIdentity.user.id !== principal &&
-      dashboardIdentity.active_tenant === null &&
-      (await api(dashboardPage, "/api/v1/tenants")).data.items.length === 0,
-  );
-  stage = "P2-17 fresh dashboard principal default preference";
-  const dashboardDefault = await api(
-    dashboardPage,
-    "/api/v1/users/me/presentation",
-  );
-  stage = "P2-17 fresh dashboard principal actual Modern default";
-  require(
-    dashboardDefault.status === 200 &&
-      dashboardDefault.data.choice === null &&
-      dashboardDefault.data.revision === 0 &&
-      dashboardDefault.data.default_mode === "MODERN" &&
-      dashboardDefault.data.effective_mode === "MODERN" &&
-      dashboardDefault.data.modern_available === true &&
-      dashboardDefault.data.principal_id === dashboardIdentity.user.id,
-  );
-  stage = "P2-17 fresh dashboard principal explicit tenant user enrollment";
-  control("enroll_context_member", { member: dashboardIdentity.user.id });
-  stage = "P2-17 fresh dashboard principal chooses existing tenant";
-  await dashboardPage.reload();
-  const dashboardSession = await choose(dashboardPage, a);
-  stage = "P2-17 fresh dashboard principal empty Owner catalogue response";
-  const emptyDashboardSpaces = await api(
-    dashboardPage,
-    "/api/v1/workspaces?limit=100",
-    { headers: proofs(dashboardSession, a) },
-  );
-  stage = "P2-17 fresh dashboard principal empty Owner inventory";
-  require(
-    emptyDashboardSpaces.status === 200 &&
-      emptyDashboardSpaces.data.items.length === 0 &&
-      emptyDashboardSpaces.data.has_more === false,
-  );
-  stage = "P2-17 fresh dashboard principal actual Modern navigation";
-  await dashboardPage
-    .getByRole("navigation", { name: "Modern perspectives", exact: true })
-    .waitFor();
-  stage = "P2-17 fresh dashboard principal ready Activate button";
-  await dashboardPage.waitForFunction(() => {
-    const button = Array.from(document.querySelectorAll("button")).find(
-      (button) => button.textContent === "Activate synthetic demo",
-    );
-    return button && !button.disabled;
-  });
-  stage = "P2-17 fresh dashboard principal no existing active demo control";
-  require(
-    (await dashboardPage
-      .getByRole("button", { name: "Reset this dataset", exact: true })
-      .count()) === 0,
+  const { dashboardContext, dashboardPage } = await freshDashboard(
+    principal,
+    a,
+    "-contexts",
   );
   stage = "P2-17 fresh principal selects Multiple businesses profile";
   await dashboardPage
@@ -3143,6 +3182,13 @@ browserRun: try {
       (clientErrors[0] ?? "none") +
       " server " +
       serverFailures.length;
+  }
+  if (input.demo_matrix && stage.startsWith("P2-24")) {
+    const where =
+      /(?:demo-matrix|financial-accessibility)\.mjs:(\d{1,5}):/.exec(
+        error?.stack ?? "",
+      );
+    stage += " line " + (where?.[1] ?? "unknown");
   }
   process.stderr.write(identityFailureLine(stage, lastHttp, error));
   process.exitCode = 1;

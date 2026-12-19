@@ -403,14 +403,14 @@ it.each([404, 409])(
   },
 );
 
-function presentationGateway() {
+function presentationGateway(mode: "CLASSIC" | "MODERN" = "CLASSIC") {
   let preference: PresentationPreference = {
     principal_id: tenant.actor,
     choice: null,
     revision: 0,
     updated_at: null,
-    default_mode: "CLASSIC",
-    effective_mode: "CLASSIC",
+    default_mode: mode,
+    effective_mode: mode,
     modern_available: true,
     fallback_reason: null,
     rollout_revision: 1,
@@ -652,3 +652,80 @@ it("a held prior evidence409 fences both comparison periods and retry cannot res
   await act(async () => recover(trends()));
   await screen.findByRole("table", { name: "Period changes · USD" });
 });
+
+it.each(["CLASSIC", "MODERN"] as const)(
+  "%s exposes equivalent chart and table evidence by keyboard and removes stale values",
+  async (mode) => {
+    const user = userEvent.setup();
+    render(
+      <PresentationProvider gateway={presentationGateway(mode)}>
+        <PresentationSwitcher />
+        <UnderstandDashboard />
+      </PresentationProvider>,
+    );
+    const selector = screen.getByRole("combobox", { name: "View" });
+    await waitFor(() => expect(selector).toBeEnabled());
+    expect(selector).toHaveValue(mode);
+    const chart = await screen.findByRole("group", {
+      name: "Observed category spending · USD",
+    });
+    const table = screen.getByRole("table", {
+      name: "Exact category spending values · USD",
+    });
+    const scroll = screen.getByRole("region", {
+      name: "category spending table · USD",
+    });
+    const row = within(table).getByRole("rowheader", { name: "food" });
+    expect(row).toHaveAttribute("scope", "row");
+    for (const label of ["Gross purchases", "Refunds", "Net", "Transactions"]) {
+      expect(
+        within(table).getByRole("columnheader", { name: label }),
+      ).toHaveAttribute("scope", "col");
+    }
+    const exact = within(table).getByRole("row", { name: /food/ });
+    expect(
+      within(exact).getByRole("cell", { name: "120.00 USD" }),
+    ).toBeVisible();
+    expect(within(chart).getByText("120.00 USD")).toBeVisible();
+    const trigger = within(chart).getByRole("button", { name: "food" });
+    trigger.focus();
+    for (const [index, button] of [
+      trigger,
+      within(row).getByRole("button", { name: "food" }),
+    ].entries()) {
+      if (index === 1) {
+        scroll.focus();
+        await user.tab();
+      }
+      expect(button).toHaveFocus();
+      await user.keyboard("{Enter}");
+      const panel = await screen.findByRole("region", {
+        name: "food · Contribution evidence",
+      });
+      const heading = within(panel).getByRole("heading", {
+        name: "food · Contribution evidence",
+      });
+      await waitFor(() => expect(heading).toHaveFocus());
+      await waitFor(() => expect(panel).toHaveAttribute("aria-busy", "false"));
+      expect(calls.evidence.mock.calls[index][3]).toEqual([PURCHASE, REFUND]);
+      expect(calls.evidence.mock.calls[index][2].source_revision).toBe(
+        report().source_revision,
+      );
+      await user.tab();
+      expect(
+        within(panel).getByRole("button", { name: "Close evidence" }),
+      ).toHaveFocus();
+      await user.keyboard("{Enter}");
+      expect(button).toHaveFocus();
+    }
+    calls.evidence.mockRejectedValueOnce(new WorkspaceError(409));
+    await user.keyboard("{Enter}");
+    const alert = await screen.findByRole("alert");
+    expect(
+      within(alert).getByRole("button", { name: "Reload report" }),
+    ).toBeEnabled();
+    expect(table).not.toBeInTheDocument();
+    expect(chart).not.toBeInTheDocument();
+    expect(screen.queryByText("120.00 USD")).not.toBeInTheDocument();
+  },
+);

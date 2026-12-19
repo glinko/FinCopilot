@@ -6,6 +6,10 @@ import {
   ReviewRecurring,
   ReviewRelationships,
 } from "@/components/review-inbox";
+import {
+  PresentationProvider,
+  PresentationSwitcher,
+} from "@/components/presentation-provider";
 import { WorkspaceError } from "@/lib/workspaces";
 import {
   tenant,
@@ -571,3 +575,144 @@ it("does not present an unavailable recurring source as an empty list", async ()
     screen.getByRole("button", { name: "Retry recurring patterns" }),
   ).toBeVisible();
 });
+
+async function renderReviewMode(
+  mode: "CLASSIC" | "MODERN",
+  children: React.ReactNode,
+) {
+  const gateway = {
+    read: vi.fn(async () => ({
+      principal_id: tenant.actor,
+      choice: null,
+      revision: 0,
+      updated_at: null,
+      default_mode: mode,
+      effective_mode: mode,
+      modern_available: true,
+      fallback_reason: null,
+      rollout_revision: 1,
+      contract_version: "presentation-v1" as const,
+    })),
+    write: vi.fn(),
+  };
+  render(
+    <PresentationProvider gateway={gateway}>
+      <PresentationSwitcher />
+      {children}
+    </PresentationProvider>,
+  );
+  const selector = screen.getByRole("combobox", { name: "View" });
+  await waitFor(() => expect(selector).toBeEnabled());
+  expect(selector).toHaveValue(mode);
+}
+
+it.each(["CLASSIC", "MODERN"] as const)(
+  "%s names the recurring evidence and requires keyboard confirmation before save",
+  async (mode) => {
+    const user = userEvent.setup();
+    await renderReviewMode(mode, <ReviewRecurring context={context} />);
+    const trigger = await screen.findByRole("button", {
+      name: "Review pattern Synthetic monthly service",
+      expanded: false,
+    });
+    await user.tab();
+    await user.tab();
+    expect(trigger).toHaveFocus();
+    await user.keyboard("{Enter}");
+    const detail = await screen.findByRole("region", {
+      name: "Recurring evidence and decision",
+    });
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    const confirm = within(detail).getByRole("checkbox", {
+      name: /I confirm this recurring decision/,
+    });
+    const save = within(detail).getByRole("button", {
+      name: "Save recurring decision",
+    });
+    expect(save).toBeDisabled();
+    for (let i = 0; i < 16 && document.activeElement !== confirm; i++)
+      await user.tab();
+    expect(confirm).toHaveFocus();
+    await user.keyboard(" ");
+    expect(confirm).toBeChecked();
+    expect(f.writeSeries).not.toHaveBeenCalled();
+    await user.tab();
+    expect(save).toHaveFocus();
+    await user.keyboard("{Enter}");
+    await waitFor(() => expect(f.writeSeries).toHaveBeenCalledOnce());
+  },
+);
+
+it.each(["CLASSIC", "MODERN"] as const)(
+  "%s announces loading and failure before a keyboard retry returns a bounded empty window",
+  async (mode) => {
+    const user = userEvent.setup();
+    let fail!: (reason: Error) => void;
+    f.recurring
+      .mockImplementationOnce(
+        () =>
+          new Promise((_, reject) => {
+            fail = reject;
+          }),
+      )
+      .mockResolvedValueOnce({ items: [], next_cursor: null });
+    await renderReviewMode(mode, <ReviewRecurring context={context} />);
+    const region = within(
+      screen.getByRole("region", { name: "Recurring patterns" }),
+    );
+    expect(region.getByRole("status")).toHaveTextContent(
+      "Loading stored recurring patterns",
+    );
+    await act(async () => fail(new WorkspaceError(503)));
+    const alert = await region.findByRole("alert");
+    expect(
+      region.queryByText(/No stored recurring patterns/),
+    ).not.toBeInTheDocument();
+    await user.tab();
+    await user.tab();
+    expect(
+      within(alert).getByRole("button", { name: "Retry recurring patterns" }),
+    ).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(
+      await region.findByText(/No stored recurring patterns/),
+    ).toBeVisible();
+    expect(
+      region.getByText(/recurring coverage is not established/),
+    ).toBeVisible();
+    expect(region.queryByRole("alert")).not.toBeInTheDocument();
+    expect(f.writeSeries).not.toHaveBeenCalled();
+  },
+);
+
+it.each(["CLASSIC", "MODERN"] as const)(
+  "%s announces review revocation and removes focused private details",
+  async (mode) => {
+    const user = userEvent.setup();
+    await renderReviewMode(mode, <ReviewInbox />);
+    const trigger = await screen.findByRole("button", {
+      name: "Review pattern Synthetic monthly service",
+    });
+    trigger.focus();
+    await user.keyboard("{Enter}");
+    const panel = await screen.findByRole("region", {
+      name: "Recurring evidence and decision",
+    });
+    within(panel).getByRole("combobox", { name: "Recurring decision" }).focus();
+    const denied = f.legacy.at(-1)!.denied!;
+    act(() => denied());
+    const alert = await screen.findByRole("alert");
+    expect(
+      within(alert).getByRole("heading", { name: "Review access unavailable" }),
+    ).toBeVisible();
+    expect(
+      within(alert).getByRole("button", { name: "Reload current review" }),
+    ).toBeEnabled();
+    expect(panel).not.toBeInTheDocument();
+    expect(trigger).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Synthetic monthly service"),
+    ).not.toBeInTheDocument();
+    expect(f.writeSeries).not.toHaveBeenCalled();
+  },
+);

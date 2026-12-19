@@ -747,6 +747,26 @@ def validated_email_lifecycle_summary(value):
     return value
 
 
+DEMO_CONTEXTS = {
+    "salaried": ["personal", "unified"],
+    "family": ["household", "personal", "personal", "unified"],
+    "freelancer": ["business", "personal", "unified"],
+    "small_business": ["business", "personal", "unified"],
+    "financial_stress": ["personal", "unified"],
+    "multiple_businesses": ["business", "business", "personal", "unified"],
+}
+
+
+def validate_demo_matrix(summary):
+    required = [
+        {"persona": persona, "mode": mode, "contexts": contexts}
+        for persona, contexts in DEMO_CONTEXTS.items()
+        for mode in ("MODERN", "CLASSIC")
+    ]
+    if summary != {"demo_matrix": required}:
+        raise S.StackError("Incomplete synthetic presentation matrix")
+
+
 def browser_suite_timeout(capture_delivery, email_lifecycle, customer_enrollment_only):
     # Only the combined recovery, rollback and contact suite includes all
     # sequential issuer checks. Individual browser, SQL and issuer limits stay fixed.
@@ -1516,7 +1536,24 @@ def main(
     social=None,
     platform_registry=False,
     quiltt_expected_origin=None,
+    demo_matrix=False,
 ):
+    if type(demo_matrix) is not bool or (
+        demo_matrix
+        and (
+            platform_registry
+            or capture_delivery
+            or email_lifecycle
+            or customer_enrollment_only
+            or phone_lifecycle
+            or action_expiry
+            or broker_lifecycle
+            or social is not None
+            or hosted_run_dir is not None
+            or quiltt_expected_origin is not None
+        )
+    ):
+        raise S.StackError("Synthetic demo matrix requires a separate disposable run")
     if quiltt_expected_origin is not None and hosted_run_dir is None:
         raise S.StackError("Expected origin requires an owned hosted run")
     if type(platform_registry) is not bool or (
@@ -2540,7 +2577,7 @@ print('ok')
             diagnostic_dir = Path(
                 tempfile.mkdtemp(
                     prefix="p21727-synthetic-ui-",
-                    dir=private if platform_registry else private.parent,
+                    dir=private if platform_registry or demo_matrix else private.parent,
                 )
             )
             diagnostic_dir.chmod(0o700)
@@ -2601,6 +2638,29 @@ print('ok')
                     timeout=seconds,
                 )
 
+            if demo_matrix:
+                result = browser_run(
+                    {
+                        **payload,
+                        "demo_matrix": True,
+                        "personas": list(DEMO_CONTEXTS),
+                        "public_brand": False,
+                    },
+                    1800,
+                )
+                if result.returncode:
+                    marker = re.search(
+                        r"(?m)^Tenant identity check failed at: (P2-24 [a-zA-Z0-9 /-]{1,120}) last HTTP",
+                        result.stderr,
+                    )
+                    print("Matrix stage: " + (marker[1] if marker else "browser"), flush=True)
+                    raise S.StackError("Isolated demo matrix failed")
+                validate_demo_matrix(json.loads(result.stdout))
+                print(
+                    "PASS six personas in both presentations and all 36 context selections",
+                    flush=True,
+                )
+                return
             if platform_registry:
                 result = browser_run(
                     {
@@ -3044,7 +3104,10 @@ if __name__ == "__main__":
     parser.add_argument("--social-google", dest="social", action="store_const", const="google")
     parser.add_argument("--social-facebook", dest="social", action="store_const", const="facebook")
     parser.add_argument("--platform-registry", action="store_true", help="Isolated P2-48 registry")
+    parser.add_argument("--demo-matrix", action="store_true", help="Isolated P2-24 financial views")
     arguments = parser.parse_args()
+    if arguments.demo_matrix and len(sys.argv) != 2:
+        parser.error("Select demo matrix alone")
     if arguments.quiltt_expected_origin is not None and arguments.quiltt_hosted_run_dir is None:
         parser.error("--quiltt-expected-origin requires --quiltt-hosted-run-dir")
     if arguments.platform_registry and len(sys.argv) != 2:
@@ -3080,7 +3143,9 @@ if __name__ == "__main__":
                 raise S.StackError(
                     "Another verification run owns the compact-VM resource lock."
                 ) from None
-            if arguments.platform_registry:
+            if arguments.demo_matrix:
+                main(demo_matrix=True)
+            elif arguments.platform_registry:
                 main(platform_registry=True)
             elif arguments.social:
                 main(social=arguments.social)
