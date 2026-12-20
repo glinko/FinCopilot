@@ -13,13 +13,13 @@ Implementation and tests 5f16c168133f80170c2e801fec7153623ed3b634.
 | Dedicated Connector settings | maintainer and published HTML | maintainer and published HTML |
 | Extended Transactions History | enabled, confirmed free in Sandbox | enabled, confirmed free in Sandbox |
 | Isolated Chrome registration to unchecked consent | passed | passed |
-| Vendor-hosted link | verified MX binding five times | verified Finicity binding |
-| QMF-02/13 login, SDK exit, verified selection, import and second login | fresh login, verified selection and partial import | verified selection, import and replay |
-| QMF-03–12 canonical reads, amounts, replay, history, scope, recovery, outage, enrichment and overlap | 8 balances and 900 transactions, resumed at page 21, hosted replay open | 4 balances and 107 transactions unchanged on replay, lifecycle checks open |
+| Vendor-hosted link | verified MX binding seven times | verified Finicity binding |
+| QMF-02/13 login, SDK exit, verified selection, import and second login | fresh logins, verified selection, import and replay | verified selection, import and replay |
+| QMF-03–12 canonical reads, amounts, replay, history, scope, recovery, outage, enrichment and overlap | 8 balances and 900 transactions unchanged on hosted replay, both resumed at page 21, lifecycle checks open | 4 balances and 107 transactions unchanged on replay, lifecycle checks open |
 | QMF-14 notification, QMF-17 same-attempt fallback | not_run | not_run |
 | QMF-15 no disclosure | local checks only | local checks only |
 | QMF-16 upgrade and restore | unchanged P2-29 evidence | unchanged P2-29 evidence |
-| QMF-18 cleanup | seven owned Profiles reconciled | one owned Profile reconciled |
+| QMF-18 cleanup | ten owned Profiles reconciled | one owned Profile reconciled |
 
 USR-05-AC1–3, USR-06-AC1–3, USR-07-AC1–3 and USR-18-AC1–3
 remain open for full verification. No evidence of complete extended history,
@@ -733,3 +733,70 @@ first pass through Quiltt completed on 75c93cf8. The streamed status
 and duplicate-free second read still need a new owned hosted attempt
 and fresh Owner login before each snapshot. No current profile to reuse.
 Keep P2-30 in progress, including the separate QMF-17 follow-up.
+
+### Hosted MX with expanding history on 87376725
+
+Ran `python -u artifacts/p230-interactive.py MX` on the isolated VM
+with the ignored local Playwright Chrome operator. Restricted the test
+to the owned Quiltt Connector and simulated MX Bank OAuth. No bank
+credentials. The first attempt stopped before bank selection. After
+adding test-only widget navigation, a new attempt connected eight
+accounts and recorded eight balances per read.
+
+* Initial import exhausted 13 pages, 318 created. After fresh Owner
+  sign-in and an observed baseline, replay paused at page 20 with
+  500 accepted. The same run resumed at 21 and exhausted page 36.
+  The second read accepted 900 and created 582, both runs zero issues.
+  A further fresh Owner sign-in and status check showed both complete.
+* Guarded PostgreSQL counts showed 900 unique scoped references and
+  transaction IDs, 318 observed in both runs with one revision each,
+  582 seen just once. All 900 current versions had amounts, dates and
+  matching workspace, currency and exponent. Zero database statement
+  timeouts observed. Usage recorded 48 successful bank pages and one
+  unknown. Do not infer every upstream call succeeded.
+* The carrier returned operation_unconfirmed as expected for different
+  sets under replay_proof_sql. The status flag was false. No duplicate
+  of an existing operation and no claim of a stable replay here.
+* Both initial teardowns returned pending (operator exit 1). Reconciliation
+  via `python -u artifacts/p230-start-hosted.py MX --cleanup` eventually
+  returned cleanup_complete (exit 0) for each, including recovery from
+  a busy verification lock. No repeated delete. Checked zero remaining
+  owned containers, run directory removed, six healthy review services.
+
+### 2026-12-19 · Stable hosted MX replay through Quiltt
+
+Branch codex/p230-extended-sandbox, revision 87376725 including cfa2d4ec.
+Same isolated operator command and synthetic bank. Allowed two minutes
+after discovery before fresh Owner login and preparation. This is an
+observation window for the experiment, not a guarantee of readiness or
+a product delay. No additional services, migrations or runtime changes.
+
+1. Eight accounts, eight balances per pass, transactions on five accounts.
+   Ran initial and replay separately. Each execute_import paused at page
+   20 with 500 accepted. Each resume_import continued at 21 and completed
+   16 more pages. Both reached the end of available pages with no issues.
+2. After each pass, signed in again as the same Owner and checked status.
+   First created 900. Second accepted 900, created zero. The restricted
+   direct worker carrier verified both run observation sets. Browser
+   status returned canonical_count 900 and canonical_second_read_unchanged
+   true. Broker transport was outside this check.
+3. Read-only SQL after checking the isolated environment guard found 900
+   distinct (binding, account, external reference) keys and transaction
+   IDs. Each ID had two observations across two runs and one source
+   revision. All current versions matched workspace, currency and
+   exponent and had amounts and dates. No lease remaining. Usage showed
+   72 successful pages, 77 environment checks, 78 inventory checks and
+   two balance reads. No database statement timeouts observed.
+4. The earliest and latest dates were 89 days apart. This does not prove
+   extended history coverage. Retain in_progress for P2-30 including
+   lifecycle checks, notifications and QMF-17 awaiting Quiltt. No direct
+   Plaid, load testing, deployment or production data.
+5. Teardown initially pending (exit 1), one busy lock, then cleanup-only
+   reconciliation as above returned cleanup_complete (exit 0). No
+   repeated delete. Verified no owned run directory or containers and
+   all six review services healthy. Updated the roadmap, phase README
+   and public progress source. Manifest status unchanged.
+6. Local checks passed (exit 0). Invoked `generate(Path.cwd())` from
+   `scripts/review-sync.py` and verified checkpoint P2-23 and 48 accepted
+   Phase 2 steps. Ran `python -X utf8 scripts/check_repository.py --syntax`
+   and `git diff --check 87376725`. No full regression rerun.
