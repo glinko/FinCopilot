@@ -407,17 +407,17 @@ async def privacy_http(ledger):
     settings = load_settings()
     app = create_app(settings)
     key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-    now = int(time.time())
-    tokens = {user.id: jwt.encode({"iss": settings.oidc_issuer, "sub": subjects[user.id],
-        "aud": "fincopilot-api", "azp": "fincopilot-bff", "typ": "Bearer", "jti": uuid4().hex,
-        "iat": now, "exp": now + 300}, key, algorithm="RS256", headers={"kid": "privacy-test"})
-        for user in (actor, stranger)}
     async with app.router.lifespan_context(app):
         app.state.oidc.keys = {"privacy-test": jwt.PyJWK.from_json(jwt.algorithms.RSAAlgorithm.to_jwk(key.public_key()))}
-        app.state.oidc.expires = time.monotonic() + 300
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url=settings.app_origin) as client:
             async def login(user):
-                cookie, _ = await app.state.sessions_store.create(tokens[user.id], await app.state.oidc.access(tokens[user.id]))
+                # Explicit sign-in issues fresh credentials. Existing sessions retain their own expiry.
+                now = int(time.time())
+                token = jwt.encode({"iss": settings.oidc_issuer, "sub": subjects[user.id],
+                    "aud": "fincopilot-api", "azp": "fincopilot-bff", "typ": "Bearer", "jti": uuid4().hex,
+                    "iat": now, "exp": now + 300}, key, algorithm="RS256", headers={"kid": "privacy-test"})
+                app.state.oidc.expires = time.monotonic() + 300
+                cookie, _ = await app.state.sessions_store.create(token, await app.state.oidc.access(token))
                 client.cookies.clear()
                 client.cookies.set("fc_session", cookie)
                 initial = (await client.get("/api/auth/session")).json()

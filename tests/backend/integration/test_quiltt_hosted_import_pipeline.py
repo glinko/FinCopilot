@@ -465,6 +465,8 @@ async def test_explicit_owned_import_real_bff_worker_canonical_balances_and_curr
             and first["duplicate_delivery_idle"]
             and not first["broker_tested"]
         )
+        if pages > 1:
+            headers = await login(actor)
         status = await client.get(MODULE.PREFIX + "/status", headers=headers)
         assert status.status_code == 200 and status.json()["canonical_count"] == expected_rows
         assert not status.json()["canonical_second_read_unchanged"]
@@ -517,6 +519,8 @@ async def test_explicit_owned_import_real_bff_worker_canonical_balances_and_curr
         second = await read_all(second_run, replay=True)
         assert second["phase"] == "complete" and second["duplicate_delivery_idle"]
         assert second["pages"] == first["pages"]
+        if pages > 1:
+            headers = await login(actor)
         final = await client.get(MODULE.PREFIX + "/status", headers=headers)
         assert final.status_code == 200 and final.json()["canonical_second_read_unchanged"]
         assert final.json()["canonical_count"] == expected_rows
