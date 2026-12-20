@@ -13,13 +13,13 @@ Implementation and tests 5f16c168133f80170c2e801fec7153623ed3b634.
 | Dedicated Connector settings | maintainer and published HTML | maintainer and published HTML |
 | Extended Transactions History | enabled, confirmed free in Sandbox | enabled, confirmed free in Sandbox |
 | Isolated Chrome registration to unchecked consent | passed | passed |
-| Vendor-hosted link | verified MX binding three times | verified Finicity binding |
+| Vendor-hosted link | verified MX binding four times | verified Finicity binding |
 | QMF-02/13 login, SDK exit, verified selection, import and second login | fresh login, verified selection and partial import | verified selection, import and replay |
-| QMF-03–12 canonical reads, amounts, replay, history, scope, recovery, outage, enrichment and overlap | 8 balances and 300 transactions, partial | 4 balances and 107 transactions unchanged on replay, lifecycle checks open |
+| QMF-03–12 canonical reads, amounts, replay, history, scope, recovery, outage, enrichment and overlap | 8 balances and 500 transactions, 20-page fixture limit, replay open | 4 balances and 107 transactions unchanged on replay, lifecycle checks open |
 | QMF-14 notification, QMF-17 same-attempt fallback | not_run | not_run |
 | QMF-15 no disclosure | local checks only | local checks only |
 | QMF-16 upgrade and restore | unchanged P2-29 evidence | unchanged P2-29 evidence |
-| QMF-18 cleanup | five owned Profiles reconciled | one owned Profile reconciled |
+| QMF-18 cleanup | six owned Profiles reconciled | one owned Profile reconciled |
 
 USR-05-AC1–3, USR-06-AC1–3, USR-07-AC1–3 and USR-18-AC1–3
 remain open for full verification. No evidence of complete extended history,
@@ -568,3 +568,33 @@ containers and no owned run directory remained. Six review services
 healthy. Reclaimed seven nonshared build cache entries from these
 isolated API builds. Next prepare the stand before requesting readiness
 and open the short-lived form upon confirmation.
+
+### Hosted MX paced reads · 2026-12-19 · 0717ecd2
+
+The dedicated Sandbox intake, direct CDN check (`node artifacts/p230-sdk-ext.mjs`)
+and isolated registration and fresh login passed. Waited for the maintainer
+before opening the hosted form. Verified OAuth return, MX binding, eight
+linked accounts and eight balance observations. The operator used
+`python -u artifacts/p230-interactive.py MX` with the same guarded
+private delivery, no broker or changes to the connector.
+
+* All 24 environment checks succeeded. The 20 worker checks were spaced
+  five seconds apart (rounded to seconds). All 20 inventory-backed bank
+  page reads succeeded, including page 13. The prior failure did not
+  recur. This does not establish a vendor rate limit or prior HTTP code.
+* The private executor returned operation_unconfirmed with reason
+  page_limit. Browser status showed 20 pages, 500 accepted and created,
+  zero issues, running and available_pages_exhausted=false. Guarded SQL
+  confirmed 500 distinct scoped external references, 500 distinct
+  transactions on five accounts and 500 matching current versions with
+  source amounts, dates, workspace, currency and exponent. Observed
+  dates were 49 days apart. No database statement timeout observed.
+* No duplicate within this pass. No second read or full history claim.
+  The private operator only permits replay after an exhausted baseline.
+  The next test needs bounded continuation of the same authorized run
+  from its durable checkpoint, with current authority and expiry checks.
+* Initial teardown returned pending, operator exit 1. Known Profile,
+  delete_attempted true. `python -u artifacts/p230-start-hosted.py MX --cleanup`
+  confirmed clean, exit 0, without another DELETE. Zero owned containers,
+  no owned run directory and six healthy review services. No deployment.
+  QMF-17 remains separate pending Quiltt guidance. P2-30 stays in progress.
