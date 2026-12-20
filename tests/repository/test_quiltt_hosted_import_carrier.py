@@ -2,6 +2,7 @@
 
 import ast
 import copy
+import hashlib
 import importlib.util
 import json
 import logging
@@ -374,9 +375,16 @@ def test_unknown_execute_and_secret_shaped_response_never_retry_or_escape(tmp_pa
 
 
 def test_fixed_operator_commands_never_accept_identity_urls_or_phase_selectors():
-    for op in ["prepare_import", "execute_import"]:
+    for op in ["prepare_import", "execute_import", "resume_import"]:
         assert PARENT.hosted_command({"op": op}) == op
-        for extra in [{"actor": ID(2)}, {"url": "https://foreign.invalid"}, {"pass": 2}]:
+        for extra in [
+            {"actor": ID(2)},
+            {"url": "https://foreign.invalid"},
+            {"pass": 2},
+            {"checkpoint": 20},
+            {"run_id": ID(20)},
+            {"digest": "a" * 64},
+        ]:
             with pytest.raises(PARENT.S.StackError):
                 PARENT.hosted_command({"op": op, **extra})
 
@@ -490,7 +498,10 @@ def test_no_ambiguous_or_prebound_review(origin, key, value):
 @pytest.fixture(params=["MX", "FINICITY"])
 def reviewed_launch(request, tmp_path, monkeypatch):
     # Exercise the real fixture/issuer interface in memory, without POSIX custody claims.
-    origin = request.param
+    return reviewed_descriptor(tmp_path, monkeypatch, request.param)
+
+
+def reviewed_descriptor(tmp_path, monkeypatch, origin):
     raw = reviewed_intake(origin)
     fixture = HOSTED.HostedFixture(
         tmp_path,
@@ -697,3 +708,175 @@ def test_interruption_is_unconfirmed_and_never_retried(tmp_path, reason):
     with pytest.raises(IMPORT.CarrierFailure):
         operator.execute()
     c.compose.assert_called_once()
+
+
+def test_resume_dispatches_only_to_private_resume():
+    operator = Mock()
+    parent = SimpleNamespace(imports=operator)
+    assert (
+        PARENT.HostedControl.dispatch(parent, {"op": "resume_import"})
+        is operator.resume.return_value
+    )
+    operator.resume.assert_called_once_with()
+    operator.execute.assert_not_called()
+    parent.imports = None
+    with pytest.raises(PARENT.S.StackError):
+        PARENT.HostedControl.dispatch(parent, {"op": "resume_import"})
+
+
+def prepared_delivery(tmp_path, monkeypatch, origin="MX"):
+    c, operator, runner = control(tmp_path)
+    if origin != "PLAID":
+        _, _, c.configuration = reviewed_descriptor(tmp_path, monkeypatch, origin)
+    operator.prepare()
+    c.db.return_value = [{"id": ID(20), "idempotency_key": operator._pins["request_id"]}]
+    value = json.loads(runner.call_args.kwargs["input"])["value"]
+    digest = hashlib.sha256(
+        json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+    return c, operator, digest
+
+
+def pause(checkpoint=20, pages=20):
+    return {"phase": "paused", "pages": pages, "checkpoint": checkpoint}
+
+
+def complete():
+    return {
+        "phase": "complete",
+        "pages": 3,
+        "duplicate_delivery_idle": True,
+        "transport": "restricted_db_direct",
+        "broker_tested": False,
+    }
+
+
+@pytest.mark.parametrize("proof", [True, False])
+def test_mx_resumes_only_same_checkpoint_and_requires_replay_proof(tmp_path, monkeypatch, proof):
+    c, operator, digest = prepared_delivery(tmp_path, monkeypatch)
+    c.compose.return_value = json.dumps(pause())
+    assert operator.execute() == pause()
+    c.compose.return_value = json.dumps(pause(39, 19))
+    assert operator.resume() == pause(39, 19)
+    assert json.loads(c.compose.call_args.kwargs["stdin"]) == {
+        "op": "resume",
+        "run_id": ID(20),
+        "checkpoint": 20,
+        "digest": digest,
+    }
+    sql = c.db.call_args.args[0]
+    assert all(
+        pin in sql
+        for pin in ("page_revision", "lease_id", "exhausted", "active", "error_code", ID(9))
+    )
+    c.compose.return_value = json.dumps(complete())
+    assert operator.resume() == complete()
+    assert json.loads(c.compose.call_args.kwargs["stdin"])["checkpoint"] == 39
+    with pytest.raises(IMPORT.CarrierFailure):
+        operator.resume()
+    assert c.compose.call_count == 3
+    second = [{"id": ID(21), "idempotency_key": operator._pins["replay_request_id"]}]
+    c.db.side_effect = [second, second, proof]
+    c.compose.return_value = json.dumps(pause())
+    assert operator.execute() == pause()
+    c.compose.return_value = json.dumps(complete())
+    if proof:
+        assert operator.resume() == complete()
+    else:
+        with pytest.raises(IMPORT.CarrierFailure):
+            operator.resume()
+    assert c.compose.call_count == 5
+    assert json.loads(c.compose.call_args.kwargs["stdin"])["run_id"] == ID(21)
+
+
+@pytest.mark.parametrize("origin", ["FINICITY", "PLAID"])
+def test_non_mx_pause_is_invalid(tmp_path, monkeypatch, origin):
+    c, operator, _ = prepared_delivery(tmp_path, monkeypatch, origin)
+    c.compose.return_value = json.dumps(pause())
+    with pytest.raises(IMPORT.CarrierFailure):
+        operator.execute()
+    with pytest.raises(IMPORT.CarrierFailure):
+        operator.resume()
+    c.compose.assert_called_once()
+
+
+@pytest.mark.parametrize(
+    "drift",
+    ["run", "key", "unknown", "lost", "extra", "stale", "gap", "invalid_batch", "unconfirmed"],
+)
+def test_mx_resume_never_accepts_drift_or_reuses_uncertain_permission(tmp_path, monkeypatch, drift):
+    c, operator, _ = prepared_delivery(tmp_path, monkeypatch)
+    with pytest.raises(IMPORT.CarrierFailure):
+        operator.resume()
+    c.compose.return_value = json.dumps(pause())
+    assert operator.execute() == pause()
+    original = c.db.return_value
+    if drift == "run":
+        c.db.return_value = [dict(original[0], id=ID(31))]
+    elif drift == "key":
+        c.db.return_value = [dict(original[0], idempotency_key=operator._pins["replay_request_id"])]
+    elif drift == "lost":
+        c.compose.side_effect = TimeoutError()
+    else:
+        c.compose.return_value = json.dumps(
+            {
+                "unknown": {"phase": "unknown"},
+                "extra": dict(pause(40), token="private"),
+                "stale": pause(),
+                "gap": pause(41),
+                "invalid_batch": pause(38, 18),
+                "unconfirmed": {"phase": "operation_unconfirmed", "reason": "page_limit"},
+            }[drift]
+        )
+    if drift == "unconfirmed":
+        assert operator.resume()["phase"] == "operation_unconfirmed"
+    else:
+        with pytest.raises(IMPORT.CarrierFailure):
+            operator.resume()
+    expected = 1 if drift in {"run", "key"} else 2
+    assert c.compose.call_count == expected
+    c.db.return_value = original
+    c.compose.side_effect = None
+    c.compose.return_value = json.dumps(complete())
+    with pytest.raises(IMPORT.CarrierFailure):
+        operator.resume()
+    with pytest.raises(IMPORT.CarrierFailure):
+        operator.execute()
+    assert c.compose.call_count == expected
+
+
+def test_resume_rejects_more_work_at_cumulative_mx_page_limit(tmp_path, monkeypatch):
+    c, operator, _ = prepared_delivery(tmp_path, monkeypatch)
+    c.compose.return_value = json.dumps(pause())
+    assert operator.execute() == pause()
+    for checkpoint in (40, 60):
+        c.compose.return_value = json.dumps(pause(checkpoint))
+        assert operator.resume() == pause(checkpoint)
+    c.compose.return_value = json.dumps(pause(80))
+    with pytest.raises(IMPORT.CarrierFailure):
+        operator.resume()
+    with pytest.raises(IMPORT.CarrierFailure):
+        operator.resume()
+    assert c.compose.call_count == 4
+
+
+@pytest.mark.parametrize("state", ["expired", "no_active_checkpoint", "revoked", "duplicate_phase"])
+def test_mx_resume_requires_unexpired_control_and_live_checkpoint(tmp_path, monkeypatch, state):
+    c, operator, _ = prepared_delivery(tmp_path, monkeypatch)
+    c.compose.return_value = json.dumps(pause())
+    assert operator.execute() == pause()
+    with pytest.raises(IMPORT.CarrierFailure):
+        operator.execute()
+    if state == "expired":
+        monkeypatch.setattr(IMPORT, "time", SimpleNamespace(time=lambda: operator._expires))
+    elif state == "revoked":
+        operator.revoke()
+    elif state == "duplicate_phase":
+        c.compose.return_value = (
+            '{"phase":"operation_unconfirmed","phase":"paused","pages":20,"checkpoint":40}'
+        )
+    else:
+        c.db.return_value = []
+    with pytest.raises(IMPORT.CarrierFailure):
+        operator.resume()
+    assert c.compose.call_count == (2 if state == "duplicate_phase" else 1)

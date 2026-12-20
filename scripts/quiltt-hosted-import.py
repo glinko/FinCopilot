@@ -23,7 +23,8 @@ from uuid import UUID
 PREFIX = "/api/__owned/p225/import"
 MAX_BYTES = 32768
 MAX_PAGES = 20
-MAX_ROWS = MAX_PAGES * 100
+MAX_ROWS = 2000
+MAX_MX_PAGES = MAX_ROWS // 25  # fixed BANK_TRANSACTIONS page size
 MAX_SECONDS = 120
 MAX_LIFETIME = 600
 
@@ -337,7 +338,9 @@ def check_claim(claim, config):
     )
 
 
-async def execute_import(control_path, expected_nonce, run_id):
+async def execute_import(
+    control_path, expected_nonce, run_id, *, checkpoint=0, expected_digest=None
+):
     """One fixed private DB-only delivery; no Celery/broker construction or claim."""
     from fincopilot_api.initial_sync import SyncHint, SyncTemporaryFailure, execute_page
     from fincopilot_api.settings import load_settings
@@ -350,6 +353,11 @@ async def execute_import(control_path, expected_nonce, run_id):
         environment(load_settings(), expected_nonce)
         config, digest = load_control(control_path, expected_nonce)
         run = identifier(run_id)
+        mx = config["provider"]["expected_connectivity_origin"] == "MX"
+        require(type(checkpoint) is int and 0 <= checkpoint < MAX_MX_PAGES)
+        require(not checkpoint or (mx and expected_digest is not None))
+        if expected_digest is not None:
+            require(digest.hex() == expected_digest)
         # WorkerConfig is shared with broker carriers. Its required broker field
         # is unused here, as in test_mock_scenarios.service; no broker is contacted.
         worker = WorkerConfig(
@@ -375,6 +383,9 @@ async def execute_import(control_path, expected_nonce, run_id):
         @asynccontextmanager
         async def readers(claim):
             check_claim(claim, config)
+            if mx:
+                require(claim.id == run and claim.revision == checkpoint + pages)
+                require((claim.cursor is not None) == (claim.revision > 0))
             async with source.reader(claim) as reader:
                 yield reader
 
@@ -388,11 +399,13 @@ async def execute_import(control_path, expected_nonce, run_id):
         deadline = loop.time() + MAX_SECONDS
         # Space MX environment probes without skipping any checks or holding a lease.
         # This is a local fixture budget, not an asserted vendor quota.
-        interval = 5 if config["provider"]["expected_connectivity_origin"] == "MX" else 0
-        next_start = loop.time()
+        interval = 5 if mx else 0
+        next_start = loop.time() + (interval if checkpoint else 0)
         async with asyncio.timeout_at(deadline):
             for attempt in range(1, MAX_PAGES + 1):
                 check_control()
+                if mx and checkpoint + pages >= MAX_MX_PAGES:
+                    raise ImportInterrupted("page_limit")
                 remaining = next_start - loop.time()
                 if remaining > 0:
                     require(
@@ -431,6 +444,9 @@ async def execute_import(control_path, expected_nonce, run_id):
                         "transport": "restricted_db_direct",
                         "broker_tested": False,
                     }
+        if mx and checkpoint + pages < MAX_MX_PAGES:
+            check_control()
+            return {"phase": "paused", "pages": pages, "checkpoint": checkpoint + pages}
         raise ImportInterrupted("page_limit")
     except ImportInterrupted:
         raise
@@ -899,12 +915,20 @@ def main():
         raw = sys.stdin.buffer.read(1025)
         require(len(raw) <= 1024)
         value = json.loads(raw, object_pairs_hook=unique, parse_constant=invalid_constant)
-        require(type(value) is dict and set(value) == {"op", "run_id"} and value["op"] == "execute")
+        require(type(value) is dict)
+        if value.get("op") == "resume":
+            require(set(value) == {"op", "run_id", "checkpoint", "digest"})
+            require(type(value["checkpoint"]) is int and 0 < value["checkpoint"] < MAX_MX_PAGES)
+            require(type(value["digest"]) is str and re.fullmatch("[a-f0-9]{64}", value["digest"]))
+        else:
+            require(set(value) == {"op", "run_id"} and value["op"] == "execute")
         result = asyncio.run(
             execute_import(
                 Path(os.environ["FINCOPILOT_QUILTT_IMPORT_CONTROL_FILE"]),
                 os.environ["FINCOPILOT_INSTANCE_ID"],
                 value["run_id"],
+                checkpoint=value.get("checkpoint", 0),
+                expected_digest=value.get("digest"),
             )
         )
         print(json.dumps(result, sort_keys=True))

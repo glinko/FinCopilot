@@ -1239,3 +1239,97 @@ async def test_mx_spaces_page_claims_and_rechecks_descriptor(monkeypatch, worker
     else:
         assert (await job)["pages"] == 2 and len(calls) == 3
     assert len(waits) == 1 and 0 < waits[0] <= 5
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "variant", ["ok", "revision", "run", "cursor", "digest", "origin", "expired", "limit"]
+)
+async def test_resume_requires_exact_mx_cursor_and_bound_claim(
+    monkeypatch, worker_fixture, variant
+):
+    from fincopilot_api import initial_sync
+
+    config = worker_fixture
+    config["provider"]["expected_connectivity_origin"] = "FINICITY" if variant == "origin" else "MX"
+    calls = []
+
+    @asynccontextmanager
+    async def reader(claim):
+        calls.append(claim.revision)
+        yield object()
+
+    monkeypatch.setattr(
+        MODULE, "runtime", lambda _: SimpleNamespace(reader=reader, vault=lambda: object())
+    )
+
+    async def wait(delay):
+        if variant == "expired":
+            config["expires_at"] = 0
+
+    monkeypatch.setattr(MODULE.asyncio, "sleep", wait)
+
+    async def execute(worker, hint, vault, readers):
+        if calls:
+            return "idle"
+        claim = SimpleNamespace(
+            tenant=UUID(config["tenant_id"]),
+            binding=UUID(config["binding_id"]),
+            workspace=UUID(config["workspace_id"]),
+            profile_uuid=UUID(config["remote_profile_uuid"]),
+            adapter="quiltt",
+            environment="sandbox",
+            connectivity_origin="mx",
+            configuration_ref=config["provider"]["reference"],
+            profile_id=config["external_profile_id"],
+            id=UUID(uid(52)) if variant == "run" else hint.run_id,
+            revision=21 if variant == "revision" else 20,
+            cursor=None if variant == "cursor" else "sealed",
+        )
+        async with readers(claim):
+            return "complete"
+
+    monkeypatch.setattr(initial_sync, "execute_page", execute)
+    job = MODULE.execute_import(
+        Path("/private/quiltt-import.private.json"),
+        NONCE,
+        uid(51),
+        checkpoint=80 if variant == "limit" else 20,
+        expected_digest=None if variant == "digest" else b"fixed".hex(),
+    )
+    if variant == "ok":
+        assert (await job)["duplicate_delivery_idle"] and calls == [20]
+    else:
+        with pytest.raises(MODULE.ImportUnavailable):
+            await job
+        assert calls == []
+
+
+@pytest.mark.asyncio
+async def test_mx_pause_and_total_limit_do_not_grant_another_claim(monkeypatch, worker_fixture):
+    from fincopilot_api import initial_sync
+
+    worker_fixture["provider"]["expected_connectivity_origin"] = "MX"
+    calls = []
+
+    async def wait(delay):
+        pass
+
+    async def more(*args):
+        calls.append(1)
+        return "more"
+
+    monkeypatch.setattr(MODULE.asyncio, "sleep", wait)
+    monkeypatch.setattr(initial_sync, "execute_page", more)
+    path = Path("/private/quiltt-import.private.json")
+    assert await MODULE.execute_import(path, NONCE, uid(51)) == {
+        "phase": "paused",
+        "pages": 20,
+        "checkpoint": 20,
+    }
+    assert len(calls) == 20
+    with pytest.raises(MODULE.ImportInterrupted) as error:
+        await MODULE.execute_import(
+            path, NONCE, uid(51), checkpoint=79, expected_digest=b"fixed".hex()
+        )
+    assert error.value.reason == "page_limit" and len(calls) == 21

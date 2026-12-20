@@ -860,7 +860,16 @@ def hosted_command(value):
         or set(value) != {"op"}
         or type(value["op"]) is not str
         or value["op"]
-        not in {"enroll", "arm", "status", "cleanup", "abort", "prepare_import", "execute_import"}
+        not in {
+            "enroll",
+            "arm",
+            "status",
+            "cleanup",
+            "abort",
+            "prepare_import",
+            "execute_import",
+            "resume_import",
+        }
     ):
         raise S.StackError("Invalid hosted fixture command")
     return value["op"]
@@ -1225,9 +1234,11 @@ class HostedControl:
             return self.arm()
         if operation == "status":
             return self.status()
-        if operation in {"prepare_import", "execute_import"}:
+        if operation in {"prepare_import", "execute_import", "resume_import"}:
             if self.imports is None:
                 raise S.StackError("Owned hosted import unavailable")
+            if operation == "resume_import":
+                return self.imports.resume()
             return (
                 self.imports.prepare() if operation == "prepare_import" else self.imports.execute()
             )

@@ -51,6 +51,6 @@ COPY scripts/owned-google.py scripts/owned-facebook.py scripts/owned-apple.py sc
 COPY infrastructure/compose/Caddyfile /app/infrastructure/compose/Caddyfile
 COPY scripts/telemetry-view.py /app/scripts/telemetry-view.py
 COPY scripts/ci-pytest-evidence.py /app/scripts/ci-pytest-evidence.py
-COPY scripts/quiltt-hosted-import.py /app/scripts/quiltt-hosted-import.py
+COPY scripts/quiltt-hosted-import.py scripts/quiltt-hosted-import-carrier.py /app/scripts/
 COPY pyproject.toml /app/pyproject.toml
 CMD ["python", "-m", "pytest", "-q", "tests/backend"]

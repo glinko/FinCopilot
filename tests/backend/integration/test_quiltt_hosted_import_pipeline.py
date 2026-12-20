@@ -38,6 +38,11 @@ SPEC = importlib.util.spec_from_file_location(
 )
 MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
+PARENT_SPEC = importlib.util.spec_from_file_location(
+    "owned_quiltt_import_parent_pg", ROOT / "scripts/quiltt-hosted-import-carrier.py"
+)
+IMPORT = importlib.util.module_from_spec(PARENT_SPEC)
+PARENT_SPEC.loader.exec_module(IMPORT)
 
 
 @pytest.fixture
@@ -67,8 +72,9 @@ async def test_explicit_owned_import_real_bff_worker_canonical_balances_and_curr
     transition,
 ):
     origin = sandbox[2].origin
-    # Reproduce the MX checkpoint after 300 rows without external bank calls.
-    pages = 13 if origin == "MX" and transition == "stable" else 1
+    # Cross the real 500-row MX delivery boundary on both reads.
+    batch_pages = 20
+    pages = batch_pages + 1 if origin == "MX" and transition == "stable" else 1
     page_size = 25 if pages > 1 else 1
     expected_rows = pages * page_size
     account_count, active_count = (8, 5) if pages > 1 else (1, 1)
@@ -142,6 +148,7 @@ async def test_explicit_owned_import_real_bff_worker_canonical_balances_and_curr
     path.chmod(0o600)
     monkeypatch.setenv("FINCOPILOT_OWNED_QUILTT_IMPORT", settings.instance_id)
     calls = []
+    bank_pages = []
 
     async def respond(request):
         calls.append((request.url.host, request.url.path))
@@ -199,6 +206,7 @@ async def test_explicit_owned_import_real_bff_worker_canonical_balances_and_curr
             after = json.loads(request.content)["variables"]["after"]
             page_index = int(after) if after is not None else 0
             assert 0 <= page_index < pages
+            bank_pages.append(page_index)
             more = page_index + 1 < pages
             if transition == "consent_revoked_before_commit":
                 async with tenant_transaction(factory, actor) as context:
@@ -395,10 +403,65 @@ async def test_explicit_owned_import_real_bff_worker_canonical_balances_and_curr
                     == 0
                 )
             return
-        first = await MODULE.execute_import(path, settings.instance_id, str(run))
+
+        async def read_all(run_id, *, replay):
+            prior = list(range(pages)) if replay else []
+            digest = MODULE.load_control(path, settings.instance_id)[1].hex()
+            result = await MODULE.execute_import(path, settings.instance_id, str(run_id))
+            if pages > 1:
+                assert result == {
+                    "phase": "paused",
+                    "pages": batch_pages,
+                    "checkpoint": batch_pages,
+                }
+                assert bank_pages == prior + list(range(batch_pages))
+                partial = await client.get(MODULE.PREFIX + "/status", headers=headers)
+                assert partial.status_code == 200
+                snapshot = partial.json()
+                assert not snapshot["canonical_second_read_unchanged"]
+                assert snapshot["canonical_count"] == (
+                    expected_rows if replay else batch_pages * page_size
+                )
+                current = snapshot["runs"][-1]
+                assert (
+                    current["pages"] == batch_pages
+                    and current["accepted"] == batch_pages * page_size
+                )
+                assert current["created"] == (0 if replay else batch_pages * page_size)
+                assert current["issues"] == 0 and not current["available_pages_exhausted"]
+                with migration_engine.connect() as db:
+                    principal = config["worker_principal_id"]
+                    key = config["replay_request_id" if replay else "request_id"]
+                    assert db.scalar(text(IMPORT.delivery_sql(config, principal, batch_pages))) == [
+                        {"id": str(run_id), "idempotency_key": key}
+                    ]
+                    assert (
+                        db.scalar(text(IMPORT.delivery_sql(config, principal, batch_pages + 1)))
+                        == []
+                    )
+                with pytest.raises(MODULE.ImportUnavailable):
+                    await MODULE.execute_import(
+                        path,
+                        settings.instance_id,
+                        str(run_id),
+                        checkpoint=batch_pages,
+                        expected_digest="0" * 64,
+                    )
+                assert bank_pages == prior + list(range(batch_pages))
+                result = await MODULE.execute_import(
+                    path,
+                    settings.instance_id,
+                    str(run_id),
+                    checkpoint=batch_pages,
+                    expected_digest=digest,
+                )
+            assert bank_pages == prior + list(range(pages))
+            return result
+
+        first = await read_all(run, replay=False)
         assert (
             first["phase"] == "complete"
-            and first["pages"] == pages
+            and first["pages"] == 1
             and first["duplicate_delivery_idle"]
             and not first["broker_tested"]
         )
@@ -451,13 +514,27 @@ async def test_explicit_owned_import_real_bff_worker_canonical_balances_and_curr
                 },
             )
         assert isinstance(second_run, UUID) and second_run != run
-        second = await MODULE.execute_import(path, settings.instance_id, str(second_run))
+        second = await read_all(second_run, replay=True)
         assert second["phase"] == "complete" and second["duplicate_delivery_idle"]
-        assert second["pages"] == pages
+        assert second["pages"] == first["pages"]
         final = await client.get(MODULE.PREFIX + "/status", headers=headers)
         assert final.status_code == 200 and final.json()["canonical_second_read_unchanged"]
         assert final.json()["canonical_count"] == expected_rows
+        for index, result in enumerate(final.json()["runs"]):
+            assert result["pages"] == pages and result["accepted"] == expected_rows
+            assert result["created"] == (0 if index else expected_rows)
+            assert result["issues"] == 0 and result["available_pages_exhausted"]
         with migration_engine.connect() as db:
+            assert (
+                db.scalar(
+                    text(
+                        IMPORT.replay_proof_sql(
+                            str(workspace.tenant_id), str(pins.binding), str(run), str(second_run)
+                        )
+                    )
+                )
+                is True
+            )
             assert tuple(
                 db.execute(
                     text(

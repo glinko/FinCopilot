@@ -777,9 +777,11 @@ def main(
                 for path in (STACK.ROOT / folder).rglob("*")
                 if path.is_file() and path.suffix in {".py", ".json"}
             }
-            hashes["scripts/quiltt-hosted-import.py"] = hashlib.sha256(
-                (STACK.ROOT / "scripts/quiltt-hosted-import.py").read_bytes()
-            ).hexdigest()
+            for helper in (
+                "scripts/quiltt-hosted-import.py",
+                "scripts/quiltt-hosted-import-carrier.py",
+            ):
+                hashes[helper] = hashlib.sha256((STACK.ROOT / helper).read_bytes()).hexdigest()
             audit = (
                 "from pathlib import Path; import hashlib,json; expected=json.loads("
                 + repr(json.dumps(hashes))

@@ -1,5 +1,6 @@
 """Closed parent wiring for the explicit P2-25 and P2-30 owned import fixtures only."""
 
+import hashlib
 import importlib.util
 import json
 import os
@@ -214,6 +215,70 @@ print('ok')
 """
 
 
+def delivery_sql(pins, principal, checkpoint):
+    """Only the two private request keys for the assigned source are eligible."""
+    tenant, binding, initial, replay = (
+        uuid_text(pins[k]) for k in ("tenant_id", "binding_id", "request_id", "replay_request_id")
+    )
+    principal = uuid_text(principal)
+    require(type(checkpoint) is int and 0 <= checkpoint < 80)
+    extra = ""
+    if checkpoint:
+        extra = f"""
+          AND r.status='running' AND w.active AND NOT w.exhausted
+          AND w.page_revision={checkpoint} AND w.lease_id IS NULL
+          AND w.attempts=0 AND w.error_code IS NULL AND w.issue_count=0
+          AND EXISTS (SELECT FROM app.sync_checkpoints cp
+              WHERE cp.tenant_id=w.tenant_id AND cp.binding_id=w.binding_id
+                AND cp.stream='initial' AND cp.run_id=w.run_id AND cp.sealed_cursor IS NOT NULL)
+        """
+    return f"""
+        SELECT COALESCE(jsonb_agg(to_jsonb(x)),'[]') FROM (
+            SELECT r.id,r.idempotency_key
+            FROM app.sync_runs r JOIN app.sync_work w ON w.tenant_id=r.tenant_id AND w.run_id=r.id
+            WHERE r.tenant_id='{tenant}' AND r.binding_id='{binding}' AND w.principal_id='{principal}'
+            AND r.kind='initial' AND r.status IN('pending','running')
+            AND r.idempotency_key IN('{initial}','{replay}') {extra}
+            LIMIT 2
+        ) x;
+    """
+
+
+def replay_proof_sql(tenant, binding, first_run, second_run):
+    """Compare both sets including revisions, returning only a boolean to the operator."""
+    tenant, binding, first, second = map(uuid_text, (tenant, binding, first_run, second_run))
+    require(first != second)
+    return f"""
+    WITH runs AS (
+        SELECT w.run_id,w.accepted_count,w.created_count
+        FROM app.sync_work w JOIN app.sync_runs r ON r.tenant_id=w.tenant_id AND r.id=w.run_id
+        WHERE w.tenant_id='{tenant}' AND w.binding_id='{binding}'
+          AND w.run_id IN ('{first}','{second}') AND r.kind='initial' AND r.status='complete'
+          AND w.exhausted AND NOT w.active AND w.issue_count=0 AND w.accepted_count BETWEEN 1 AND 2000
+    ), observations AS (
+        SELECT o.run_id,o.transaction_id,o.source_revision
+        FROM app.sync_observations o JOIN runs USING(run_id)
+        WHERE o.tenant_id='{tenant}' AND o.binding_id='{binding}'
+    )
+    SELECT to_jsonb((SELECT count(*) FROM runs)=2
+      AND EXISTS (SELECT FROM runs WHERE run_id='{second}' AND created_count=0)
+      AND NOT EXISTS (
+          SELECT FROM runs r LEFT JOIN observations o USING(run_id)
+          GROUP BY r.run_id,r.accepted_count HAVING count(o.transaction_id)<>r.accepted_count
+      )
+      AND NOT EXISTS (
+          SELECT FROM observations GROUP BY transaction_id
+          HAVING count(*)<>2 OR count(DISTINCT run_id)<>2 OR count(DISTINCT source_revision)<>1
+      ));
+    """
+
+
+def unique_receipt(pairs):
+    result = dict(pairs)
+    require(len(result) == len(pairs))
+    return result
+
+
 class ImportControl:
     """Private no-argument operator seam; actual Owner action stays in browser."""
 
@@ -230,6 +295,9 @@ class ImportControl:
         self._password = worker_password
         self._pins = None
         self._attempted = set()
+        self._paused = None
+        self._first_run = None
+        self._mx = False
 
     def __repr__(self):
         return "ImportControl(owned, private)"
@@ -251,6 +319,8 @@ class ImportControl:
             raise CarrierFailure() from None
 
     def revoke(self):
+        self._paused = None
+        self._expires = 0
         try:
             tenant = uuid_text(self.control.configuration["tenant_id"])
             self.control.db(
@@ -389,6 +459,11 @@ class ImportControl:
                 timeout=10,
             )
             require(result.returncode == 0 and result.stdout.strip() == "ok")
+            self._digest = hashlib.sha256(
+                json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
+            ).hexdigest()
+            self._expires = value["expires_at"]
+            self._mx = value["provider"]["expected_connectivity_origin"] == "MX"
             self._pins = {
                 name: value[name]
                 for name in ("tenant_id", "binding_id", "request_id", "replay_request_id")
@@ -399,33 +474,43 @@ class ImportControl:
             raise CarrierFailure() from None
 
     def execute(self):
+        require(self._paused is None)
+        return self._deliver(None)
+
+    def resume(self):
+        # Consume first. Never retry an uncertain delivery if the child disappears.
+        paused, self._paused = self._paused, None
+        require(self._mx and paused is not None)
+        return self._deliver(paused)
+
+    def _deliver(self, paused):
         try:
-            require(self._pins is not None)
+            require(self._pins is not None and time.time() < self._expires)
+            checkpoint = 0 if paused is None else paused[2]
             c, p = self.control, self._pins
             c.ownership()
-            rows = c.db(
-                "SELECT COALESCE(jsonb_agg(to_jsonb(x)),'[]') FROM (SELECT r.id,r.idempotency_key "
-                "FROM app.sync_runs r JOIN app.sync_work w ON w.tenant_id=r.tenant_id AND w.run_id=r.id "
-                "WHERE r.tenant_id='"
-                + p["tenant_id"]
-                + "' AND r.binding_id='"
-                + p["binding_id"]
-                + "' AND w.principal_id='"
-                + self.principal
-                + "' AND r.kind='initial' AND r.status IN('pending','running') "
-                "AND r.idempotency_key IN('"
-                + p["request_id"]
-                + "','"
-                + p["replay_request_id"]
-                + "') LIMIT 2) x;"
-            )
+            rows = c.db(delivery_sql(p, self.principal, checkpoint))
             require(type(rows) is list and len(rows) <= 1)
             if not rows:
+                require(paused is None)
                 return {"phase": "no_import_scheduled"}
             require(set(rows[0]) == {"id", "idempotency_key"})
             run, key = uuid_text(rows[0]["id"]), uuid_text(rows[0]["idempotency_key"])
-            require(key in {p["request_id"], p["replay_request_id"]} and key not in self._attempted)
-            self._attempted.add(key)
+            require(key in {p["request_id"], p["replay_request_id"]})
+            if paused is None:
+                require(key not in self._attempted)
+                self._attempted.add(key)
+                command = {"op": "execute", "run_id": run}
+            else:
+                require((run, key) == paused[:2] and key in self._attempted)
+                command = {
+                    "op": "resume",
+                    "run_id": run,
+                    "checkpoint": checkpoint,
+                    "digest": self._digest,
+                }
+            if self._mx and key == p["replay_request_id"]:
+                require(self._first_run is not None and self._first_run != run)
             result = json.loads(
                 c.compose(
                     "exec",
@@ -435,10 +520,20 @@ class ImportControl:
                     "api",
                     "python",
                     API_MODULE,
-                    stdin=json.dumps({"op": "execute", "run_id": run}),
+                    stdin=json.dumps(command),
                     timeout=150,
-                )
+                ),
+                object_pairs_hook=unique_receipt,
             )
+            if type(result) is dict and result.get("phase") == "paused":
+                require(self._mx and set(result) == {"phase", "pages", "checkpoint"})
+                require(type(result["pages"]) is int and result["pages"] in {19, 20})
+                require(
+                    type(result["checkpoint"]) is int
+                    and checkpoint + result["pages"] == result["checkpoint"] < 80
+                )
+                self._paused = (run, key, result["checkpoint"])
+                return result
             if type(result) is dict and result.get("phase") == "operation_unconfirmed":
                 require(
                     set(result) == {"phase", "reason"}
@@ -474,7 +569,18 @@ class ImportControl:
                 and result["duplicate_delivery_idle"] is True
                 and result["transport"] == "restricted_db_direct"
                 and result["broker_tested"] is False
+                and checkpoint + result["pages"] <= 80
             )
+            if self._mx:
+                if key == p["request_id"]:
+                    self._first_run = run
+                else:
+                    require(
+                        c.db(
+                            replay_proof_sql(p["tenant_id"], p["binding_id"], self._first_run, run)
+                        )
+                        is True
+                    )
             return result
         except Exception:
             raise CarrierFailure() from None
