@@ -1174,7 +1174,7 @@
       "Recheck configuration, rights and costs before connecting a test bank. Hosted verification and cleanup are pending for both providers."
     ],
     "P2-30": [
-      "Both test routes have extended history enabled. MX Enrichment is temporarily off. MX replay, full history and fallback remain unverified."
+      "Both test routes have extended history enabled. MX Enrichment is temporarily off. Hosted MX replay, full history and fallback remain unverified."
     ],
     "P2-31": [
       "Load/25k/1M remains deferred; no production or phase acceptance.",
@@ -1268,6 +1268,7 @@
     }
   ],
   "changelog": [
+    "2026-12-19: Both simulated MX reads resumed at page 21. Replay added zero transactions across 900 rows. Hosted replay remains open.",
     "2026-12-19: MX resumed at page 21 and completed 36 pages. A separate status timeout prevented hosted replay.",
     "2026-12-19: MX imported 500 transactions using spaced reads. All environment checks passed. Full history and replay remain open.",
     "2026-12-19: Fixed the MX status timeout. A separate check of the Quiltt environment interrupted the import before page 13.",

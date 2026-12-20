@@ -694,3 +694,42 @@ Owner replay did not start. Cleanup pending (operator exit 1), then
 six healthy shared services. Cleared one nonshared reclaimable API build
 cache entry for this run. No direct Plaid, load test, deployment or
 fallback test.
+
+### Status at 900 rows and full synthetic replay
+
+cfa2d4ec streams a single authorized PostgreSQL statement in batches of
+64. Removing the blocking sort permits incremental fetches. Sort the
+bounded result in memory by canonical ID before hashing. Close the stream
+on success and failure. A partial read cannot establish the baseline.
+The database deadline, RLS, control expiry and row limit are unchanged.
+The earlier Python commands now pass 671 tests on Windows (three
+Linux-only skips) and 674 on Linux, plus 57 subtests each (exit 0).
+Tests include changed row order and an interrupted stream.
+
+Same isolated stable-MX runner as above, now 36 pages and 900 rows.
+The temporary diagnostic with pacing disabled passed in 113.86 s.
+The subsequent normally paced test completed both deliveries but failed
+its final HTTP assertion with 401 after 381.86 s. The test harness reused
+the original five-minute token. No SQL timeout. eab5e4ce issues a new
+test token on explicit login, with the same issuer, subject, audience,
+signing key and 300-second lifetime. Re-select the tenant as the same
+Owner before each completed snapshot. No product authentication changes.
+An intermediate temporary launcher targeted the wrong test node (exit 4,
+no tests executed). Corrected the selection and verified JUnit identity.
+
+Final paced stable-MX run on cfa2d4ec with both test overlays verified
+against eab5e4ce passed in 382.61 s, exit 0. Eight synthetic accounts,
+five active. Both reads paused at page 20 and resumed at 21, then read
+16 more pages. Each accepted 900, first created 900 and replay created
+zero. Both exhausted, zero issues, idle duplicate delivery, unchanged
+fingerprint and identical transaction/revision sets. Stale checkpoint
+and wrong descriptor rejected. Readiness 503 with stopped database,
+liveness 200, isolated resources removed. Ruff check passed on all
+eight changed Python files. Format check passed on seven, leaving the
+existing formatting of test_privacy.py outside this change intact.
+
+This is real PostgreSQL with simulated bank responses. The hosted MX
+first pass through Quiltt completed on 75c93cf8. The streamed status
+and duplicate-free second read still need a new owned hosted attempt
+and fresh Owner login before each snapshot. No current profile to reuse.
+Keep P2-30 in progress, including the separate QMF-17 follow-up.
