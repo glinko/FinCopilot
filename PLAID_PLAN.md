@@ -1,6 +1,13 @@
 # Plaid P2-25 workflow state
 
-## Goal
+## Decision on 2026-12-20
+
+The maintainer accepted [P2-25](docs/implementation/phase-02/reports/P2-25_REPORT.md)
+for the managed Quiltt read and replay only. [PLD-DIRECT-01](docs/implementation/phase-02/PLD-DIRECT-01.md)
+owns the deferred direct route, cleanup hold, credential replacement and
+key compatibility. Preserve all recorded failures and open checks below.
+
+## Original goal
 
 Continue the existing FinCopilot P2-25 read-only Plaid Sandbox work through Quiltt,
 verify scoped accounts/balances/transactions, canonical import and owned cleanup.

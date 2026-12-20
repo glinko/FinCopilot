@@ -5,6 +5,8 @@ Source of status: [manifest](implementation.yaml); this static specification is 
 
 ## Objective and functional requirements
 
+Review the [P2-25 scope decision](reports/P2-25_REPORT.md) and deferred [PLD-DIRECT-01](PLD-DIRECT-01.md) explicitly. PLD-09 remains unverified. Do not infer full parity or phase approval from scoped acceptance.
+
 - Produce the completion report, verified test evidence, accepted ADRs, API and metric contracts, and Phase 3–4 dependency map.
 - Acceptance: all mandatory Definition of Done items have evidence and no mandatory blocker is hidden by a placeholder or skipped test.
 

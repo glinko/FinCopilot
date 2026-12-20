@@ -1,6 +1,12 @@
 # P2-25 — Plaid Sandbox integration
 
-Status: in_progress — bounded direct capability work; full application/Quiltt evidence remains pending. Phase: 2. Criticality: critical.
+Status: completed by maintainer acceptance on 2026-12-20 for the isolated Plaid-through-Quiltt read and replay. Phase: 2. Criticality: critical.
+
+This scope decision supersedes the original combined completion criteria below.
+See [run 17](reports/P2-25_REPORT.md) for evidence. The direct route and
+supplied-key compatibility move to [PLD-DIRECT-01](PLD-DIRECT-01.md).
+The original matrix remains traceable. Unverified cases retain their
+actual outcomes for P2-24 and independent P2-52 review.
 Source of status: [manifest](implementation.yaml). Date: 2026-12-08.
 
 ## Objective and functional requirements

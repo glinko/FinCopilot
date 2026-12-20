@@ -15,8 +15,8 @@ The [prior progress audit](../review-environment/reports/ROADMAP_AUDIT_2026-12-1
 P2-43 is maintainer-accepted under the approved [phone verifier and recovery contract](../../decisions/ADR-032-sandbox-phone-verification.md).
 [Verification](reports/P2-43_REPORT.md) covers signup, challenge limits, key rotation, contact replacement and session revocation on the isolated issuer.
 The maintainer accepted **P2-42** on the isolated synthetic issuer. [Recovery, revocation and expiry evidence](reports/P2-42_REPORT.md)
-covers aa52421 and df5837d. Phase 2 has 48 completed, 1 pending and three in
-progress out of 52 listed steps. P2-25 retains deferred direct Plaid work.
+covers aa52421 and df5837d. Phase 2 has 49 completed, 1 pending and 2 in progress out of 52 listed steps.
+The maintainer accepted [P2-25](reports/P2-25_REPORT.md) for Plaid through Quiltt. [PLD-DIRECT-01](PLD-DIRECT-01.md) tracks deferred direct integration outside the 52 steps.
 Load testing remains deferred. [Review publication](../review-environment/P2-51_PUBLICATION.md) covers main through P2-51. Operator features remain isolated. Phase 2 stays open.
 
 Prior verified step P2-41: **completed, implementer_verified**, approved
@@ -312,7 +312,7 @@ Phase2/P2-01 after accepted Phase1; publication and task closure remain source-b
 | P2-07–14 | Spending/income/cash-flow comparisons, recurrence, commitments, baseline liquidity, quality and rule-based insights |
 | P2-15–20 | Shared analytics API and Personal/Household/Business/Unified, Understand/Review/Future UI |
 | P2-21–24 | Events/rebuild, derived-data privacy, performance/regression and full synthetic integration |
-| P2-25 | [Plaid Sandbox integration](P2-25_PLAID_SANDBOX_INTEGRATION.md): direct credentials, Quiltt route and supplied-key compatibility; same lifecycle/data evidence as MX/Finicity |
+| P2-25 | [Plaid Sandbox integration](P2-25_PLAID_SANDBOX_INTEGRATION.md) via Quiltt accepted. [Direct route](PLD-DIRECT-01.md) deferred. |
 | P2-26–27 | Shared presentation/preference contracts and MODERN Present/Past desktop/mobile |
 | P2-28–30 | Quiltt MX/Finicity capability contracts, protected connect/ingestion and per-upstream hosted Sandbox proof |
 | P2-31–34 | Tenant participants/roles, invitations, safe settings/activity and admin dashboard |

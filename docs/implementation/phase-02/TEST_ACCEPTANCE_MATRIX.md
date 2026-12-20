@@ -328,6 +328,8 @@ These are staged obligations, not passing tests, exceptions or Phase02 task clos
 
 ## P2-25
 
+2026-12-20 scope decision. [Managed read and replay accepted](reports/P2-25_REPORT.md). Direct and supplied-key cases move to [PLD-DIRECT-01](PLD-DIRECT-01.md). Preserve original IDs and outstanding evidence at phase review.
+
 [Plaid Sandbox integration](P2-25_PLAID_SANDBOX_INTEGRATION.md). Required case IDs: PLD-01, PLD-02, PLD-03, PLD-04, PLD-05, PLD-06, PLD-07, PLD-08, QMF-01, QMF-02, QMF-03, QMF-04, QMF-05, QMF-06, QMF-07, QMF-08, QMF-09, QMF-10, QMF-11, QMF-12, QMF-13, QMF-14, QMF-15, QMF-16, QMF-17, QMF-18, PLD-09, PROV-01, HIST-01, HIST-02, PRIV-01.
 
 ## P2-26

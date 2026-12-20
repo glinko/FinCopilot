@@ -1,6 +1,25 @@
 # P2-25 — Plaid Sandbox integration
 
-## Status and review
+## Maintainer acceptance on 2026-12-20
+
+Status: completed. Closure mode: maintainer-accepted, scoped to the
+isolated read-only Plaid route through Quiltt. Decision recorded on
+codex/p230-extended-sandbox at baseline 3da163c8. The maintainer chose
+option 1 to split direct Plaid into [PLD-DIRECT-01](../PLD-DIRECT-01.md).
+
+[Run 17](P2-25_MEDIATED_R17_EVIDENCE.json) at cc96d89553122b62d47ed88e99c217cbbad86894
+verified two accounts with balances, 33 transactions on two pages,
+unchanged replay after sign-in, zero additional transactions or issues,
+and confirmed managed cleanup. This decision uses existing evidence.
+No new bank session, migration, release, credential or permission change.
+
+The original six failed checklist entries remain recorded. No direct Item
+cleanup, key replacement, shared-key support, other persona, complete
+history, general customer UX or broker verification is inferred. Carry
+outstanding integration evidence to P2-24 and P2-52. Phase acceptance
+and portal activation remain separate.
+
+## Historical status and review
 
 Status: in_progress — server foundations verified; actual new-client transaction
 flow remains failed/unverified. One owned synthetic diagnostic attempt has unresolved

@@ -20,7 +20,7 @@
     ],
     "2": [
       "Build explainable financial dashboards for authorized Personal, Household, Business and Unified contexts.",
-      "32 of 52 listed Phase 2 steps are closed, 19 pending and one in progress. The isolated broker passed internal tests. Real provider logins, direct Plaid, load and independent phase acceptance remain separate."
+      "49 of 52 listed Phase 2 steps are closed. Two are in progress and independent phase review is pending. Direct Plaid and load tests remain deferred."
     ],
     "3": [
       "Review mixed-use business expenses and supporting information in a later phase.",
@@ -126,7 +126,7 @@
     "P2-35": "Scoped operations grants and technical projections with protected platform-owner manual enrollment; grant-management UI is a planned early Phase03 follow-up.",
     "P2-36": "Sanitized incident workflow and operations audit. Implement acknowledge/eligible-responder assignment/sanitized note/resolve/reopen for technical incident records with revisions and actual actor audit.",
     "P2-37": "System administration console. Deliver the accepted English system health/incidents/runbooks/usage and minimum tenant operations overview with current environment-scoped authority.",
-    "P2-25": "Direct and Quiltt-mediated Plaid Sandbox integration in progress. Protected source-origin and sign-in recovery checks are implemented; actual hosted banking, canonical financial import and one direct diagnostic cleanup remain unverified.",
+    "P2-25": "Read synthetic Plaid accounts, balances and transactions through Quiltt and verify repeat imports.",
     "P2-52": "Independent completion review and Phase3/4 handoff for the full52-step Phase02 scope, including bounded registration/management evidence and truthful later L2/L3 obligations.",
     "P2-38": "Identity, enrollment and platform management contracts. Reconcile actual identity/tenant/session models, selected issuer/broker and email/phone verification capture points. Preserve canonical issuer+subject and legacy identity compatibility; verify phone/Apple compatibility rather than assuming built-in support. Planning only; required scope is internal L0/L1, not actual external delivery or hosted provider readiness.",
     "P2-39": "Owned synthetic identity-delivery ports and protected ephemeral capture are implemented. Actual SMTP/issuer verification is tested; real external delivery, phone verification and full email/password signup are separate scopes.",
@@ -593,6 +593,11 @@
       "accepted": true,
       "evidence": "implementer-verified-p2-29-quiltt-ingestion",
       "revision": "ad9189502e2615748f51163635380e12d3047eb3"
+    },
+    "P2-25": {
+      "accepted": true,
+      "evidence": "maintainer-accepted-p2-25-plaid-via-quiltt",
+      "revision": "cc96d89553122b62d47ed88e99c217cbbad86894"
     }
   },
   "report_summaries": {
@@ -664,7 +669,7 @@
     "P2-35": "Technical health and synthetic statistics require separate permissions. Old or incomplete samples are identified.",
     "P2-36": "Responders can take an issue, record progress and set personal reminders. Resolution requires a new source check.",
     "P2-37": "The isolated console shows service status and scoped incidents. Checking one organization requires separate permissions.",
-    "P2-25": "In progress: ADR-030 accepted; default-off direct transport and protected Quiltt origin checks are implemented. Browser sign-in recovery and embedded-preview guidance are verified. Actual direct parsing, hosted banking, canonical financial import and full regression remain incomplete. Direct creation stays held pending exact diagnostic cleanup; deployment of disabled support is separate from provider activation or task acceptance.",
+    "P2-25": "Accepted the isolated Plaid connection through Quiltt. Both accounts had balances. Reading the same 33 transactions again created no duplicates.",
     "P2-52": "Planned Phase 02 step. No implementation or completion acceptance recorded.",
     "P2-38": "Verified L0/L1 identity/enrollment/delivery boundaries and actual separately manually scoped management authority. Current browser, canonical subject/instance, exact scope/capability, transaction revocation and full restored-grant quarantine are verified. No public management writer or actual external delivery/provider activation.",
     "P2-39": "Maintainer-accepted verified owned capture and narrow ADR-029 email-contact semantics. Frozen36c8077 passes2079 Python/zero skips,20 Node contracts, actual capture/issuer and unchanged full browser regression. Secret checks and cleanup pass; historical failures are preserved.",
@@ -876,9 +881,7 @@
       "Actual secret checks/findings[] and component/controller/fixture cleanup pass; six shared services remain healthy."
     ],
     "P2-25": [
-      "Current foundation source2a1f150:2274 native backend units/zero skips, full static/locked dependency checks, unchanged API schema and browser contracts pass.",
-      "258 focused backend cases and34 operator probe tests pass. Both current CLIs actually deny new creation before keys/network while cleanup hold exists.",
-      "Historical aa22f47 disposable raw API capability remains separately source-bound; actual new-client sync is failed/unverified. One diagnostic attempt has unknown issuance/cleanup, pending Dashboard action."
+      "Verified two complete reads of two pages each. The second read matched all 33 transactions after signing in again. Confirmed removal of the test profile."
     ],
     "P2-42": [
       "R28 native issuer and legacy tenant regression passed. R29 expired genuine actions denied."
@@ -1200,11 +1203,7 @@
       "No operator enrollment, repairs or live infrastructure control."
     ],
     "P2-25": [
-      "This is raw direct capability, not a hosted Link/canonical import/application UI or complete history test.",
-      "Accepted ADR-030 permits bounded backend-only Item credential lifecycle. The new kernel is not yet an operational SQL store or a verified worker/restore integration.",
-      "An embedded preview is correctly refused by the hosted SDK; a top-level browser is required. Actual Quiltt-Plaid and same-key use remain unverified, not verified_unsupported.",
-      "The maintainer authorized a review/synthetic code update. Provider processing, Production, paid products, new ingress, load testing and task acceptance remain separate.",
-      "One owned synthetic diagnostic attempt has unknown Item issuance/cleanup after a local instrumentation error. New Item creation is held until its exact Dashboard outcome/removal is confirmed; no real customer data or production change occurred."
+      "Direct Plaid is deferred to PLD-DIRECT-01. Its separate test connection still requires reconciliation. Shared credentials, full history, production use and portal activation remain unverified."
     ],
     "P2-52": [
       "Phase 02 pack is draft; predecessor acceptance, final reconciliation and execution authorization remain separate."
@@ -1268,6 +1267,7 @@
     }
   ],
   "changelog": [
+    "2026-12-20: Accepted P2-25 for Plaid through Quiltt. Direct Plaid moved to a separate deferred task.",
     "2026-12-19: MX and Finicity returned dates within typical history spans. Both adapters preserved older dates in simulated tests.",
     "2026-12-19: Both hosted MX reads resumed at page 21 and completed 36 pages. All 900 transactions matched on replay with zero duplicates.",
     "2026-12-19: Both simulated MX reads resumed at page 21. Replay added zero transactions across 900 rows. Hosted replay remains open.",
@@ -1374,6 +1374,6 @@
   ],
   "development": {
     "current_phase": 2,
-    "checkpoint": "P2-23"
+    "checkpoint": "P2-25"
   }
 }
