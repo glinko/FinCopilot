@@ -704,9 +704,10 @@ class HostedImport:
                 # Keep one statement snapshot. Bound RLS-visible headers first, then
                 # probe each current version by workspace, transaction and revision.
                 # OFFSET 0 prevents flattening the indexed lateral lookup.
-                rows = (
-                    await context.session.execute(
-                        text("""
+                # One server cursor keeps a single statement snapshot. Avoid a blocking
+                # database sort before the first batch. Sort only the bounded result below.
+                stream = await context.session.stream(
+                    text("""
                             WITH verified_accounts AS MATERIALIZED (
                                 SELECT account_id FROM app.account_external_refs
                                 WHERE tenant_id=:tenant AND workspace_id=:workspace
@@ -718,7 +719,7 @@ class HostedImport:
                                   AND t.account_id IN (
                                       SELECT account_id FROM verified_accounts
                                   )
-                                ORDER BY t.id LIMIT :limit
+                                LIMIT :limit
                             )
                             SELECT t.id,t.source_revision,v.amount_minor,v.source_amount_minor,
                                    v.source_sign,v.currency,v.currency_exponent,v.transaction_date,
@@ -732,16 +733,20 @@ class HostedImport:
                                   AND v.source_workspace_id=t.source_workspace_id
                                   AND v.transaction_id=t.id AND v.revision=t.source_revision
                                 OFFSET 0
-                            ) v ON true ORDER BY t.id
-                        """),
-                        {
-                            "tenant": UUID(config["tenant_id"]),
-                            "workspace": UUID(config["workspace_id"]),
-                            "binding": UUID(config["binding_id"]),
-                            "limit": MAX_ROWS + 1,
-                        },
-                    )
-                ).all()
+                            ) v ON true
+                        """).execution_options(yield_per=64),
+                    {
+                        "tenant": UUID(config["tenant_id"]),
+                        "workspace": UUID(config["workspace_id"]),
+                        "binding": UUID(config["binding_id"]),
+                        "limit": MAX_ROWS + 1,
+                    },
+                )
+                try:
+                    rows = [row async for row in stream]
+                finally:
+                    await stream.close()
+                rows.sort(key=lambda row: row[0])
                 # amount_minor is NOT NULL. A missing/hidden current revision
                 # invalidates the entire receipt instead of shortening the read.
                 require(len(rows) <= MAX_ROWS and all(row[2] is not None for row in rows))

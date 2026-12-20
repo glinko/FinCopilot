@@ -656,7 +656,7 @@
     "P2-27": "Verified first shared Modern Present/Past, canonical routes and financial DOM, principal-wide preference, explicit Save/Discard/Cancel, concurrent-write protection and Classic fallback. Same financial APIs/components; The original unavailable Future slice is extended by verified P2-20; PROFESSIONAL remains unavailable. Hosted activation and whole-phase parity are separate.",
     "P2-28": "Confirmed the MX and Finicity schema. Recheck the dedicated test connector before connecting any bank.",
     "P2-29": "Verified separate MX and Finicity paths with simulated bank responses. Both are off by default.",
-    "P2-30": "MX verified eight balances and imported 500 transactions across 20 pages. More history remains. Finicity verified four balances and imported 107 transactions without duplicates on replay.",
+    "P2-30": "MX verified eight balances and imported 900 transactions across 36 pages, resuming at page 21. Finicity verified four balances and imported 107 transactions without duplicates on replay.",
     "P2-31": "Verified bounded selected-tenant participants and confirmed role/status changes with current browser/administrator checks, revision/idempotency and atomic last-admin protection. Self-demotion rotates browser authority; off/on does not revive old staff/job grants. Financial facts and ownership remain separate. Current full synthetic checks pass; no runtime activation.",
     "P2-32": "The intended account can accept once. Invitations expire after 24 hours and can be canceled.",
     "P2-33": "Version checks protect against overwriting another edit. Public branding stays separate.",
@@ -941,7 +941,7 @@
       "Checked that analytics measurements exclude private values and distinguish missing information from stale data."
     ],
     "P2-30": [
-      "Finicity returned the same 107 transactions on the second read. MX passed page 13 and reached the 20-page test limit. Status showed 500 saved transactions. All seven test profiles were removed."
+      "Finicity returned the same 107 transactions on the second read. MX continued after 500 transactions and reached the end of the available pages. All eight test profiles were removed."
     ]
   },
   "limitations": {
@@ -1268,6 +1268,7 @@
     }
   ],
   "changelog": [
+    "2026-12-19: MX resumed at page 21 and completed 36 pages. A separate status timeout prevented hosted replay.",
     "2026-12-19: MX imported 500 transactions using spaced reads. All environment checks passed. Full history and replay remain open.",
     "2026-12-19: Fixed the MX status timeout. A separate check of the Quiltt environment interrupted the import before page 13.",
     "2026-12-19: P2-30 verified Finicity replay without duplicates. MX imported 300 transactions before a temporary interruption.",

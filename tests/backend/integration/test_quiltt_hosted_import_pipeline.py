@@ -74,7 +74,7 @@ async def test_explicit_owned_import_real_bff_worker_canonical_balances_and_curr
     origin = sandbox[2].origin
     # Cross the real 500-row MX delivery boundary on both reads.
     batch_pages = 20
-    pages = batch_pages + 1 if origin == "MX" and transition == "stable" else 1
+    pages = batch_pages + 16 if origin == "MX" and transition == "stable" else 1
     page_size = 25 if pages > 1 else 1
     expected_rows = pages * page_size
     account_count, active_count = (8, 5) if pages > 1 else (1, 1)
@@ -461,7 +461,7 @@ async def test_explicit_owned_import_real_bff_worker_canonical_balances_and_curr
         first = await read_all(run, replay=False)
         assert (
             first["phase"] == "complete"
-            and first["pages"] == 1
+            and first["pages"] == (16 if pages > 1 else 1)
             and first["duplicate_delivery_idle"]
             and not first["broker_tested"]
         )

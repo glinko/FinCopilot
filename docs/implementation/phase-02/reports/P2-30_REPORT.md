@@ -13,13 +13,13 @@ Implementation and tests 5f16c168133f80170c2e801fec7153623ed3b634.
 | Dedicated Connector settings | maintainer and published HTML | maintainer and published HTML |
 | Extended Transactions History | enabled, confirmed free in Sandbox | enabled, confirmed free in Sandbox |
 | Isolated Chrome registration to unchecked consent | passed | passed |
-| Vendor-hosted link | verified MX binding four times | verified Finicity binding |
+| Vendor-hosted link | verified MX binding five times | verified Finicity binding |
 | QMF-02/13 login, SDK exit, verified selection, import and second login | fresh login, verified selection and partial import | verified selection, import and replay |
-| QMF-03–12 canonical reads, amounts, replay, history, scope, recovery, outage, enrichment and overlap | 8 balances and 500 transactions, 20-page fixture limit, replay open | 4 balances and 107 transactions unchanged on replay, lifecycle checks open |
+| QMF-03–12 canonical reads, amounts, replay, history, scope, recovery, outage, enrichment and overlap | 8 balances and 900 transactions, resumed at page 21, hosted replay open | 4 balances and 107 transactions unchanged on replay, lifecycle checks open |
 | QMF-14 notification, QMF-17 same-attempt fallback | not_run | not_run |
 | QMF-15 no disclosure | local checks only | local checks only |
 | QMF-16 upgrade and restore | unchanged P2-29 evidence | unchanged P2-29 evidence |
-| QMF-18 cleanup | six owned Profiles reconciled | one owned Profile reconciled |
+| QMF-18 cleanup | seven owned Profiles reconciled | one owned Profile reconciled |
 
 USR-05-AC1–3, USR-06-AC1–3, USR-07-AC1–3 and USR-18-AC1–3
 remain open for full verification. No evidence of complete extended history,
@@ -598,3 +598,99 @@ private delivery, no broker or changes to the connector.
   confirmed clean, exit 0, without another DELETE. Zero owned containers,
   no owned run directory and six healthy review services. No deployment.
   QMF-17 remains separate pending Quiltt guidance. P2-30 stays in progress.
+
+## Bounded MX continuation · 2026-12-19
+
+Base 480e838e on codex/p230-extended-sandbox. The maintainer accepted
+the 500-row checkpoint and requested continuation and duplicate-free
+replay. Change 75c93cf8 applies to the isolated owned verifier only.
+P2-29 ingestion and P2-15 authorized reads are reused. No provider
+product change, grants, migrations, public API or deployment. QMF-17
+awaits Quiltt guidance. Direct Plaid and load tests remain deferred.
+
+### Operator protocol and limits
+
+* After the Owner's initial or replay action, send `execute_import` once.
+  MX alone may return `paused` after 20 acquisition attempts. A single
+  transient retry consumes one of those attempts. A separate
+  `{"op":"resume_import"}` on the same private channel continues the
+  exact run. Pass no client IDs, cursors, checkpoint values or keys.
+  Each pause permits one continuation. Recheck the owned environment,
+  actor-bound descriptor digest, expiry, run, key, principal, binding,
+  page revision, active work, lease absence, clean checkpoint and sealed
+  cursor. The existing worker revalidates source, inventory and consent.
+  Do not resume a lost or ambiguous result, expired or revoked run, or a
+  restarted controller. Follow the pinned cleanup procedure instead.
+* Keep the 120-second delivery deadline, five-second spacing, original
+  600-second control lifetime across both reads and 2,000-row ceiling
+  (80 MX pages at 25 each). Expiry can occur before the page ceiling.
+  Never interpret a pause, cap or expired session as exhausted history.
+* Observe the exhausted first run via the authorized status action before
+  scheduling a second read. Require both runs exhausted with zero issues,
+  same accepted count, zero replay creations, same browser fingerprint
+  and idle duplicate delivery. The private parent additionally requires
+  an aggregate proof of exactly one observation of each transaction
+  and revision in each run. No identifiers leave the verifier. No new
+  access for the application. Revert only after owned cleanup.
+* Added the parent helper to the API test image and test source hash
+  check. No runtime mount outside the existing owned fixture. No change
+  to downstream readiness or phase gates.
+
+### Verification
+
+* Windows, existing venv and API/domain source roots on PYTHONPATH.
+  `python -X utf8 -m pytest -q -rs -p no:cacheprovider --tb=line tests/repository/test_quiltt_hosted_carrier.py tests/repository/test_quiltt_hosted_fixture.py tests/repository/test_quiltt_hosted_import_carrier.py tests/repository/test_quiltt_hosted_import.py tests/backend/unit/test_quiltt_client.py tests/backend/unit/test_quiltt_capabilities.py tests/backend/unit/test_initial_sync.py tests/backend/unit/test_quiltt_origin_runtime.py tests/backend/unit/test_quiltt_unapproved_origins.py tests/backend/unit/test_profile_client.py tests/repository/test_identity_startup.py`
+  passed 670 tests and 57 subtests, 3 Linux-only skips.
+  `python -X utf8 -m unittest discover -s tests/repository -p 'test_*.py'`
+  ran 340 tests with 29 skips. Both exit 0.
+* Ruff check and format --check on the seven changed Python files,
+  `python -X utf8 scripts/export-openapi.py --check`,
+  `pnpm --filter @fincopilot/api-client run check:generated`,
+  local `scripts/review-sync.py` generate (P2-23, 48),
+  `python -X utf8 scripts/check_repository.py --syntax` and
+  `git diff --check 480e838e` exited 0. Direct Chrome SDK smoke
+  `node artifacts/p230-sdk-ext.mjs` passed before the hosted run.
+* An intermediate Linux test with a seven-page delivery boundary
+  exercised 7+6 pages twice, 325 transactions, no duplicates,
+  145.00 seconds. It used an earlier proof query before JSON encoding
+  the boolean for the private command. Upstream replies were synthetic.
+* Linux repeated the same targeted pytest selection via the existing
+  isolated venv with --tb=no and no cache, 673 passed plus 57 subtests,
+  exit 0. The isolated PostgreSQL runner used a focused temporary
+  launcher for `python3 -u scripts/verify-backend.py --isolated-only --quiltt-origin-checks`
+  with a cached image and read-only file overlays matching 75c93cf8.
+  Only the stable-MX case of
+  `test_explicit_owned_import_real_bff_worker_canonical_balances_and_current_consent`
+  ran. JUnit passed in 228.49 seconds. Real application, worker, Redis
+  and PostgreSQL with synthetic upstream responses. Initial and replay
+  each paused at page 20 and resumed at 21 with the same run ID within
+  each pass. Wrong checkpoint and descriptor digest rejected. Eight
+  accounts, five active, 525 created initially, 525 accepted and zero
+  created on replay, identical scoped fingerprints and observation sets.
+  No repeated page within either pass. Stopped-DB readiness 503 and
+  liveness 200 verified, teardown exit 0. No full image rebuild of
+  the test target or full regression claimed.
+
+### Hosted MX on 75c93cf8
+
+A new, isolated, maintainer-confirmed MX OAuth link through Quiltt
+returned eight accounts and eight balances. Updated the ignored
+Windows operator to accept the fixed resume_import command and show
+page counts up to the MX cap. The direct Chrome flow with
+`python -u artifacts/p230-interactive.py MX` paused with 500 rows.
+The same run resumed at 21 and completed another 16 pages. Guarded SQL
+verified 36 successful bank page calls, 40 successful environment
+checks, 900 accepted, 900 created, zero issues, exhausted, no lease,
+900 distinct scoped references and 900 transaction IDs on five accounts.
+All 900 current versions matched workspace, currency and exponent with
+source amounts and dates. Observed dates spanned 89 days. Exhausting
+available pages does not prove 24 months of history.
+
+After browser session recovery the status query twice hit PostgreSQL's
+statement timeout on the RLS-protected fingerprint at 900 rows. The
+Owner replay did not start. Cleanup pending (operator exit 1), then
+`python -u artifacts/p230-start-hosted.py MX --cleanup` confirmed clean
+(exit 0), no second delete, no retained run directory or test containers,
+six healthy shared services. Cleared one nonshared reclaimable API build
+cache entry for this run. No direct Plaid, load test, deployment or
+fallback test.

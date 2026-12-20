@@ -305,6 +305,12 @@ def owner_flow(monkeypatch, enabled):
             return SimpleNamespace(
                 one=lambda: ("development", "synthetic", "fincopilot-dev", NONCE)
             )
+        raise AssertionError("unexpected unstreamed query")
+
+    async def stream(query, parameters):
+        sql = str(query)
+        assert query.get_execution_options()["yield_per"] == 64
+        assert "ORDER BY" not in sql
         assert "WITH verified_accounts AS MATERIALIZED" in sql
         assert "headers AS MATERIALIZED" in sql
         assert "SELECT account_id FROM verified_accounts" in sql
@@ -313,14 +319,26 @@ def owner_flow(monkeypatch, enabled):
         assert "AND binding_id=:binding" in sql
         assert "v.source_workspace_id=t.source_workspace_id" in sql
         assert "v.transaction_id=t.id AND v.revision=t.source_revision" in sql
-        assert sql.index("ORDER BY t.id LIMIT :limit") < sql.index("LEFT JOIN LATERAL")
+        assert sql.index("LIMIT :limit") < sql.index("LEFT JOIN LATERAL")
         assert parameters == {
             "tenant": UUID(value["tenant_id"]),
             "workspace": UUID(value["workspace_id"]),
             "binding": UUID(value["binding_id"]),
             "limit": MODULE.MAX_ROWS + 1,
         }
-        return SimpleNamespace(all=lambda: flow.rows)
+
+        class Rows:
+            async def __aiter__(self):
+                for row in flow.rows:
+                    yield row
+                if getattr(flow, "interrupt_stream", False):
+                    raise RuntimeError("private read failed")
+
+            async def close(self):
+                flow.stream_closed = True
+
+        flow.stream_closed = False
+        return Rows()
 
     async def scalar(query, parameters):
         sql = str(query)
@@ -347,7 +365,7 @@ def owner_flow(monkeypatch, enabled):
         assert "FROM app.provider_source_bindings" in sql
         return UUID(value["binding_id"])
 
-    context.session = SimpleNamespace(execute=execute, scalar=scalar)
+    context.session = SimpleNamespace(execute=execute, scalar=scalar, stream=stream)
 
     @asynccontextmanager
     async def browser(request, actual_principal, tenant):
@@ -1333,3 +1351,29 @@ async def test_mx_pause_and_total_limit_do_not_grant_another_claim(monkeypatch, 
             path, NONCE, uid(51), checkpoint=79, expected_digest=b"fixed".hex()
         )
     assert error.value.reason == "page_limit" and len(calls) == 21
+
+
+@pytest.mark.asyncio
+async def test_bounded_status_ignores_database_order_but_rejects_broken_stream(owner_flow):
+    flow = owner_flow
+    flow.rows.append((UUID(uid(41)), *flow.rows[0][1:]))
+    async with httpx2.AsyncClient(
+        transport=httpx2.ASGITransport(flow.app), base_url="http://localhost:13000"
+    ) as client:
+        assert (await client.post(MODULE.PREFIX + "/initial", json={})).status_code == 200
+        flow.states[UUID(uid(51))] = "complete"
+        flow.receipts[UUID(uid(51))] = {"accepted": 2, "created": 2}
+        flow.interrupt_stream = True
+        assert (await client.get(MODULE.PREFIX + "/status")).status_code == 503
+        assert flow.stream_closed
+        assert (await client.post(MODULE.PREFIX + "/replay", json={})).status_code == 409
+        flow.interrupt_stream = False
+        assert (await client.get(MODULE.PREFIX + "/status")).json()["canonical_count"] == 2
+        assert (await client.post(MODULE.PREFIX + "/replay", json={})).status_code == 200
+        flow.states[UUID(uid(52))] = "complete"
+        flow.receipts[UUID(uid(52))] = {"accepted": 2, "created": 0}
+        flow.rows.reverse()
+        assert (await client.get(MODULE.PREFIX + "/status")).json()[
+            "canonical_second_read_unchanged"
+        ]
+        assert flow.stream_closed
