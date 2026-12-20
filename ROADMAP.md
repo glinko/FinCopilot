@@ -1,19 +1,25 @@
 # Financial Copilot — Development Roadmap
 
-Current public metadata — 2026-12-19: 48 of 52 listed Phase 2 steps completed,
-3 in progress (P2-24, P2-25, P2-30), and P2-52 pending. Committed source ccab1977
-adds [P2-29 isolated MX/Finicity ingestion](https://github.com/glinko/FinCopilot/blob/ccab1977492af0f67a9a793fdfb395ab521b3890/docs/implementation/phase-02/reports/P2-29_REPORT.md)
-and [maintainer-accepted P2-23 instrumentation/regressions](https://github.com/glinko/FinCopilot/blob/ccab1977492af0f67a9a793fdfb395ab521b3890/docs/implementation/phase-02/reports/P2-23_REPORT.md)
-to the previously reflected P2-28 contracts. Performance measurements remain
-deferred. P2-24 has partial synthetic evidence; hosted route evidence in P2-30
-remains open. No hosted provider success or complete dashboard matrix is inferred.
+Current public metadata — 2026-12-20: 49 of 52 listed Phase 2 steps completed,
+2 in progress (P2-24, P2-30), and P2-52 pending. Committed source 1bdb24c3 records
+[maintainer acceptance of P2-25](https://github.com/glinko/FinCopilot/blob/1bdb24c3ef00a45e6e97178dabddfbacf95cef49/docs/implementation/phase-02/reports/P2-25_REPORT.md)
+for isolated Plaid through Quiltt, using the existing managed run 17 evidence.
+Direct Plaid moves to the separately deferred [PLD-DIRECT-01 backlog](https://github.com/glinko/FinCopilot/blob/1bdb24c3ef00a45e6e97178dabddfbacf95cef49/docs/implementation/phase-02/PLD-DIRECT-01.md), outside the 52 listed steps.
+Failed and unverified direct checks remain recorded; this closure does not
+establish direct integration, shared-key compatibility or portal activation.
+
+[P2-30](https://github.com/glinko/FinCopilot/blob/1bdb24c3ef00a45e6e97178dabddfbacf95cef49/docs/implementation/phase-02/reports/P2-30_REPORT.md)
+now has hosted synthetic MX and Finicity reads/replays, with qualified observed
+history. Full lifecycle, history attestation, notifications and fallback remain
+open. P2-24 retains hosted journeys and catalogue reconciliation. Performance
+measurements remain deferred; no new step or phase acceptance occurs in this audit.
 
 Main still records 45 closures through accepted [P2-51](docs/implementation/phase-02/reports/P2-51_REPORT.md).
-The [daily audit](docs/implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-19.md)
-publishes metadata without merging development code or changing the healthy
-[b6e951af application release](docs/implementation/review-environment/P2-34_PUBLICATION.md)
-and its 44-closure scope. Phase 2 remains open; its mandatory denominator and
-percentage stay unset.
+The [daily audit](docs/implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-20.md)
+preserves the existing correct public projection and observes the healthy
+3da163c8 application release with 48 closures at release and recorded schema
+p229_0070. Development code remains outside main; this audit performs no rollout.
+Phase 2 remains open; its mandatory denominator and percentage stay unset.
 
 For planning, the conservative 52-item count crosses the 39-item preparation threshold. Propose PLAN-03-001 reconciliation and a draft pack covering the approved early access stage, business context, allocation, evidence and tax readiness. Preserve separate manual enrollment until OPS-UI-01. PLAN-04-001 still needs an initial specification under ADR-024. Broader authoring remains deferred under the sequencing decision. No new phase work is authorized.
 
@@ -26,7 +32,7 @@ Earlier milestone: [P2-44](docs/implementation/phase-02/reports/P2-44_REPORT.md)
 [P2-43](docs/implementation/phase-02/reports/P2-43_REPORT.md) passed isolated phone signup, recovery, key rotation and session revocation checks.
 [Native recovery and session revocation](docs/implementation/phase-02/reports/P2-42_REPORT.md)
 passed on the isolated issuer. Main's Phase 2 manifest has 45 completed, 6 pending and one
-in progress out of 52 listed steps. Direct Plaid remains deferred in P2-25.
+in progress out of 52 listed steps. The newer accepted branch separates direct Plaid into PLD-DIRECT-01.
 Mandatory completion percentage remains unset. Load testing, external mail,
 phase acceptance and publication are separate.
 

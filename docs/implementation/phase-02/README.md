@@ -1,18 +1,20 @@
 # Phase 02 — Core Dashboard and Financial Analytics
 
-Current public metadata — 2026-12-19: 48 of 52 listed steps completed,
-3 in progress (P2-24, P2-25, P2-30), and P2-52 pending. Committed source ccab1977
-includes [P2-29 isolated MX/Finicity ingestion](https://github.com/glinko/FinCopilot/blob/ccab1977492af0f67a9a793fdfb395ab521b3890/docs/implementation/phase-02/reports/P2-29_REPORT.md)
-and [maintainer-accepted P2-23 instrumentation/regressions](https://github.com/glinko/FinCopilot/blob/ccab1977492af0f67a9a793fdfb395ab521b3890/docs/implementation/phase-02/reports/P2-23_REPORT.md)
-alongside P2-28 contracts. Performance measurements stay deferred; P2-24 and
-hosted P2-30 retain their open criteria. No hosted provider success is inferred.
+Current public metadata — 2026-12-20: 49 of 52 listed steps completed,
+2 in progress (P2-24, P2-30), and P2-52 pending. Committed source 1bdb24c3 records
+[maintainer acceptance of P2-25's isolated Plaid-through-Quiltt scope](https://github.com/glinko/FinCopilot/blob/1bdb24c3ef00a45e6e97178dabddfbacf95cef49/docs/implementation/phase-02/reports/P2-25_REPORT.md).
+Direct Plaid is separately deferred to [PLD-DIRECT-01](https://github.com/glinko/FinCopilot/blob/1bdb24c3ef00a45e6e97178dabddfbacf95cef49/docs/implementation/phase-02/PLD-DIRECT-01.md), outside the 52 listed steps.
+Its original failed/unverified checks are retained; shared-key compatibility,
+full history, portal activation and remaining lifecycle evidence are not inferred.
+P2-30 now has partial hosted MX/Finicity evidence, including unchanged replay,
+but remains open. P2-24 retains hosted journeys and catalogue reconciliation.
 
 This main manifest retains 45 closures through accepted [P2-51](reports/P2-51_REPORT.md).
-The [daily audit](../review-environment/reports/ROADMAP_AUDIT_2026-12-19.md)
-updates only public metadata. Development branches are not merged here; the
-healthy [b6e951af runtime](../review-environment/P2-34_PUBLICATION.md) retains
-its 44-closure release scope. Phase 2 remains open; its mandatory denominator
-and public phase percentage stay unset.
+The [daily audit](../review-environment/reports/ROADMAP_AUDIT_2026-12-20.md)
+preserves the existing correct public metadata. Development branches are not
+merged here; the observed healthy 3da163c8 runtime has 48 closures at release,
+recorded schema p229_0070. This audit performs no rollout. Phase 2 remains open;
+its mandatory denominator and public phase percentage stay unset.
 
 For planning, the conservative 52-item count crosses the 39-item preparation threshold. Propose PLAN-03-001 reconciliation and a draft pack covering the approved early access stage, business context, allocation, evidence and tax readiness. Preserve separate manual enrollment until OPS-UI-01. PLAN-04-001 still needs an initial specification under ADR-024. Broader authoring remains deferred under the sequencing decision. No new phase work is authorized.
 
@@ -28,8 +30,8 @@ P2-43 is maintainer-accepted under the approved [phone verifier and recovery con
 [Verification](reports/P2-43_REPORT.md) covers signup, challenge limits, key rotation, contact replacement and session revocation on the isolated issuer.
 The maintainer accepted **P2-42** on the isolated synthetic issuer. [Recovery, revocation and expiry evidence](reports/P2-42_REPORT.md)
 covers aa52421 and df5837d. This main manifest has 45 completed, 6 pending and one in
-progress out of 52 listed steps. P2-25 retains deferred direct Plaid work.
-Load testing remains deferred. The [application publication](../review-environment/P2-34_PUBLICATION.md) records the current b6e951af runtime; [P2-51 publication](../review-environment/P2-51_PUBLICATION.md) changes metadata only. Activation and operator authority remain separately protected. Phase 2 stays open.
+progress out of 52 listed steps. The newer accepted branch moves direct Plaid to PLD-DIRECT-01.
+Load testing remains deferred. The [earlier application publication](../review-environment/P2-34_PUBLICATION.md) records b6e951af; [P2-51 publication](../review-environment/P2-51_PUBLICATION.md) changes metadata only. The current runtime is distinguished above. Activation and operator authority remain separately protected. Phase 2 stays open.
 
 Prior verified step P2-41: **completed, implementer_verified**, approved
 internal L0/L1 customer enrollment/agreement scope. Current v2 SQL/API, actual

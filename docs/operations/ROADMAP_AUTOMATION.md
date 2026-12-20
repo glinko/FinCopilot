@@ -17,19 +17,29 @@ The maintainer authorized automatic `/roadmap` updates after task acceptance.
 
 ## Current development position
 
-Verified 2026-12-19: healthy runtime b6e951af was published with 44 listed
-closures; see the [application receipt](../implementation/review-environment/P2-34_PUBLICATION.md).
-Main includes accepted P2-51 and 45 closures; its [metadata publication](../implementation/review-environment/P2-51_PUBLICATION.md)
-preserves the application. The [previous audit](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-18.md)
-adds accepted P2-28 contracts. Committed branch source ccab1977 also includes
-accepted P2-29 isolated ingestion and P2-23 instrumentation/regressions, with
-performance measurements deferred. The [guarded daily update](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-19.md)
-publishes that source at P2-23/48 closures, P2-52 pending and P2-24/25/30 in progress,
-stale=false. All container identities/images/start times and release markers
-stay unchanged at b6e951af. No development code merge, authority grant,
-provider activation or phase/denominator approval occurs. Preserve newer valid
-source ccab1977 instead of exporting older main; visibility [0,1,2] and counting
-[0] are retained. No P2-24 or hosted P2-30 completion is inferred from partial tests.
+Verified 2026-12-20: the live reader already reflects committed source 1bdb24c3,
+P2-25/49 closures, P2-24/P2-30 in progress and P2-52 pending. The
+[daily audit](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-20.md)
+verifies exact source semantics and preserves this fresh valid projection,
+including its existing progress/sync pair and timestamps. The protected receipt
+records the earlier metadata-only move from runtime source 3da163c8 to 1bdb24c3.
+The latter accepts only isolated Plaid through Quiltt and separates direct Plaid
+into deferred PLD-DIRECT-01 outside the 52 listed steps. Keep original failed
+checks and outstanding evidence visible. P2-30 has partial hosted evidence,
+not step acceptance or complete history attestation.
+
+Runtime is healthy `review-p225-progress-3da163c`, recorded schema p229_0070,
+with 48 listed closures at release. Main retains 45. This audit neither merges
+development code nor deploys an app. Visibility [0,1,2], counting [0], 52 Phase 2
+tasks/final P2-52 and null Phase 1/2 mandatory denominators/percentages remain
+unchanged. Preserve newer source 1bdb24c3 instead of exporting older main.
+
+On Windows, invoke repository export/verification with `python -X utf8`.
+The existing exporter uses locale-sensitive text reads. A non-UTF-8 run can
+corrupt Unicode punctuation while retaining the same source-content digest.
+Compare semantic fields as well as the digest, excluding only generated_at
+when regenerating an otherwise identical committed source. The December 20
+UTF-8 comparison matches the installed projection exactly; no rewrite is needed.
 
 SSH connection,2026-12-16: use local alias `fincopilot-dev`, destination
 192.168.88.56/Userfincopilot. Strict host-key verification uses the existing

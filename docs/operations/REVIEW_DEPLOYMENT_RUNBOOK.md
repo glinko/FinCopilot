@@ -1,17 +1,22 @@
 # Review deployment and recovery runbook
 
-Current verified release — 2026-12-18: `review-p225-progress-b6e951a`, source
-`b6e951af33ca9a96d1c5e49ff8ee73c46cea56cc`, recorded schema `p233_0069`.
-The [application receipt](../implementation/review-environment/P2-34_PUBLICATION.md)
-records recovery, additive upgrade, preserved records/permissions, six healthy
-services and authenticated browser checks. Existing CI findings remain recorded.
-The [P2-51 metadata receipt](../implementation/review-environment/P2-51_PUBLICATION.md)
-advances metadata to 45 closures. The [December 18 audit](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-18.md)
-then records accepted P2-28 and 46 closures. The [December 19 metadata audit](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-19.md)
-advances it to P2-23/48 closures from committed source ccab1977, preserving runtime
-markers, images and start times. Main records 45 closures; runtime release scope
-records 44. P2-24/25/30 remain in progress. No application rollout, authority grant
-or provider activation occurs.
+Observed current release — 2026-12-20: `review-p225-progress-3da163c`, source
+`3da163c8cd47eefe63a73f7ff9f11f9b556c669b`, released 2026-12-20T06:34:26.292308Z.
+Both release markers are healthy; six services are healthy. Protected deployment
+state records schema `p229_0070`, preserved data/security, private smoke/metrics
+checks and empty worker state. These are retained deployment records, not those
+tests rerun by the daily audit. The release source contains 48 listed closures.
+Later accepted P2-25 metadata at source 1bdb24c3 brings the public list to 49.
+The [December 20 audit](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-20.md)
+checks source/receipt agreement and preserves the existing valid projection.
+Main still records 45 closures; P2-24/P2-30 remain open on the newer branch.
+No app rollout, metadata rewrite, authority grant or provider operation occurs
+in this audit. Original CI limitations are not relabeled as passing.
+
+Historical release b6e951af and its later metadata-only publications are retained
+in the [application receipt](../implementation/review-environment/P2-34_PUBLICATION.md),
+[P2-51 receipt](../implementation/review-environment/P2-51_PUBLICATION.md) and
+[December 19 audit](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-19.md).
 
 Management connection: `ssh -o BatchMode=yes fincopilot-dev`, currently
 192.168.88.56/Userfincopilot after the maintainer's DHCP correction. Local alias

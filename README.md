@@ -1,18 +1,17 @@
 # Financial Copilot
 
-Current roadmap evidence — 2026-12-19: Phase 2/P2-23, 48 completed, 1 pending
-and 3 in progress out of 52 listed steps. Public metadata uses committed source
-`ccab1977492af0f67a9a793fdfb395ab521b3890`; main retains 45 closures through P2-51.
-The separate branch adds accepted P2-28 capability contracts, P2-29 isolated
-MX/Finicity ingestion and P2-23 instrumentation/regressions with performance
-measurements deferred. P2-24, P2-25 and P2-30 remain in progress; P2-52 remains
-pending. No hosted MX/Finicity or direct Plaid success is inferred.
-The [daily metadata audit](docs/implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-19.md)
-preserves the healthy b6e951af runtime, schema `p233_0069`, with 44 closures at
-release. See the [application receipt](docs/implementation/review-environment/P2-34_PUBLICATION.md)
-and [P2-51 metadata receipt](docs/implementation/review-environment/P2-51_PUBLICATION.md).
-No application rollout, bank connection, operator grant or phase acceptance occurs
-in this audit. Phase 1/2 mandatory denominators and percentages remain unset.
+Current roadmap evidence — 2026-12-20: Phase 2/P2-25, 49 completed, 1 pending
+and 2 in progress out of 52 listed steps. Public metadata uses committed source
+`1bdb24c3ef00a45e6e97178dabddfbacf95cef49`; main retains 45 closures through P2-51.
+The maintainer accepted [P2-25's isolated Plaid-through-Quiltt scope](https://github.com/glinko/FinCopilot/blob/1bdb24c3ef00a45e6e97178dabddfbacf95cef49/docs/implementation/phase-02/reports/P2-25_REPORT.md)
+and deferred direct Plaid to [PLD-DIRECT-01](https://github.com/glinko/FinCopilot/blob/1bdb24c3ef00a45e6e97178dabddfbacf95cef49/docs/implementation/phase-02/PLD-DIRECT-01.md), outside the 52 listed steps.
+P2-24 and P2-30 remain in progress; P2-52 remains pending. MX/Finicity have
+partial hosted synthetic evidence; full route lifecycle/history evidence remains open.
+The [daily audit](docs/implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-20.md)
+confirms the existing valid projection and healthy 3da163c8 runtime, recorded
+schema `p229_0070`, with 48 closures at release. The audit preserves the published
+metadata and performs no application rollout or code merge. Phase 1/2 mandatory
+denominators and percentages remain unset; Phase 2 acceptance stays separate.
 
 Historical P2-46 checkpoint: Phase 2 had 35 of 52 listed steps completed. [Apple](docs/implementation/phase-02/reports/P2-46_REPORT.md), [Google](docs/implementation/phase-02/reports/P2-45_REPORT.md) and [Facebook](docs/implementation/phase-02/reports/P2-47_REPORT.md) were verified on an isolated issuer. The [shared release](docs/implementation/review-environment/reports/ROADMAP_PUBLICATION_EB45D5B.md) keeps these methods disabled. Direct Plaid and load tests remain deferred.
 
