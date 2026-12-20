@@ -1,6 +1,6 @@
 # P2-30 — MX and Finicity hosted Sandbox evidence and handoff
 
-Status: [in progress, Finicity replay verified and MX import partial](reports/P2-30_REPORT.md). Phase: 2. Criticality: high.
+Status: [in progress, both replays verified, extended coverage unconfirmed](reports/P2-30_REPORT.md). Phase: 2. Criticality: high.
 Source of status: [manifest](implementation.yaml); this static specification is not completion evidence.
 
 ## Objective and functional requirements
@@ -62,7 +62,7 @@ migrations; test actual constraints on isolated real PostgreSQL where relevant.
 | QMF-02 | QMF-02 source requirement | Real hosted SDK exit plus backend-verified expected origin/Profile/inventory, MX and Finicity separately |
 | QMF-03 | QMF-03 source requirement | Discovery/selection -> source binding -> initial import -> canonical authorized API |
 | QMF-04 | QMF-04 source requirement | Exact amount/currency/date/provenance and current/available/credit/null balance semantics |
-| QMF-05 | QMF-05 source requirement | Pagination/backfill/resume with honest fixture volume/date coverage; no invented24-month result |
+| QMF-05 | QMF-05 source requirement | Pagination/backfill/resume with honest fixture volume/date coverage; no invented 24-month result |
 | QMF-06 | QMF-06 source requirement | Callback/job/page/webhook replay, crash and uncertain mutation do not duplicate effects |
 | QMF-07 | QMF-07 source requirement | Available pending/posted/correction/removal cases preserve identity and decisions; distinguish fixture-only coverage |
 | QMF-08 | QMF-08 source requirement | Actor/tenant/Profile/subset/source/admin/stale callback and consent-loss negatives, including real non-bypass RLS |

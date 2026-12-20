@@ -1174,7 +1174,7 @@
       "Recheck configuration, rights and costs before connecting a test bank. Hosted verification and cleanup are pending for both providers."
     ],
     "P2-30": [
-      "Both test routes have extended history enabled. MX Enrichment is temporarily off. Full history coverage and automatic fallback remain unverified."
+      "Both test routes have extended history enabled. MX Enrichment is temporarily off. Observed dates span 90 days for MX and 180 for Finicity, inclusive. Extended coverage and automatic fallback remain unverified."
     ],
     "P2-31": [
       "Load/25k/1M remains deferred; no production or phase acceptance.",
@@ -1268,6 +1268,7 @@
     }
   ],
   "changelog": [
+    "2026-12-19: MX and Finicity returned dates within typical history spans. Both adapters preserved older dates in simulated tests.",
     "2026-12-19: Both hosted MX reads resumed at page 21 and completed 36 pages. All 900 transactions matched on replay with zero duplicates.",
     "2026-12-19: Both simulated MX reads resumed at page 21. Replay added zero transactions across 900 rows. Hosted replay remains open.",
     "2026-12-19: MX resumed at page 21 and completed 36 pages. A separate status timeout prevented hosted replay.",

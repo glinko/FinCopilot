@@ -1,10 +1,13 @@
 """Origin is an authorization input before any runtime transport is constructed."""
 
+import json
+from datetime import datetime, timezone
 from uuid import uuid4
 
 import httpx2 as httpx
 import pytest
-from fincopilot_api.providers import sync_runtime
+from fincopilot_api.initial_sync import normalized_page
+from fincopilot_api.providers import quiltt, sync_runtime
 from fincopilot_api.providers.quiltt import QuilttClient, QuilttConfig, ServerProfile
 from fincopilot_api.providers.sync_pages import (
     QuilttBalanceReader,
@@ -196,5 +199,50 @@ async def test_initializing_inventory_is_not_a_reviewed_read(origin):
         else:
             with pytest.raises(TerminalFailure, match="profile_inventory_changed"):
                 await check_inventory(client, session, scope)
+    finally:
+        await client.aclose()
+
+
+@pytest.mark.parametrize("origin", ["MX", "FINICITY"])
+async def test_history_pages_preserve_old_dates_without_attesting_coverage(origin):
+    scope = selected("bank", origin)
+    config = registry(scope, origin).sources[0].provider
+    dates = ("2025-01-03", "2026-12-18")
+    calls = []
+
+    def respond(request):
+        body = json.loads(request.content)
+        if body["query"] == quiltt.CONNECTOR:
+            calls.append("inventory")
+            return reply(origin_payload("connector", origin))
+        query = "".join(body["query"].split())
+        assert "transactions(first:25,after:$after,sort:DATE_ASC)" in query
+        index = calls.count("page")
+        assert body["variables"] == {"after": None if index == 0 else "next"}
+        calls.append("page")
+        data = origin_payload("bank", origin)
+        page = data["transactions"]
+        row = page["edges"][0]["node"]
+        row.pop("remoteData")
+        row.update(id=f"txn_synthetic{index}", date=dates[index])
+        page["pageInfo"] = {"hasNextPage": index == 0, "endCursor": "next" if not index else None}
+        return reply(data)
+
+    client = QuilttClient(config, transport=httpx.MockTransport(respond))
+    session = ServerProfile(configuration_ref=scope.configuration_ref, profile_id=scope.profile_id)
+    reader = QuilttBankReader(client, session)
+    cursor = None
+    try:
+        for index, expected_date in enumerate(dates):
+            page = await reader.fetch(scope, cursor)
+            assert page.history_attestation is None
+            result = normalized_page(scope, page, datetime(2026, 12, 19, tzinfo=timezone.utc))
+            assert not result["issues"]
+            (item,) = result["accepted"]
+            assert item["facts"]["transaction_date"] == expected_date
+            assert item["facts"]["source_amount_minor"] == "-100"
+            cursor = page.next_cursor
+            assert cursor == ("next" if index == 0 else None)
+        assert calls == ["inventory", "page", "inventory", "page"]
     finally:
         await client.aclose()

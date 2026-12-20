@@ -15,7 +15,8 @@ Implementation and tests 5f16c168133f80170c2e801fec7153623ed3b634.
 | Isolated Chrome registration to unchecked consent | passed | passed |
 | Vendor-hosted link | verified MX binding seven times | verified Finicity binding |
 | QMF-02/13 login, SDK exit, verified selection, import and second login | fresh logins, verified selection, import and replay | verified selection, import and replay |
-| QMF-03–12 canonical reads, amounts, replay, history, scope, recovery, outage, enrichment and overlap | 8 balances and 900 transactions unchanged on hosted replay, both resumed at page 21, lifecycle checks open | 4 balances and 107 transactions unchanged on replay, lifecycle checks open |
+| QMF-03–12 canonical reads, amounts, replay, scope, recovery, outage, enrichment and overlap | 8 balances and 900 transactions unchanged on hosted replay, both resumed at page 21, lifecycle checks open | 4 balances and 107 transactions unchanged on replay, lifecycle checks open |
+| QMF-05 observed history, inclusive | 90 days, resumed, extension unconfirmed | 180 days, uninterrupted, extension unconfirmed |
 | QMF-14 notification, QMF-17 same-attempt fallback | not_run | not_run |
 | QMF-15 no disclosure | local checks only | local checks only |
 | QMF-16 upgrade and restore | unchanged P2-29 evidence | unchanged P2-29 evidence |
@@ -800,3 +801,47 @@ a product delay. No additional services, migrations or runtime changes.
    `scripts/review-sync.py` and verified checkpoint P2-23 and 48 accepted
    Phase 2 steps. Ran `python -X utf8 scripts/check_repository.py --syntax`
    and `git diff --check 87376725`. No full regression rerun.
+
+### 2026-12-19 · QMF-05 coverage audit
+
+Clean baseline f55a26a5 on codex/p230-extended-sandbox. Reused the
+two hosted replay receipts above and reviewed the [provider contracts](../../../providers/QUILTT_MX_FINICITY_CAPABILITIES.md).
+No new link, provider call, paid refresh or recovery of deleted profiles.
+The durable records contain differences between endpoints, not the exact
+dates or expected per-account history. Adding one for inclusive dates
+gives 90 days (MX, 5 of 8 accounts with rows) and 180 (Finicity, 2 of 4).
+These spans match typical defaults. No proof of longer coverage, missing
+rows, a failed history job or a disabled switch. Finicity did not need
+a pause on its five pages. Its hosted interruption case remains open.
+
+The bank query in providers/quiltt.py uses DATE_ASC and 25 rows per
+page without a date cutoff. The MX 80-page and Finicity 20-page hosted
+ceilings did not truncate either observed run. The inventory guard in
+providers/sync_pages.py also accepts SYNCING. Growth from 318 to 900
+in the earlier MX attempt demonstrates why a terminal cursor cannot
+certify historical completeness. Keep coverage unattested.
+
+Added two offline regression cases in test_quiltt_origin_runtime.py.
+The reviewed reader rechecks inventory on both pages and preserves an
+older and recent synthetic date and exact source amount through
+normalization. A terminal cursor does not supply history attestation.
+No runtime, migration, retention or API change. Revert documentation
+and test additions together if necessary. Updated the specification
+status, provider comparison, phase README, roadmap and public source.
+Manifest remains in_progress. Await a known-depth fixture and matching
+history job evidence from Quiltt, separate from QMF-17. No direct Plaid,
+load test, deployment or full regression.
+
+Windows isolated venv, PYTHONPATH apps/api/src and packages/financial-domain/src.
+Baseline 402 passed, final 404 passed, both exit 0.
+
+```text
+python -X utf8 -m pytest -q -rs -p no:cacheprovider --tb=short tests/backend/unit/test_quiltt_origin_runtime.py tests/backend/unit/test_quiltt_client.py tests/backend/unit/test_initial_sync.py tests/repository/test_quiltt_hosted_import.py tests/repository/test_quiltt_hosted_import_carrier.py
+ruff check --no-cache tests/backend/unit/test_quiltt_origin_runtime.py
+ruff format --check --no-cache tests/backend/unit/test_quiltt_origin_runtime.py
+```
+
+Both Ruff checks exited 0.
+Local review-sync.py generate(Path.cwd()) verified P2-23 and 48 accepted
+steps. `python -X utf8 scripts/check_repository.py --syntax` and
+`git diff --check f55a26a5` passed, exit 0.

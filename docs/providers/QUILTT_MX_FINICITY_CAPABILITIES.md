@@ -185,3 +185,33 @@ switches off. The published Connector metadata check passed again.
 MX and Finicity each reached unchecked consent on isolated synthetic
 configuration. Neither run exercised a vendor bank. The temporary settings
 stay off pending the hosted tests.
+
+## P2-30 observed history depth · 2026-12-19
+
+Both history switches were confirmed on for the hosted checks. The
+[owned replay results](../implementation/phase-02/reports/P2-30_REPORT.md)
+supersede the earlier request for hosted evidence for these reads only.
+
+| Route | Typical window documented by Quiltt | Observed inclusive span | Transactions on both reads | Pages per read |
+|---|---|---|---|---|
+| [MX](https://www.quiltt.dev/integrations/connectivity/mx) | About 90 days | 90 days | 900 | 36 |
+| [Finicity](https://www.quiltt.dev/integrations/connectivity/finicity) | About 180 days | 180 days | 107 | 5 |
+
+The span counts calendar days between the oldest and newest observed
+dates, including both endpoints. It does not count active days or prove
+continuous coverage. Neither span exceeds the typical window. The
+[Quiltt product contract](https://www.quiltt.dev/api-reference/graphql#connectionproduct)
+describes an attempt to obtain up to 24 months. Neither the
+[MX test bank](https://docs.mx.com/resources/test-platform/mxbank/index.md)
+nor the [FinBank profiles](https://developer.mastercard.com/open-finance-us/documentation/integration-and-testing/test-the-apis/)
+document a guaranteed 24-month reference set for the runs observed here.
+
+Before claiming extended coverage, obtain a supported test institution
+and profile with known older activity, expected age bands and a reliable
+signal that historical aggregation has finished. Compare the same scoped
+accounts at that point and again on replay. Retain aggregate date spans,
+counts older than the default window relative to the agreed reference
+date, distinct source counts and issue totals only. An older row shows
+reach beyond the default window. Completeness additionally requires
+reconciliation against the expected set for each account. A quiet
+account, a stable replay or an exhausted cursor alone cannot establish it.
