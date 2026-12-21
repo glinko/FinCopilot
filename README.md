@@ -4,7 +4,7 @@ Phase 2 progress on 2026-12-21 — 50 of 52 listed steps completed.
 The maintainer accepted [P2-24](docs/implementation/phase-02/reports/P2-24_REPORT.md)
 for synthetic integration. Unconfirmed provider capabilities remain in P2-30.
 [PLD-DIRECT-01](docs/implementation/phase-02/PLD-DIRECT-01.md) and performance
-measurements are deferred. Phase review is separate.
+measurements are deferred. [P2-52 review](docs/implementation/phase-02/reports/P2-52_REPORT.md) is in progress.
 
 Historical P2-46 checkpoint: Phase 2 had 35 of 52 listed steps completed. [Apple](docs/implementation/phase-02/reports/P2-46_REPORT.md), [Google](docs/implementation/phase-02/reports/P2-45_REPORT.md) and [Facebook](docs/implementation/phase-02/reports/P2-47_REPORT.md) were verified on an isolated issuer. The [shared release](docs/implementation/review-environment/reports/ROADMAP_PUBLICATION_EB45D5B.md) keeps these methods disabled. Direct Plaid and load tests remain deferred.
 

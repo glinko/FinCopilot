@@ -1,6 +1,6 @@
 # P2-52 — Completion review and Phase 3–4 handoff
 
-Status: proposed task; execution pending. Phase: 2. Criticality: critical.
+Status: [independent review in progress](reports/P2-52_REPORT.md). Phase: 2. Criticality: critical.
 Source of status: [manifest](implementation.yaml); this static specification is not completion evidence.
 
 ## Objective and functional requirements
