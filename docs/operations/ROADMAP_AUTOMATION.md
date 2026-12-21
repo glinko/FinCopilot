@@ -17,15 +17,31 @@ The maintainer authorized automatic `/roadmap` updates after task acceptance.
 
 ## Current development position
 
-Verified2026-12-17: healthy runtime aa73afd1 was actually published with accepted
-P2-35/P2-36/P2-48 and38listed closures; see the [release receipt](../implementation/review-environment/P2-48_PUBLICATION.md).
-Later isolated P2-37/P2-49 are completed under the step policy on clean source
-80b67760. The [guarded metadata-only update](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-17.md)
-publishes source80b67760 at P2-49/40closures with stale=false,11pending and P2-25
-in_progress. Runtime/source markers and all container identities/images/start
-times stay unchanged ataa73afd1. No code merge, authority grant, activation or
-phase/denominator approval occurs. Preserve newer valid source80b67760 rather
-than exporting older main over it; visibility[0,1,2] and counting[0] are retained.
+P2-24 was accepted on 2026-12-21. Preserve at least the 50 closures in d3504a0f, including P2-25 and P2-24.
+
+Historical audit 2026-12-20: the live reader already reflects committed source 1bdb24c3,
+P2-25/49 closures, P2-24/P2-30 in progress and P2-52 pending. The
+[daily audit](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-20.md)
+verifies exact source semantics and preserves this fresh valid projection,
+including its existing progress/sync pair and timestamps. The protected receipt
+records the earlier metadata-only move from runtime source 3da163c8 to 1bdb24c3.
+The latter accepts only isolated Plaid through Quiltt and separates direct Plaid
+into deferred PLD-DIRECT-01 outside the 52 listed steps. Keep original failed
+checks and outstanding evidence visible. P2-30 has partial hosted evidence,
+not step acceptance or complete history attestation.
+
+Runtime is healthy `review-p225-progress-3da163c`, recorded schema p229_0070,
+with 48 listed closures at release. Main retains 45. This audit neither merges
+development code nor deploys an app. Visibility [0,1,2], counting [0], 52 Phase 2
+tasks/final P2-52 and null Phase 1/2 mandatory denominators/percentages remain
+unchanged. That protection applied before the integration of P2-24.
+
+On Windows, invoke repository export/verification with `python -X utf8`.
+The existing exporter uses locale-sensitive text reads. A non-UTF-8 run can
+corrupt Unicode punctuation while retaining the same source-content digest.
+Compare semantic fields as well as the digest, excluding only generated_at
+when regenerating an otherwise identical committed source. The December 20
+UTF-8 comparison matches the installed projection exactly; no rewrite is needed.
 
 SSH connection,2026-12-16: use local alias `fincopilot-dev`, destination
 192.168.88.56/Userfincopilot. Strict host-key verification uses the existing

@@ -379,3 +379,9 @@ is implied.
 Local review-sync.generate produced checkpoint P2-24 with 50 of 52
 listed steps closed. python -X utf8 scripts/check_repository.py --syntax
 and git diff --check 1bdb24c3 passed.
+
+### Maintainer acceptance · 2026-12-21
+
+The maintainer accepted d3504a0f for the synthetic scope. P2-30 retains
+unverified provider capabilities. Direct Plaid and load tests remain
+deferred. This decision authorizes starting P2-52, without phase approval.

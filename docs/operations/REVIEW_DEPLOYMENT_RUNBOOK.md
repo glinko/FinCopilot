@@ -1,13 +1,24 @@
 # Review deployment and recovery runbook
 
-Current verified release — 2026-12-17: `review-p225-progress-aa73afd`, source
-`aa73afd1fdfe9c9850bc86de63664f8a406994ba`, recorded schema `p236_0064`.
-The [actual receipt](../implementation/review-environment/P2-48_PUBLICATION.md)
-records encrypted restore, additive upgrade, forward recovery, six healthy services
-and private/public browser checks. No operator grant was issued to portal users.
-The [daily metadata update](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-17.md)
-advances only visible verification to P2-49/40closures, leaving runtime markers,
-images and start times unchanged. Main/runtime still contain38closure scope.
+The P2-24 integration changes only documentation and verification inputs relative to 3da163c8. Use the independent progress publisher for this release.
+
+Historical observation — 2026-12-20: `review-p225-progress-3da163c`, source
+`3da163c8cd47eefe63a73f7ff9f11f9b556c669b`, released 2026-12-20T06:34:26.292308Z.
+Both release markers are healthy; six services are healthy. Protected deployment
+state records schema `p229_0070`, preserved data/security, private smoke/metrics
+checks and empty worker state. These are retained deployment records, not those
+tests rerun by the daily audit. The release source contains 48 listed closures.
+Later accepted P2-25 metadata at source 1bdb24c3 brings the public list to 49.
+The [December 20 audit](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-20.md)
+checks source/receipt agreement and preserves the existing valid projection.
+Main still records 45 closures; P2-24/P2-30 remain open on the newer branch.
+No app rollout, metadata rewrite, authority grant or provider operation occurs
+in this audit. Original CI limitations are not relabeled as passing.
+
+Historical release b6e951af and its later metadata-only publications are retained
+in the [application receipt](../implementation/review-environment/P2-34_PUBLICATION.md),
+[P2-51 receipt](../implementation/review-environment/P2-51_PUBLICATION.md) and
+[December 19 audit](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-19.md).
 
 Management connection: `ssh -o BatchMode=yes fincopilot-dev`, currently
 192.168.88.56/Userfincopilot after the maintainer's DHCP correction. Local alias
