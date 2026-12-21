@@ -293,7 +293,7 @@ tasks:
   report: reports/P2-23_REPORT.md
 - id: P2-24
   name: End-to-end synthetic demo and integration tests
-  status: in_progress
+  status: completed
   criticality: high
   review_required: false
   dependencies:

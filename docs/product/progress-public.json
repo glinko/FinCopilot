@@ -20,7 +20,7 @@
     ],
     "2": [
       "Build explainable financial dashboards for authorized Personal, Household, Business and Unified contexts.",
-      "49 of 52 listed Phase 2 steps are closed. Two are in progress and independent phase review is pending. Direct Plaid and load tests remain deferred."
+      "50 of 52 listed Phase 2 steps are closed. Provider verification remains in progress and independent phase review is pending. Direct Plaid and load tests remain deferred."
     ],
     "3": [
       "Review mixed-use business expenses and supporting information in a later phase.",
@@ -598,6 +598,11 @@
       "accepted": true,
       "evidence": "maintainer-accepted-p2-25-plaid-via-quiltt",
       "revision": "cc96d89553122b62d47ed88e99c217cbbad86894"
+    },
+    "P2-24": {
+      "accepted": true,
+      "evidence": "implementer-verified-p2-24-synthetic-journeys",
+      "revision": "ff0aeb5d54a651e5c0e1c629bb99be674345189e"
     }
   },
   "report_summaries": {
@@ -656,7 +661,7 @@
     "P2-21": "Verified event invalidation, canonical Owner rebuild and bounded separately authorized synthetic Sandbox service jobs. Current-source1741 Python/464 PostgreSQL-RabbitMQ cases, migrations/protected restore and actual OIDC pass. Source facts, manual confirmations and current revocation/consent checks are preserved; no shared activation or production access.",
     "P2-22": "Verified customer access terms, own authority/activity and confirmed human-review withdrawal using current tenant, exact scope and revision checks. Mixed export/erasure preserves other source facts and global preference; old job authority cannot return. Current full synthetic checks pass. Future producer/capture/statistical collector proof remains explicit; no runtime activation.",
     "P2-23": "Added timing, readiness and access checks for analytics. Performance testing remains deferred.",
-    "P2-24": "Verified all six demo profiles in Classic and Modern across 36 workspace and presentation combinations.",
+    "P2-24": "Verified matching amounts and transaction links for charts and tables across 36 Classic and Modern combinations.",
     "P2-26": "Verified account-wide presentation metadata and shared contracts, now reused by the first P2-27 consumer. Hosted Modern remains unavailable until separate protected activation; tenant presets and whole-phase parity retain their own tasks.",
     "P2-27": "Verified first shared Modern Present/Past, canonical routes and financial DOM, principal-wide preference, explicit Save/Discard/Cancel, concurrent-write protection and Classic fallback. Same financial APIs/components; The original unavailable Future slice is extended by verified P2-20; PROFESSIONAL remains unavailable. Hosted activation and whole-phase parity are separate.",
     "P2-28": "Confirmed the MX and Finicity schema. Recheck the dedicated test connector before connecting any bank.",
@@ -938,7 +943,7 @@
       "Checked consent, provider substitution, account repair, exact amounts, signed test notifications, retries and withdrawal."
     ],
     "P2-24": [
-      "All six demo profiles passed database checks. All 36 browser combinations passed checks for workspace access, amounts, keyboard navigation, 200% zoom and screen reader labels in Review. Restore and background job tests passed."
+      "Six demo profiles passed across 36 workspace and presentation combinations. Review and Understand passed keyboard, 200% zoom and screen reader checks. Financial, access, background job and restore checks passed."
     ],
     "P2-23": [
       "Checked that analytics measurements exclude private values and distinguish missing information from stale data."
@@ -1157,7 +1162,7 @@
       "No measured performance targets. Hosted provider checks and broader browser coverage remain separate."
     ],
     "P2-24": [
-      "Synthetic checks only. Direct Plaid is deferred. Hosted MX and Finicity checks remain separate."
+      "Synthetic data only. Unconfirmed hosted provider capabilities remain in P2-30. Direct Plaid and load tests are deferred."
     ],
     "P2-26": [
       "P2-27 source verifies the first Modern consumer; hosted activation stays separate. PROFESSIONAL is unsupported.",
@@ -1267,6 +1272,7 @@
     }
   ],
   "changelog": [
+    "2026-12-20: P2-24 closed for synthetic integration. All 36 selections passed accessibility checks in Review and Understand. Provider follow-ups remain in P2-30.",
     "2026-12-20: Accepted P2-25 for Plaid through Quiltt. Direct Plaid moved to a separate deferred task.",
     "2026-12-19: MX and Finicity returned dates within typical history spans. Both adapters preserved older dates in simulated tests.",
     "2026-12-19: Both hosted MX reads resumed at page 21 and completed 36 pages. All 900 transactions matched on replay with zero duplicates.",
@@ -1374,6 +1380,6 @@
   ],
   "development": {
     "current_phase": 2,
-    "checkpoint": "P2-25"
+    "checkpoint": "P2-24"
   }
 }

@@ -1,6 +1,8 @@
 # P2-24 · Integrated synthetic journeys
 
-In progress, started 2026-12-18. Branch codex/p224-synthetic-e2e,
+Completed for synthetic integration. See [step disposition](#step-disposition).
+
+Historical baseline, started 2026-12-18. Branch codex/p224-synthetic-e2e,
 p225-plaid/FinCopilot. Clean base 9ad34c72, acceptance record 6bf1f914.
 Test revision 2fa090fdbc0a7a4f6bbf99209e073d5248a7200a, followed by
 a6bc7158a82301cead01e6a169a4c23f4a9949fa (repository test corrections only).
@@ -240,6 +242,8 @@ calls in these checks. Direct Plaid and load tests remain deferred.
 
 ### Current disposition
 
+Historical checkpoint, superseded by the [integrated rerun](#synthetic-integration-follow-up).
+
 The second complete native run at 59adc7b9f280f6ca684e4663e435d6a87bf3e3af
 exited 0. All 36 selections in the coverage table passed, including the
 expanded source, zoom, keyboard and Orca assertions on Review. Both
@@ -259,3 +263,119 @@ catalogue reconciliation. Do not infer full UI-01 conformance across all
 screens, platforms or manual assistive technologies. Direct Plaid and load
 tests remain deferred. No hosted MX or Finicity attempt, phase acceptance,
 push, public roadmap synchronization or deployment.
+
+## Synthetic integration follow-up
+
+On 2026-12-20 the maintainer assigned remaining unconfirmed hosted
+capabilities to P2-30, retaining the direct Plaid and load deferrals.
+Branch codex/p230-extended-sandbox, p225-plaid/FinCopilot, clean base
+1bdb24c3ef00a45e6e97178dabddfbacf95cef49. Test commits 1d90b0c2 and
+ff0aeb5d54a651e5c0e1c629bb99be674345189e. Reuse the six database journeys,
+existing isolated issuer, broker and restore procedures. No application,
+schema, authorization, consent, financial, infrastructure or API change.
+Revert the two test changes together with the evidence and status update
+if necessary. Existing next-phase planning and independent phase review
+remain separate.
+
+### Coverage and accessibility
+
+* Reconciled the [index](P2-24_COVERAGE.md) against the specification and
+  acceptance matrix. A repository test checks identical membership with
+  multiplicity across all three, with 190 unique assigned IDs. This counts
+  assignments, including explicit exceptions, not passing external tests.
+* Extended apps/web/tests/demo-matrix.mjs and financial-accessibility.mjs.
+  Per distinct workspace selection, compare a nonempty USD period, exact
+  net amount and first page of up to 25 contributing transaction links
+  with the authorized cash flow response. Verify matching chart and table
+  drill-downs by keyboard, focus, narrow layout, native zoom and generated
+  Orca speech. Check the refreshed scope and cash groups before starting.
+  scripts/verify-tenant-identity.py requires a matching Understand receipt
+  for every Review selection. tests/repository/test_demo_matrix.py rejects
+  missing or incomplete evidence. Only context types leave the page driver.
+* Early attempts exposed unreadable disposable bind mounts and a browser
+  absent from the AT-SPI tree. Made tracked test inputs readable inside
+  the protected checkout and enabled GTK accessibility in the ephemeral
+  display. A minimal browser button check confirmed Orca speech generation.
+  Subsequent runs stopped waiting for a table article on Salaried and
+  for a table evidence response on Freelancer. The original timing did
+  not establish a server error. The driver now waits for the next real
+  periodic cash flow refresh and a settled page, and requires successful
+  evidence POST responses for both actions. No mocked response, skipped
+  selection, session suppression or application timeout change.
+* Linux VM, python3 scripts/verify-tenant-identity.py --demo-matrix-native,
+  using the isolated launcher with Java TieredStopAtLevel=1 for the test
+  issuer, private Chromium, Xvfb and Orca. Verified the two browser files
+  against ff0aeb5d during the run. Exit 0, six personas, all 36 selections
+  on Modern and Classic including both businesses and the two separate
+  personal contexts in Family. Disposable resources removed. Speech
+  generation is not manual audio evaluation or universal UI conformance.
+
+### Regression on the integrated sources
+
+* Linux .venv/bin/python -X utf8 -m pytest -q -p no:cacheprovider --tb=no
+  --show-capture=no tests/backend/unit at 1bdb24c3, 3,663 passed, exit 0.
+  Production sources and backend tests unchanged at ff0aeb5d.
+* Linux nice -n 15 .venv/bin/python -m unittest discover -s tests/repository
+  -p 'test_*.py' at ff0aeb5d, 341 run, one platform skip, exit 0.
+  Windows pytest -q --tb=short tests/repository/test_demo_matrix.py,
+  three tests and 81 subtests passed. Ruff check and format --check passed.
+* Windows pnpm --filter @fincopilot/web exec vitest run --maxWorkers=2,
+  724 passed across 63 files. node --test tests/browser-contracts/*.test.mjs,
+  189 passed and four skips. python -X utf8 scripts/export-openapi.py --check,
+  pnpm --filter @fincopilot/api-client run check:generated, web typecheck
+  and web lint exited 0. Existing unused variable warning in
+  apps/web/tests/review-profile.mjs:211. Final changed browser files
+  formatted with Prettier and checked by ESLint.
+* Retain the ten individual L0/L1 issuer runs at a6bc7158 above. No
+  registration, issuer, messaging or administration source changes since
+  that revision. Changes to runtime sources since then concern initial
+  sync, Quiltt clients and SDK integrity. No new L2 or L3 results.
+
+* At ff0aeb5d on the Linux VM the private p224reg.py current launcher
+  ran scripts/verify-backend.py --isolated-only with current, clean,
+  recovery and privacy-restore, collecting all failures. Reused test
+  dependency image 65c6a831246c and mounted the checkout's API, domain,
+  backend and evaluation tests and scripts read-only. Source hash audit
+  passed. The first current process hit the 2,400 second outer budget
+  without a result. Repeated from scratch with a 4,800 second outer
+  allowance and 5,400 second disposable runner lifetime in memory only.
+  The repository's normal 2,400 second budget remains a timing risk on
+  this VM. No SQL, assertion or application timeout changes.
+  Exit 0, 1,006 passed in 2,430.30 s, 83 expected broker skips verified
+  by the evidence checker. Clean, recovery and privacy restore each passed
+  one test. Protected restore through p229_0070 verified ownership and
+  grants, history, revocations, privacy, membership and presentation.
+  Isolated PostgreSQL loss gave readiness 503 and liveness 200.
+* At the same revision p224reg.py workers ran scripts/verify-workers.py
+  with worker test dependencies 5b4a9e4ae6e4, read-only source mounts and
+  pytest nodes from sorted BROKER_TESTS. Installed worker, telemetry and
+  analytics job source audits passed. Compared JUnit case names exactly
+  with the required set and checked no failures, errors or skips.
+  All 83 passed in 552.49 s, exit 0. Disposable resources removed.
+  The 10,000-row golden replay and performance measurements remain deferred.
+* Linux python3 scripts/verify-tenant-identity.py with the same isolated
+  issuer. First attempt pointed to headed Chromium only and failed at
+  launch. After selecting Playwright headless shell 1255, one Unified
+  cash flow request returned 502 at 10,006 ms through the 10 s test
+  proxy. A fresh complete run with the normal headless environment
+  (without GTK/AT-SPI overrides) passed, exit 0, same proxy and application
+  limits. This does not establish the cause of the intermittent delay.
+  Monitor Unified latency on the VM. Verified registration, explicit A/B
+  selection, household and both businesses, Unified, exact money, recipient
+  minimization, denial and revocation, management and mobile privacy.
+  Removed the disposable stack.
+
+### Step disposition
+
+Completed by implementer_verified under the step policy at ff0aeb5d for
+the approved synthetic scope. No fresh bank login or external call.
+Keep unconfirmed hosted capabilities in [P2-30](P2-30_REPORT.md), including
+extended completeness and same-attempt fallback. Direct Plaid remains
+deferred under PLD-DIRECT-01. The provider appendix in the coverage index
+preserves individual outcomes and missing evidence. Load measurements
+remain deferred. No independent Phase 2 acceptance or release readiness
+is implied.
+
+Local review-sync.generate produced checkpoint P2-24 with 50 of 52
+listed steps closed. python -X utf8 scripts/check_repository.py --syntax
+and git diff --check 1bdb24c3 passed.

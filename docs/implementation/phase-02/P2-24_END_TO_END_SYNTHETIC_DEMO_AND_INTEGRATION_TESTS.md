@@ -1,6 +1,6 @@
 # P2-24 — End-to-end synthetic demo and integration tests
 
-Status: [in progress](reports/P2-24_REPORT.md). See the [coverage index](reports/P2-24_COVERAGE.md). Phase: 2. Criticality: high.
+Status: [completed for the synthetic scope](reports/P2-24_REPORT.md). See the [coverage index](reports/P2-24_COVERAGE.md). Phase: 2. Criticality: high.
 Source of status: [manifest](implementation.yaml); this static specification is not completion evidence.
 
 ## Objective and functional requirements
@@ -8,7 +8,7 @@ Source of status: [manifest](implementation.yaml); this static specification is 
 - Validate all six Phase 0 personas, including multiple businesses, household access, mixed accounts, financial stress and irregular income. Run full regression and accessibility checks.
 - Acceptance: mandatory tests pass in the approved environment; unresolved external dependencies and synthetic-only limitations are explicit.
 
-- Run the full mapped catalogue across both presentations and all supported contexts, current-authority Household only, granted-recipient totals, capture-only invitations, deactivation-only membership and manual operations enrollment. Every required hosted route has separate proof.
+- Run the full mapped catalogue across both presentations and all supported contexts, current-authority Household only, granted-recipient totals, capture-only invitations, deactivation-only membership and manual operations enrollment. Each hosted route needs separate proof. Under the maintainer decision of 2026-12-20, unverified external capabilities remain in P2-30 and do not count as successful synthetic checks. Direct Plaid and load measurements remain deferred.
 
 - Repeat the complete Phase02 registration/management/capture catalogue at its assigned L0/L1 scope; actual external TR-04/05/06/07/21 and release TR-24 remain separately tracked later evidence.
 

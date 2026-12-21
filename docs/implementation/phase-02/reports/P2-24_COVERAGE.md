@@ -6,6 +6,8 @@ Test references use repository paths with the following substitutions. I/name â†
 
 ## Reconciliation at 1bdb24c3 Â· 2026-12-20
 
+See the [integrated rerun](P2-24_REPORT.md#synthetic-integration-follow-up) at ff0aeb5d for the latest results. All 36 Review and Understand selections passed, including the chart and table drill-downs. The table below preserves the earlier baseline.
+
 The first column partitions all **190 assigned IDs** exactly once across 47 rows.
 Financial journeys account for 75, administration and operations 34, provider
 scenarios 28, registration and management 53. The story handoff below is a
