@@ -1408,6 +1408,11 @@ Do not estimate calendar duration until P2-01 verifies existing code, tests and 
 
 ## 2.26. Definition of Done
 
+[Maintainer amendment, 2026-12-21](PHASE_02_RECONCILIATION.md#phase-2-exit-scope--2026-12-21).
+Direct Plaid including PLD-03/09 and load measurement move to Phase 3.
+Read the original checklist below with these two timing changes.
+Managed provider evidence, functional tests and observability stay in Phase 2.
+
 The phase is complete only when every mandatory item has a corresponding test, demonstration, reviewed document or other verifiable evidence. The approved reconciliation may change scope, but must explicitly record deferred items and their downstream owner. Do not mark tasks complete based on generated code alone.
 
 - [ ] Phase 0–1 repository reconciliation completed and baseline SHA recorded.

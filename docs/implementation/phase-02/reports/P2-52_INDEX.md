@@ -55,4 +55,4 @@ Review baseline 27e586a4 with P2-52 opened locally. Case counts are assignments 
 | [P2-49](../P2-49_BRAND_PUBLICATION_AND_CAPABILITY_POLICIES.md) | 14 | [completed](P2-49_REPORT.md) | [694d0fe2](https://github.com/glinko/FinCopilot/commit/694d0fe20500084c25f2fcf49e80eeabb74cfbe2) |
 | [P2-50](../P2-50_DASHBOARD_CATALOG_AND_TENANT_PRESETS.md) | 9 | [completed](P2-50_REPORT.md) | [994736db](https://github.com/glinko/FinCopilot/commit/994736dbbcff8e213003147d61f3d567ffeb309f) |
 | [P2-51](../P2-51_REGISTRATION_MANAGEMENT_INTEGRATION_AND_READINESS.md) | 66 | [completed](P2-51_REPORT.md) | [5839bae3](https://github.com/glinko/FinCopilot/commit/5839bae3c37f295d8d2e9bedfd656df67b24664d) |
-| [P2-52](../P2-52_COMPLETION_REVIEW_AND_PHASE_3_4_HANDOFF.md) | 10 | [in_progress](P2-52_REPORT.md) | Open |
+| [P2-52](../P2-52_COMPLETION_REVIEW_AND_PHASE_3_4_HANDOFF.md) | 10 | [review](P2-52_REPORT.md) | Open |

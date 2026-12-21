@@ -1,6 +1,6 @@
 # P2-52 — Completion review and Phase 3–4 handoff
 
-Status: [independent review in progress](reports/P2-52_REPORT.md). Phase: 2. Criticality: critical.
+Status: [awaiting phase decision](reports/P2-52_REPORT.md). Phase: 2. Criticality: critical.
 Source of status: [manifest](implementation.yaml); this static specification is not completion evidence.
 
 ## Objective and functional requirements
@@ -13,6 +13,8 @@ Review the [P2-25 scope decision](reports/P2-25_REPORT.md) and deferred [PLD-DIR
 Require the entire reconciled scope, including P2-25 Plaid, P2-26–37 and P2-38–51 registration/management at its assigned L0/L1 scope, actual provider limitations, accepted role dashboards and reviewed exceptions. Independent phase acceptance is mandatory. Phase03 actual L2 and release L3 remain named future obligations, not passing Phase02 evidence or automatically authorized execution.
 
 - Require explicit evidence for all52 mapped tasks, including MODERN, all required Sandbox routes, recipient totals and admin dashboards. PLD-03 verified_unsupported completes only that investigation; blocked/unverified is not a result or a blanket provider exception.
+
+The [exit reconciliation](../../phases/PHASE_02_RECONCILIATION.md#phase-2-exit-scope--2026-12-21) assigns the direct Plaid route, PLD-03/09 and load measurement to Phase 3. The original case list remains for traceability.
 
 ## Context and prerequisites
 

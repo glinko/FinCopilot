@@ -54,6 +54,8 @@ the previous series set without replaying jobs or rewriting source data.
 
 ## Deferred PERF-01 protocol
 
+Phase 3 performance engineering owns these measurements by maintainer decision on 2026-12-21. See the [exit reconciliation](../../../phases/PHASE_02_RECONCILIATION.md#phase-2-exit-scope--2026-12-21).
+
 No benchmark or load generation was run. Before measurement pin the target
 hardware, CPU and memory limits, database version, storage class, revision,
 migration head and generator version/seed. Use 40 isolated synthetic profiles

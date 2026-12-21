@@ -1,6 +1,6 @@
 # PLD-DIRECT-01 — Direct Plaid Sandbox integration
 
-Status: deferred by the maintainer on 2026-12-20. Provider backlog,
+Status: assigned to Phase 3 provider integration by the maintainer on 2026-12-21,
 outside the 52 listed Phase 2 steps. Resume only on explicit assignment.
 [Accepted P2-25 scope](reports/P2-25_REPORT.md) covers the managed route.
 

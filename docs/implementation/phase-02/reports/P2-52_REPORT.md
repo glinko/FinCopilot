@@ -1,9 +1,9 @@
 # P2-52 · Phase 2 review and handoff
 
-**In progress · 2026-12-21.** No phase acceptance. The maintainer accepted
+**Review · 2026-12-21.** No phase acceptance. The maintainer accepted
 [P2-24](P2-24_REPORT.md#maintainer-acceptance--2026-12-21) and requested
 parallel review while P2-30 remains open. Direct Plaid and load testing
-are deferred. This review does not start Phase 3.
+move to Phase 3 under the [reconciliation](../../../phases/PHASE_02_RECONCILIATION.md#phase-2-exit-scope--2026-12-21). This review does not start Phase 3.
 
 ## Revisions and release boundary
 
@@ -39,7 +39,7 @@ are deferred. This review does not start Phase 3.
 | MOD-04 | [Financial review](P2-52_FINANCIAL.md) covers all 36 Owner selections and the limits of Future coverage. [Story ledger](P2-51_STORIES.md) preserves criterion-specific scopes. |
 | PRIV-01 | [Privacy review](P2-52_FINANCIAL.md) and [access review](P2-52_ACCESS.md) separate scope erasure, restore, immediate revocation, retention of administrative records and external confirmation. Retain the outstanding hosted lifecycle limits. |
 | R2-LEVEL-01, R2-GUARD-01 | [Registration](P2-51_REGISTRATION.md), [management](P2-51_MANAGEMENT.md) and [access review](P2-52_ACCESS.md) cover assigned simulated L0/L1 only. TR-04/05/06/07/21 are future L2. TR-24 is future L3. |
-| PHASE-01 | Open. Fifty completed steps, P2-30 and P2-52 in progress. Independent evidence review and explicit phase acceptance at a named revision remain necessary. No automatic next phase. |
+| PHASE-01 | Open. Fifty completed steps, P2-30 in progress and P2-52 in review. Independent evidence review and explicit phase acceptance at a named revision remain necessary. No automatic next phase. |
 
 ## Verification record
 
@@ -99,3 +99,69 @@ exceptions against the phase definition of done and the current CI results,
 then obtain independent phase acceptance at an identified revision. Do
 not treat planned L2/L3 work, missing provider proof or an incomplete
 security gate as a passing result.
+
+## Exit assessment · 2026-12-21
+
+Three independent source reviews of e0c0ddb164c903f20bc4d467972b36c94df4245b
+covered finance, access and provider evidence. No new mandatory financial,
+identity or internal authorization defect was reported. The P2-24
+regression remains bounded by its recorded scopes. The Linux repository
+suite on e0c0ddb1 ran 341 tests with one skip. Both staff drivers matched
+the files exercised on the isolated VM byte for byte.
+
+### Checklist cross-reference
+
+Numbers follow the original 53 items in [§2.26](../../../phases/PHASE_02_FINANCIAL_ANALYTICS.md#226-definition-of-done)
+in source order. The [index](P2-52_INDEX.md) links each step to its report.
+
+| Items | Evidence and disposition |
+|---|---|
+| 1–3, 48 | P2-01, predecessor acceptance and DOC-01/02 above. No changes to Phase 1 acceptance. |
+| 4, 37, 41, 47 | Open for CI disposition, P2-30 evidence or approved scope change, and independent acceptance of this handoff. |
+| 5–17 | P2-02–09 and [financial review](P2-52_FINANCIAL.md). Exact money, scope, identity, transfers, debt, refunds, attribution and observed comparisons. |
+| 18–26 | P2-10–14 and P2-20. Recurrence, commitments, conservative liquidity and deterministic insights retain incomplete-input and revision rules. |
+| 27–32, 36, 42–43 | P2-15–21, P2-24 and P2-27. Recipient limits and both Owner presentations. Retain the Future and accessibility boundaries in the financial review. |
+| 33–35, 39 | P2-22, P2-24 and [access review](P2-52_ACCESS.md). Synthetic fixtures, consent, source authorization and protected restore. External lifecycle evidence is separately outstanding. |
+| 38 | P2-23 observability and protocol retained. Measurement transferred to Phase 3. |
+| 40, 44 | [Route matrix](P2-52_PROVIDERS.md) and [P2-30](P2-30_REPORT.md). Managed Plaid is scoped, direct work transferred, MX and Finicity partial. |
+| 45–46, 49–53 | P2-31–51, [story ledger](P2-51_STORIES.md), registration and management matrices and TAA-08 above. Preserve actual L0/L1 boundaries and future L2/L3. |
+
+### Final GitHub checks inspected
+
+[Main b3e3d500](https://github.com/glinko/FinCopilot/actions/runs/50818558453)
+differs from [27e586a4](https://github.com/glinko/FinCopilot/actions/runs/50750517660)
+only in six documentation files. Neither run includes the local P2-52 test
+changes. Inspected both via gh run view, job logs and check annotations.
+
+* Quality and isolated OIDC/browser passed in both runs. Secret history
+  and dependency audits passed. The API image gate failed in both, with
+  2 Critical and 79 High findings. No fixed versions were listed in the
+  latest summary. This does not prove absence of mitigations. Keep the
+  gate intact. The final required-check failure aggregates upstream status.
+* The earlier database and worker job passed. The [latest job](https://github.com/glinko/FinCopilot/actions/runs/50818558453/job/156834819979)
+  exceeded the 45-minute job limit during worker verification. PostgreSQL
+  passed 1,006 with 83 designated broker skips, plus golden, clean, recovery
+  and privacy restore. No final worker result for that run. The functional
+  golden replay provides no PERF-01 capacity evidence.
+* Engineering follow-up: separate the job budgets or right-size the outer
+  limit without changing SQL timeouts or assertions, address the image
+  findings and verify the intended candidate. No manual Actions run,
+  security waiver or change to workflow limits in this review.
+
+### Phase decision still required
+
+P2-30 recorded 900 MX and 107 Finicity transactions with no additions on
+unchanged replay. Observed 90/180-day spans do not establish completeness.
+Either supply the missing hosted evidence or explicitly accept only the
+observed subset and assign the rest to Phase 3. Include upstream history
+attestation, interrupted Finicity recovery, same-attempt fallback, hosted
+notifications, repair, login, privacy and lifecycle UI. A separate decision
+is needed because only direct Plaid and performance measurement were moved.
+No source of phase approval or authorization for Phase 3 is implied.
+
+Local exit audit passed against the proposed review state. Rechecked 94
+graph nodes, all 52 index rows and their assigned case multisets, 50
+ancestry references, 53 original checklist items and 201 local references
+(file targets plus the internal follow-up heading). Local review-sync.generate
+kept 50 closures and P2-24 as the accepted checkpoint. The repository
+syntax scan and git diff --check passed. No public metadata publication.

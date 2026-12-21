@@ -6,7 +6,7 @@ runtime test, acceptance decision or change to an authority contract.
 
 ## Findings for the phase reviewer
 
-1. **TAA-08 has partial evidence.** The [staff plan](../TENANT_ANALYSIS_ACCESS_PLAN.md)
+1. **Historical TAA-08 finding at d3504a0f.** See the [paired follow-up](#follow-up-on-b5fd716d). The [staff plan](../TENANT_ANALYSIS_ACCESS_PLAN.md)
    requires presentation-independent authority and exact Money.
    [Staff layout](../../../../apps/web/src/app/staff/layout.tsx) wraps one workspace
    in the presentation provider. [Staff routes](../../../../apps/api/src/fincopilot_api/staff_routes.py)

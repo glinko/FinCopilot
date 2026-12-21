@@ -8,6 +8,23 @@ Historical planning snapshots below retain their original approval/evidence scop
 Prepared on explicit maintainer request for an English checklist/pack with MODERN
 and Quiltt MX/Finicity. This is not Phase01/02 acceptance or execution authority.
 
+## Phase 2 exit scope · 2026-12-21
+
+The maintainer explicitly moved the following work to Phase 3. This supersedes
+the Phase 2 timing in §2.26 and the original test assignments. Preserve the
+original case IDs and outcomes. Neither transfer is a passing result.
+
+| Work | Receiving owner and acceptance |
+|---|---|
+| [PLD-DIRECT-01](../implementation/phase-02/PLD-DIRECT-01.md) | Phase 3 provider integration. Before new direct activity reconcile the one unconfirmed diagnostic Item and replace exposed credentials. Verify direct custody, authorized import, replay, repair, privacy, cleanup and comparison with the managed route. Carry PLD-03/09 supplied-key proof as unverified. The accepted mediated P2-25 scope is unchanged. |
+| [PERF-01](../implementation/phase-02/reports/P2-23_REPORT.md#deferred-perf-01-protocol) | Phase 3 performance engineering. Use approved representative hardware, pinned synthetic fixtures and the documented cold/warm, burst, rebuild, p95 and exact parity protocol. Include outstanding Phase 1 capacity work. No load target was verified on the review VM. |
+
+Include both in the Phase 3 reconciliation before pack approval. No new
+phase, external access, paid capacity or load run is authorized here.
+The [exit review](../implementation/phase-02/reports/P2-52_REPORT.md)
+keeps P2-30 and CI findings separate. No Quiltt obligation was transferred
+by the direct Plaid decision.
+
 ## Predecessor state at original planning baseline
 
 Later planning amendment at baseline d039ccb adds P2-25 Plaid Sandbox integration

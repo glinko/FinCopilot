@@ -619,7 +619,7 @@ tasks:
   report: reports/P2-51_REPORT.md
 - id: P2-52
   name: Completion review and Phase 3–4 handoff
-  status: in_progress
+  status: review
   criticality: critical
   review_required: true
   dependencies:
