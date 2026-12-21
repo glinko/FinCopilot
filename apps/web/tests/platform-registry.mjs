@@ -403,7 +403,12 @@ export async function verifyPlatformRegistry({
   };
   stage("staff-seed");
   control("registry_staff");
-  await verifyStaffReads(staff);
+  control("presentation_available", { enabled: true });
+  try {
+    await verifyStaffReads(staff);
+  } finally {
+    control("presentation_available", { enabled: false });
+  }
   stage("save-filter");
   await page.reload();
   await page.locator("[name=q]").fill("estuary-test");

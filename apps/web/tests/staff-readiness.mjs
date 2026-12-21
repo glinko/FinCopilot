@@ -96,10 +96,59 @@ async function search({ origin, require }, page, kind, slots) {
   return data.items;
 }
 
+async function selectPresentation(ctx, page, mode) {
+  const select = page.locator("#confirmed-presentation");
+  await page.waitForFunction(() =>
+    document.querySelector(
+      '#confirmed-presentation:enabled option[value="MODERN"]:enabled',
+    ),
+  );
+  if ((await select.inputValue()) !== mode) {
+    const [saved] = await Promise.all([
+      page.waitForResponse(
+        (r) =>
+          r.url().endsWith("/api/v1/users/me/presentation") &&
+          r.request().method() === "PATCH",
+      ),
+      select.selectOption(mode),
+    ]);
+    ctx.require(saved.ok() && (await saved.json()).effective_mode === mode);
+  }
+  return select;
+}
+
+async function pairedSearch(ctx, page, kind, slots, checkLimits) {
+  let first;
+  for (const mode of ["CLASSIC", "MODERN"]) {
+    ctx.stage("staff-view-" + mode.toLowerCase() + "-" + kind);
+    await page.goto(ctx.origin + "/staff/" + kind + "/");
+    const select = await selectPresentation(ctx, page, mode);
+    ctx.stage("staff-search-" + mode.toLowerCase() + "-" + kind);
+    const items = await search(ctx, page, kind, slots);
+    ctx.require((await select.inputValue()) === mode);
+    ctx.require(
+      (await page.locator(".app-frame.presentation-modern").count()) ===
+        (mode === "MODERN" ? 1 : 0),
+    );
+    const cells = await page
+      .locator(".staff-review dt, .staff-review dd")
+      .allTextContents();
+    ctx.require(cells.length > 0);
+    await checkLimits();
+    // Compare inside this process only. Do not print customer or source data.
+    if (!first) first = { items, cells };
+    else
+      ctx.require(JSON.stringify(first) === JSON.stringify({ items, cells }));
+  }
+  return first.items;
+}
+
 export async function verifyStaffReads(ctx) {
   const { admin, member, session, stage, require } = ctx;
   stage("staff-admin-accounts");
-  const accounts = await search(ctx, admin, "accounts", [1, 2, 5]);
+  const accounts = await pairedSearch(ctx, admin, "accounts", [1, 2, 5], () =>
+    denied(ctx, admin, "accounts", {}, randomUUID()),
+  );
   const account = (n) =>
     accounts.find((a) => a.label === "Synthetic cash " + n);
   require(
@@ -107,7 +156,13 @@ export async function verifyStaffReads(ctx) {
       account(1).customer_id !== account(2).customer_id,
   );
   stage("staff-admin-transactions");
-  const transactions = await search(ctx, admin, "transactions", [1, 2, 5]);
+  const transactions = await pairedSearch(
+    ctx,
+    admin,
+    "transactions",
+    [1, 2, 5],
+    () => denied(ctx, admin, "transactions", {}, randomUUID()),
+  );
   for (const tx of transactions)
     require(
       accounts.some(
@@ -144,7 +199,10 @@ export async function verifyStaffReads(ctx) {
     stage("staff-grant-" + kind);
     await grant(true);
     stage("staff-read-" + kind);
-    const [row] = await search(ctx, member, kind, [1]);
+    const [row] = await pairedSearch(ctx, member, kind, [1], async () => {
+      await denied(ctx, member, kind, { account_id: account(5).id });
+      await denied(ctx, member, kind, { customer_id: account(2).customer_id });
+    });
     require(row.customer_id === account(1).customer_id);
     stage("staff-limit-" + kind);
     await denied(
@@ -162,6 +220,18 @@ export async function verifyStaffReads(ctx) {
       .getByText(/This tool is unavailable for your current access/)
       .waitFor();
     require((await member.locator(".staff-review dd").count()) === 0);
+    stage("staff-revoked-classic-" + kind);
+    await selectPresentation(ctx, member, "CLASSIC");
+    await member.reload();
+    await member
+      .getByText(/This tool is unavailable for your current access/)
+      .waitFor();
+    require(
+      (await member.locator("#confirmed-presentation").inputValue()) ===
+        "CLASSIC",
+    );
+    require((await member.locator(".staff-review dd").count()) === 0);
+    await denied(ctx, member, kind);
   }
 }
 
