@@ -1,6 +1,14 @@
 # Review deployment and recovery runbook
 
-The P2-24 integration changes only documentation and verification inputs relative to 3da163c8. Use the independent progress publisher for this release.
+Verified 2026-12-21: application remains `review-p225-progress-3da163c`, source
+`3da163c8cd47eefe63a73f7ff9f11f9b556c669b`, recorded schema p229_0070 and 48
+closures at release. Main now has 50 closures after accepted P2-24 integration.
+The previous metadata-only publication at b4d864b2 reflected those 50 closures.
+The [December 21 audit](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-21.md)
+reflects the already-started P2-52 review from committed branch e0c0ddb1 without
+changing any closure or phase acceptance. P2-30 and P2-52 remain in progress.
+All six service identities/images/start times and both release marker hashes
+are unchanged by this audit. No application rollout or migration is needed.
 
 Historical observation — 2026-12-20: `review-p225-progress-3da163c`, source
 `3da163c8cd47eefe63a73f7ff9f11f9b556c669b`, released 2026-12-20T06:34:26.292308Z.
@@ -11,7 +19,7 @@ tests rerun by the daily audit. The release source contains 48 listed closures.
 Later accepted P2-25 metadata at source 1bdb24c3 brings the public list to 49.
 The [December 20 audit](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-20.md)
 checks source/receipt agreement and preserves the existing valid projection.
-Main still records 45 closures; P2-24/P2-30 remain open on the newer branch.
+At that earlier audit, main recorded 45 closures and P2-24/P2-30 were open on the newer branch.
 No app rollout, metadata rewrite, authority grant or provider operation occurs
 in this audit. Original CI limitations are not relabeled as passing.
 

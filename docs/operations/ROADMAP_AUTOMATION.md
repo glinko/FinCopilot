@@ -19,6 +19,17 @@ The maintainer authorized automatic `/roadmap` updates after task acceptance.
 
 P2-24 was accepted on 2026-12-21. Preserve at least the 50 closures in d3504a0f, including P2-25 and P2-24.
 
+Current verified projection — 2026-12-21: committed branch e0c0ddb1, checkpoint
+P2-24, 50 completed and P2-30/P2-52 in progress. The
+[guarded daily update](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-21.md)
+reflects only the already-started P2-52 review. All closure/acceptance tuples
+remain unchanged from the prior b4d864b2 projection; no phase is accepted.
+Main has 50 closures and still lists P2-52 pending; its separate review branch
+is not merged by this upkeep. Runtime remains healthy 3da163c8/schema p229_0070
+with 48 closures at release. Keep visibility [0,1,2], counting [0], 52 tasks and
+final P2-52, with null Phase 1/2 denominators/percentages. Preserve the newer
+review projection instead of reverting its started state through older main.
+
 Historical audit 2026-12-20: the live reader already reflects committed source 1bdb24c3,
 P2-25/49 closures, P2-24/P2-30 in progress and P2-52 pending. The
 [daily audit](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-20.md)
@@ -31,8 +42,8 @@ checks and outstanding evidence visible. P2-30 has partial hosted evidence,
 not step acceptance or complete history attestation.
 
 Runtime is healthy `review-p225-progress-3da163c`, recorded schema p229_0070,
-with 48 listed closures at release. Main retains 45. This audit neither merges
-development code nor deploys an app. Visibility [0,1,2], counting [0], 52 Phase 2
+with 48 listed closures at release. Main retained 45 at the December 20 audit. That audit neither merged
+development code nor deployed an app. Visibility [0,1,2], counting [0], 52 Phase 2
 tasks/final P2-52 and null Phase 1/2 mandatory denominators/percentages remain
 unchanged. That protection applied before the integration of P2-24.
 

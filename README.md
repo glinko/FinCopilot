@@ -6,6 +6,14 @@ for synthetic integration. Unconfirmed provider capabilities remain in P2-30.
 [PLD-DIRECT-01](docs/implementation/phase-02/PLD-DIRECT-01.md) and performance
 measurements are deferred. Phase review is separate.
 
+The [December 21 audit](docs/implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-21.md)
+reflects the already-started [P2-52 review](https://github.com/glinko/FinCopilot/blob/e0c0ddb164c903f20bc4d467972b36c94df4245b/docs/implementation/phase-02/reports/P2-52_REPORT.md)
+from committed source e0c0ddb1. Public metadata has 50 completed and P2-30/P2-52
+in progress. Main has the same 50 closures; the review work remains on its
+separate branch. Runtime remains healthy 3da163c8/schema p229_0070 with 48
+closures at release. Phase 2 remains unaccepted; Phase 1/2 mandatory percentages
+remain unset. This audit changes metadata only and performs no application rollout.
+
 Historical P2-46 checkpoint: Phase 2 had 35 of 52 listed steps completed. [Apple](docs/implementation/phase-02/reports/P2-46_REPORT.md), [Google](docs/implementation/phase-02/reports/P2-45_REPORT.md) and [Facebook](docs/implementation/phase-02/reports/P2-47_REPORT.md) were verified on an isolated issuer. The [shared release](docs/implementation/review-environment/reports/ROADMAP_PUBLICATION_EB45D5B.md) keeps these methods disabled. Direct Plaid and load tests remain deferred.
 
 Historical published review — 2026-12-15: `review-p225-progress-d1e522d`, source
