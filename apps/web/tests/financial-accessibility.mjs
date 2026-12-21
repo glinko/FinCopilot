@@ -136,7 +136,7 @@ async function evidence(page, action, amount) {
   return links;
 }
 
-export async function verifyFinancialAccessibility(page, stage) {
+export async function verifyFinancialAccessibility(page, stage, expected) {
   const viewport = page.viewportSize();
   const entry = new URL(page.url());
   check(viewport && entry.pathname === "/understand");
@@ -148,17 +148,22 @@ export async function verifyFinancialAccessibility(page, stage) {
   );
   const scroll = named(page, "region", "Cash movement table · USD");
   const table = named(scroll, "table", "Exact observed cash movement · USD");
-  const bar = chart.getByRole("button").first();
+  const period = expected.period;
+  const bar = named(chart, "button", period);
+  const barRow = chart
+    .locator(".understand-bar-row")
+    .filter({ has: named(page, "button", period) });
   await bar.waitFor();
   await named(table, "columnheader", "Net").waitFor();
-  const period = await bar.innerText();
+  check(await bar.isEnabled());
   const row = table
     .getByRole("row")
     .filter({ has: named(page, "button", period) });
   const amount = await row.getByRole("cell").nth(2).innerText();
   check(/^−?\d+\.\d{2} USD$/.test(amount));
-  check((await chart.locator("strong").first().innerText()) === amount);
-  for (const region of [chart, row]) {
+  check(amount === expected.amount);
+  check((await barRow.locator("strong").innerText()) === amount);
+  for (const region of [barRow, row]) {
     const tree = await region.ariaSnapshot();
     check(
       tree.includes(period) && tree.includes(amount) && tree.includes("button"),
@@ -169,6 +174,12 @@ export async function verifyFinancialAccessibility(page, stage) {
   stage("P2-24 keyboard table evidence");
   const tableLinks = await evidence(page, named(row, "button", period), amount);
   check(JSON.stringify(chartLinks) === JSON.stringify(tableLinks));
+
+  const expectedLinks = expected.ids.map((id) => "/transactions/" + id);
+  check(
+    JSON.stringify([...chartLinks].sort()) ===
+      JSON.stringify(expectedLinks.sort()),
+  );
 
   // Check speech separately from the two matching drill-downs. AT-SPI
   // traversal can span an entire background session revalidation cycle.

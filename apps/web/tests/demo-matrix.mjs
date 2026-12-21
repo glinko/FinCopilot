@@ -359,10 +359,25 @@ export async function verifyDemoMatrix(
   }));
   scopes.push({ key: "unified", type: "unified", ids });
   const visited = { MODERN: new Map(), CLASSIC: new Map() };
+  const inspected = { MODERN: new Map(), CLASSIC: new Map() };
   let mode = "MODERN";
   for (const [index, scope] of scopes.entries()) {
     const mark = (screen) =>
       stage(`P2-24 ${persona} ${index} ${scope.type} ${mode} ${screen}`);
+    async function inspectMovement(flow) {
+      // Empty periods have disabled controls. Every seeded selection must
+      // still expose a real drill-down, including both same-type businesses.
+      const group = flow.cash.find((g) => g.currency === "USD");
+      const period = group?.periods.find((p) => p.transaction_ids.length > 0);
+      check(period && period.net.currency === group.currency);
+      await verifyFinancialAccessibility(page, mark, {
+        period: period.key,
+        amount: money(period.net),
+        ids: period.transaction_ids.slice(0, 25),
+      });
+      check(!inspected[mode].has(scope.key));
+      inspected[mode].set(scope.key, scope.type);
+    }
     mark("Today");
     await settled(page);
     if (index > 0)
@@ -373,8 +388,7 @@ export async function verifyDemoMatrix(
     const first = await today(page, balances, scope);
     mark("Understand");
     const flow = await understand(page, mode, scope);
-    if (persona === "salaried" && index === 0)
-      await verifyFinancialAccessibility(page, stage);
+    await inspectMovement(flow);
     mark("Review");
     const facts = await review(page, mode, scope);
     await verifyReviewAccessibility(page, mark);
@@ -403,8 +417,7 @@ export async function verifyDemoMatrix(
     await verifyReviewAccessibility(page, mark);
     mark("Understand parity");
     check(same(await understand(page, mode, scope), flow));
-    if (persona === "salaried" && index === 0)
-      await verifyFinancialAccessibility(page, stage);
+    await inspectMovement(flow);
     mark("Today parity");
     const again = await observe(page, endpoint, "POST", () =>
       navigate(page, mode, "today"),
@@ -440,6 +453,12 @@ export async function verifyDemoMatrix(
   check((await inventory()).length === 0);
   return Object.entries(visited).map(([mode, visits]) => {
     check(sameSet([...visits.keys()], [...ids, "unified"]));
-    return { persona, mode, contexts: [...visits.values()].sort() };
+    check(sameSet([...inspected[mode].keys()], [...visits.keys()]));
+    return {
+      persona,
+      mode,
+      contexts: [...visits.values()].sort(),
+      understand: [...inspected[mode].values()].sort(),
+    };
   });
 }

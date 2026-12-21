@@ -16,7 +16,12 @@ SPEC.loader.exec_module(RUN)
 class DemoMatrix(unittest.TestCase):
     def test_all_contexts_and_presentations_required_without_private_evidence(self):
         rows = [
-            {"persona": persona, "mode": mode, "contexts": sorted(contexts)}
+            {
+                "persona": persona,
+                "mode": mode,
+                "contexts": sorted(contexts),
+                "understand": sorted(contexts),
+            }
             for persona, contexts in RUN.DEMO_CONTEXTS.items()
             for mode in ("MODERN", "CLASSIC")
         ]
@@ -24,7 +29,14 @@ class DemoMatrix(unittest.TestCase):
         self.assertEqual(sum(len(row["contexts"]) for row in rows), 36)
         RUN.validate_demo_matrix({"demo_matrix": rows})
         for index in range(len(rows)):
-            for change in ("omit", "duplicate", "collapse", "identifier"):
+            for change in (
+                "omit",
+                "duplicate",
+                "collapse",
+                "identifier",
+                "legacy",
+                "incomplete_chart",
+            ):
                 damaged = copy.deepcopy(rows)
                 if change == "omit":
                     damaged.pop(index)
@@ -32,6 +44,10 @@ class DemoMatrix(unittest.TestCase):
                     damaged[index] = damaged[index - 1]
                 elif change == "collapse":
                     damaged[index]["contexts"].pop(0)
+                elif change == "legacy":
+                    del damaged[index]["understand"]
+                elif change == "incomplete_chart":
+                    damaged[index]["understand"].pop(0)
                 else:
                     damaged[index]["workspace_id"] = "must-not-echo"
                 with (

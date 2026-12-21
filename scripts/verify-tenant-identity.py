@@ -761,7 +761,12 @@ DEMO_CONTEXTS = {
 
 def validate_demo_matrix(summary):
     required = [
-        {"persona": persona, "mode": mode, "contexts": sorted(contexts)}
+        {
+            "persona": persona,
+            "mode": mode,
+            "contexts": sorted(contexts),
+            "understand": sorted(contexts),
+        }
         for persona, contexts in DEMO_CONTEXTS.items()
         for mode in ("MODERN", "CLASSIC")
     ]
