@@ -102,9 +102,17 @@ async function reflow(page, stage, surface, scroll, viewport) {
   }
 }
 
-async function evidence(page, action, amount) {
+async function evidence(page, action, amount, stage) {
   await keyboardFocus(page, action, false);
-  await page.keyboard.press("Enter");
+  const [result] = await Promise.all([
+    page.waitForResponse(
+      (r) =>
+        new URL(r.url()).pathname ===
+          "/api/v1/analytics/owner/evidence/metric" &&
+        r.request().method() === "POST",
+    ),
+    page.keyboard.press("Enter"),
+  ]);
   const panel = page.getByRole("region", { name: /Contribution evidence$/ });
   const heading = panel.getByRole("heading", { level: 3 });
   await heading.waitFor();
@@ -113,6 +121,8 @@ async function evidence(page, action, amount) {
     await heading.elementHandle(),
     { timeout: 3000 },
   );
+  stage("P2-24 evidence HTTP " + result.status());
+  check(result.ok());
   await panel.getByRole("article").first().waitFor();
   check((await panel.locator("strong").first().innerText()) === amount);
   const links = await named(
@@ -170,9 +180,14 @@ export async function verifyFinancialAccessibility(page, stage, expected) {
     );
   }
   stage("P2-24 keyboard chart evidence");
-  const chartLinks = await evidence(page, bar, amount);
+  const chartLinks = await evidence(page, bar, amount, stage);
   stage("P2-24 keyboard table evidence");
-  const tableLinks = await evidence(page, named(row, "button", period), amount);
+  const tableLinks = await evidence(
+    page,
+    named(row, "button", period),
+    amount,
+    stage,
+  );
   check(JSON.stringify(chartLinks) === JSON.stringify(tableLinks));
 
   const expectedLinks = expected.ids.map((id) => "/transactions/" + id);

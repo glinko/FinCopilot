@@ -2,6 +2,7 @@
 
 import copy
 import importlib.util
+import re
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -14,6 +15,27 @@ SPEC.loader.exec_module(RUN)
 
 
 class DemoMatrix(unittest.TestCase):
+    def test_evidence_index_covers_each_assigned_case_exactly_once(self):
+        pack = Path(__file__).resolve().parents[2] / "docs/implementation/phase-02"
+        spec = next(pack.glob("P2-24_*.md")).read_text(encoding="utf-8")
+        matrix = (pack / "TEST_ACCEPTANCE_MATRIX.md").read_text(encoding="utf-8")
+        index = (pack / "reports/P2-24_COVERAGE.md").read_text(encoding="utf-8")
+        section = matrix.split("## P2-24\n", 1)[1].split("\n## ", 1)[0]
+        assigned = section.split("Required case IDs: ", 1)[1].split(".", 1)[0].split(", ")
+        self.assertTrue(assigned)
+        self.assertEqual(len(set(assigned)), len(assigned))
+        pattern = r"^[A-Z][A-Z0-9-]*-\d+$"
+
+        def first_column(text):
+            for line in text.splitlines():
+                if line.startswith("| "):
+                    cell = line.split("|")[1].strip()
+                    if re.fullmatch(pattern, cell.split(", ")[0]):
+                        yield from cell.split(", ")
+
+        self.assertCountEqual(first_column(spec), assigned)
+        self.assertCountEqual(first_column(index), assigned)
+
     def test_all_contexts_and_presentations_required_without_private_evidence(self):
         rows = [
             {

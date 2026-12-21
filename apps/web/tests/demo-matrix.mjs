@@ -370,6 +370,18 @@ export async function verifyDemoMatrix(
       const group = flow.cash.find((g) => g.currency === "USD");
       const period = group?.periods.find((p) => p.transaction_ids.length > 0);
       check(period && period.net.currency === group.currency);
+      // Start the two keyboard journeys just after the next real session
+      // check. Its report refresh can otherwise unmount an open drill-down.
+      mark("revalidated cashflow");
+      const refreshed = await page.waitForResponse(
+        (r) =>
+          new URL(r.url()).pathname === "/api/v1/analytics/owner/cashflow" &&
+          r.request().method() === "POST",
+      );
+      check(refreshed.ok());
+      scopeOf(refreshed, scope);
+      check(same((await refreshed.json()).cash.groups, flow.cash));
+      await settled(page);
       await verifyFinancialAccessibility(page, mark, {
         period: period.key,
         amount: money(period.net),
