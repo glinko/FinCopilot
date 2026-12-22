@@ -1,18 +1,18 @@
 # Financial Copilot
 
-Phase 2 progress on 2026-12-21 — 50 of 52 listed steps completed.
-The maintainer accepted [P2-24](docs/implementation/phase-02/reports/P2-24_REPORT.md)
-for synthetic integration. Unconfirmed provider capabilities remain in P2-30.
-[PLD-DIRECT-01](docs/implementation/phase-02/PLD-DIRECT-01.md) and performance
-measurements are deferred. Phase review is separate.
+Phase 2 public progress on 2026-12-22 — 51 of 52 listed steps completed;
+P2-52 is in review. The maintainer accepted [P2-30](docs/implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-22.md#scoped-acceptance-and-phase-review-boundary)
+for observed read-only synthetic MX/Finicity acquisition, replay and managed
+cleanup. Unverified Quiltt capabilities, direct Plaid and performance evidence
+transfer to the accepted branch's Phase 3 handoff; they are not passing results.
 
-The [December 21 audit](docs/implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-21.md)
-reflects the already-started [P2-52 review](https://github.com/glinko/FinCopilot/blob/e0c0ddb164c903f20bc4d467972b36c94df4245b/docs/implementation/phase-02/reports/P2-52_REPORT.md)
-from committed source e0c0ddb1. Public metadata has 50 completed and P2-30/P2-52
-in progress. Main has the same 50 closures; the review work remains on its
-separate branch. Runtime remains healthy 3da163c8/schema p229_0070 with 48
-closures at release. Phase 2 remains unaccepted; Phase 1/2 mandatory percentages
-remain unset. This audit changes metadata only and performs no application rollout.
+The [December 22 audit](docs/implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-22.md)
+verifies and preserves the already-published source 17874afc. Main retains 50
+closures; P2-30 acceptance and [P2-52 review](docs/implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-22.md#scoped-acceptance-and-phase-review-boundary)
+remain on a separate branch. Runtime stays healthy 3da163c8/schema p229_0070,
+with 48 closures at release. Phase 2 is not accepted and Phase 3 is not started.
+Phase 1/2 mandatory percentages remain unset. No metadata rewrite or app rollout
+is performed by this audit.
 
 Historical P2-46 checkpoint: Phase 2 had 35 of 52 listed steps completed. [Apple](docs/implementation/phase-02/reports/P2-46_REPORT.md), [Google](docs/implementation/phase-02/reports/P2-45_REPORT.md) and [Facebook](docs/implementation/phase-02/reports/P2-47_REPORT.md) were verified on an isolated issuer. The [shared release](docs/implementation/review-environment/reports/ROADMAP_PUBLICATION_EB45D5B.md) keeps these methods disabled. Direct Plaid and load tests remain deferred.
 

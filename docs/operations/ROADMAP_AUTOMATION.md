@@ -19,16 +19,18 @@ The maintainer authorized automatic `/roadmap` updates after task acceptance.
 
 P2-24 was accepted on 2026-12-21. Preserve at least the 50 closures in d3504a0f, including P2-25 and P2-24.
 
-Current verified projection — 2026-12-21: committed branch e0c0ddb1, checkpoint
-P2-24, 50 completed and P2-30/P2-52 in progress. The
-[guarded daily update](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-21.md)
-reflects only the already-started P2-52 review. All closure/acceptance tuples
-remain unchanged from the prior b4d864b2 projection; no phase is accepted.
-Main has 50 closures and still lists P2-52 pending; its separate review branch
-is not merged by this upkeep. Runtime remains healthy 3da163c8/schema p229_0070
-with 48 closures at release. Keep visibility [0,1,2], counting [0], 52 tasks and
-final P2-52, with null Phase 1/2 denominators/percentages. Preserve the newer
-review projection instead of reverting its started state through older main.
+Current verified projection — 2026-12-22: committed branch 17874afc, checkpoint
+P2-30, 51 completed and P2-52 in review. The
+[daily audit](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-22.md)
+matches the live projection to the trusted UTF-8 export and protected receipt.
+The scoped P2-30 acceptance transfers unconfirmed provider evidence to Phase 3;
+the phase closure remains unaccepted. Preserve the existing valid progress/sync
+pair and timestamps. No publication or development code merge occurs here.
+Main has 50 closures, P2-30 in_progress and P2-52 pending; its separate review
+branch is not merged by this upkeep. Runtime stays healthy 3da163c8/schema
+p229_0070 with 48 closures at release. Visibility [0,1,2], counting [0], 52 tasks
+and final P2-52, with null Phase 1/2 denominators/percentages remain unchanged.
+Do not replace source 17874afc with an older main export or infer Phase 3 execution.
 
 Historical audit 2026-12-20: the live reader already reflects committed source 1bdb24c3,
 P2-25/49 closures, P2-24/P2-30 in progress and P2-52 pending. The

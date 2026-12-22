@@ -1,18 +1,28 @@
 # Financial Copilot — Development Roadmap
 
-Current evidence — 2026-12-21: main and public metadata both record 50 of 52
-listed closures after maintainer acceptance of P2-24 for synthetic integration.
-The [daily audit](docs/implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-21.md)
-reflects the already-started [P2-52 independent review](https://github.com/glinko/FinCopilot/blob/e0c0ddb164c903f20bc4d467972b36c94df4245b/docs/implementation/phase-02/reports/P2-52_REPORT.md)
-from separate committed branch e0c0ddb1. P2-30 and P2-52 are in progress in the
-public projection; no new closure is recorded by this audit. Main still lists
-P2-52 pending until that branch is integrated. Phase 2 remains unaccepted;
-mandatory denominators and percentages stay unset. Runtime remains healthy
-3da163c8/schema p229_0070, with 48 closures at release. No app rollout occurs.
+Current public evidence — 2026-12-22: 51 of 52 listed steps completed,
+P2-52 in review, source 17874afc. The maintainer accepted [P2-30](docs/implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-22.md#scoped-acceptance-and-phase-review-boundary)
+for observed read-only synthetic MX/Finicity selection, acquisition, replay and
+managed cleanup. All remaining provider evidence retains its individual outcome
+and transfers to the [Phase 3 handoff](docs/implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-22.md#scoped-acceptance-and-phase-review-boundary).
+This is a scoped closure, not complete history, fallback or production readiness.
 
-[P2-37](docs/implementation/phase-02/reports/P2-37_REPORT.md) and [P2-49](docs/implementation/phase-02/reports/P2-49_REPORT.md) were accepted. [P2-50](docs/implementation/phase-02/reports/P2-50_REPORT.md) was accepted for the isolated scope. [P2-32](docs/implementation/phase-02/reports/P2-32_REPORT.md), [P2-33](docs/implementation/phase-02/reports/P2-33_REPORT.md) and [P2-34](docs/implementation/phase-02/reports/P2-34_REPORT.md) were accepted. [Historical P2-51 metadata receipt](docs/implementation/phase-02/../review-environment/P2-51_PUBLICATION.md) records 45 completed steps at that earlier publication. [P2-51](docs/implementation/phase-02/reports/P2-51_REPORT.md) was accepted for the isolated scope. [P2-28](docs/implementation/phase-02/reports/P2-28_REPORT.md) was accepted. [P2-29](docs/implementation/phase-02/reports/P2-29_REPORT.md) was accepted for isolated ingestion. [P2-30](docs/implementation/phase-02/reports/P2-30_REPORT.md) is in progress. Both Sandbox routes have free extended history enabled. MX Enrichment is off during testing. Both hosted MX reads resumed at page 21 and completed 36 pages. Replay matched all 900 transactions and their revisions without duplicates. Finicity imported 107 transactions and added none on replay. Observed dates span 90 calendar days for MX and 180 for Finicity, inclusive. Extended coverage and fallback remain unverified. [P2-23](docs/implementation/phase-02/reports/P2-23_REPORT.md) was accepted with performance measurements deferred. [P2-24](docs/implementation/phase-02/reports/P2-24_REPORT.md) closed for synthetic integration. All 36 Owner selections passed keyboard, native zoom and Orca checks on Review and Understand. Unverified hosted capabilities remain in P2-30. The mandatory denominator is unconfirmed, so the public phase percentage stays unset.
+The [daily audit](docs/implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-22.md)
+preserves the already-correct projection. Main retains 50 closures, P2-30
+in_progress and P2-52 pending; the [phase review](docs/implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-22.md#scoped-acceptance-and-phase-review-boundary)
+and newer acceptance remain on a separate branch. Phase 2 is not accepted;
+mandatory denominators/percentages remain unset. Runtime stays healthy
+3da163c8/schema p229_0070 with 48 closures at release. No app rollout occurs.
+
+[P2-37](docs/implementation/phase-02/reports/P2-37_REPORT.md) and [P2-49](docs/implementation/phase-02/reports/P2-49_REPORT.md) were accepted. [P2-50](docs/implementation/phase-02/reports/P2-50_REPORT.md) was accepted for the isolated scope. [P2-32](docs/implementation/phase-02/reports/P2-32_REPORT.md), [P2-33](docs/implementation/phase-02/reports/P2-33_REPORT.md) and [P2-34](docs/implementation/phase-02/reports/P2-34_REPORT.md) were accepted. [Historical P2-51 metadata receipt](docs/implementation/phase-02/../review-environment/P2-51_PUBLICATION.md) records 45 completed steps at that earlier publication. [P2-51](docs/implementation/phase-02/reports/P2-51_REPORT.md) was accepted for the isolated scope. [P2-28](docs/implementation/phase-02/reports/P2-28_REPORT.md) was accepted. [P2-29](docs/implementation/phase-02/reports/P2-29_REPORT.md) was accepted for isolated ingestion. [P2-30](docs/implementation/phase-02/reports/P2-30_REPORT.md) still has in_progress status in main; its newer scoped acceptance is on the separate review branch. Both Sandbox routes have free extended history enabled. MX Enrichment is off during testing. Both hosted MX reads resumed at page 21 and completed 36 pages. Replay matched all 900 transactions and their revisions without duplicates. Finicity imported 107 transactions and added none on replay. Observed dates span 90 calendar days for MX and 180 for Finicity, inclusive. Extended coverage and fallback remain unverified. [P2-23](docs/implementation/phase-02/reports/P2-23_REPORT.md) was accepted with performance measurements deferred. [P2-24](docs/implementation/phase-02/reports/P2-24_REPORT.md) closed for synthetic integration. All 36 Owner selections passed keyboard, native zoom and Orca checks on Review and Understand. Unverified hosted capabilities retain their recorded outcomes and move to Phase 3 under the newer accepted handoff. The mandatory denominator is unconfirmed, so the public phase percentage stays unset.
 
 For planning, the conservative 52-item count crosses the 39-item preparation threshold. Propose PLAN-03-001 reconciliation and a draft pack covering the approved early access stage, business context, allocation, evidence and tax readiness. Preserve separate manual enrollment until OPS-UI-01. PLAN-04-001 still needs an initial specification under ADR-024. Broader authoring remains deferred under the sequencing decision. No new phase work is authorized.
+
+The accepted review branch's [exit-scope decision](docs/implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-22.md#scoped-acceptance-and-phase-review-boundary)
+requires Phase 3 reconciliation to retain PLD-DIRECT-01, PERF-01 including
+outstanding Phase 1 capacity evidence, and the remaining Quiltt checks. Transfers
+preserve original failed/not_run results. This handoff does not authorize Phase 3
+execution, provider access or a load run.
 
 The [prior progress audit](docs/implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-17.md) records 40 verified items at 80b67760 alongside the earlier [38-step runtime](docs/implementation/review-environment/P2-48_PUBLICATION.md). Deployment status is recorded separately.
 

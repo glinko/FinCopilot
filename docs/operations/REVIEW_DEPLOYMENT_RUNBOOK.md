@@ -1,14 +1,17 @@
 # Review deployment and recovery runbook
 
-Verified 2026-12-21: application remains `review-p225-progress-3da163c`, source
+Verified 2026-12-22: application remains `review-p225-progress-3da163c`, source
 `3da163c8cd47eefe63a73f7ff9f11f9b556c669b`, recorded schema p229_0070 and 48
 closures at release. Main now has 50 closures after accepted P2-24 integration.
-The previous metadata-only publication at b4d864b2 reflected those 50 closures.
-The [December 21 audit](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-21.md)
-reflects the already-started P2-52 review from committed branch e0c0ddb1 without
-changing any closure or phase acceptance. P2-30 and P2-52 remain in progress.
-All six service identities/images/start times and both release marker hashes
-are unchanged by this audit. No application rollout or migration is needed.
+The previous publications at b4d864b2/e0c0ddb1 reflected 50 closures and the
+started phase review. Current public source 17874afc has 51 closures after
+scoped P2-30 acceptance, with P2-52 in review. The
+[December 22 audit](../implementation/review-environment/reports/ROADMAP_AUDIT_2026-12-22.md)
+matches the committed source and protected publication receipt, then preserves
+the existing progress/sync pair. No metadata rewrite, app rollout or migration
+is performed. All six services remain healthy and unchanged during verification.
+Phase acceptance, full hosted capability evidence and candidate CI proof remain
+separate; no existing finding is relabeled as remediated.
 
 Historical observation — 2026-12-20: `review-p225-progress-3da163c`, source
 `3da163c8cd47eefe63a73f7ff9f11f9b556c669b`, released 2026-12-20T06:34:26.292308Z.
