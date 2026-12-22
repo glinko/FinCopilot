@@ -2,6 +2,7 @@
 """Local/CI parity commands. Synthetic checks only; no acceptance or deployment."""
 
 import argparse
+import datetime as dt
 import hashlib
 import importlib.metadata
 import json
@@ -175,7 +176,7 @@ def isolated_checks(browser: bool = False) -> None:
     )
     for script, options in scripts:
         # The complete backend also runs golden and restore profiles after its
-        # 2400s current suite. Hosted workflow job limits remain unchanged.
+        # 2400s current suite. The workflow covers the sequential harness budgets.
         run(
             [sys.executable, f"scripts/{script}", *options],
             timeout=3600 if script == "verify-backend.py" else 2400,
@@ -312,20 +313,49 @@ def read_security_image_report(report: Path) -> object:
         os.close(descriptor)
 
 
-def emit_security_image_summary(report: Path, stage: str) -> bool:
+def emit_security_image_summary(
+    report: Path, stage: str, *, review_synthetic: bool = False
+) -> bool:
+    """Publish a bounded diagnostic and return whether this exact report qualifies."""
     if stage not in ("api-image", "web-image"):
         return False
     try:
-        summary = security_image_summary(read_security_image_report(report))
+        value = read_security_image_report(report)
+        summary = security_image_summary(value)
         print(
             "SECURITY_IMAGE_SUMMARY " + json.dumps({"stage": stage, **summary}, sort_keys=True),
             flush=True,
+        )
+        return (
+            review_synthetic
+            and stage == "api-image"
+            and review_debian_exception(value, dt.datetime.now(dt.UTC).date())
         )
     except Exception:
         # Diagnostics are best effort. Never reflect malformed content or replace
         # the original scanner failure with a parsing/permission/logging error.
         return False
-    return True
+
+
+def review_debian_exception(value: object, today: dt.date) -> bool:
+    """Match the frozen API review inventory. A database update can only narrow it."""
+    if today >= dt.date(2027, 1, 22):
+        return False
+    summary = security_image_summary(value)
+    if summary["omitted_findings"] or not summary["findings"]:
+        return False
+    allowed = set((ROOT / ".github/review-debian-findings.txt").read_text().splitlines())
+    for row in summary["findings"]:
+        key = " ".join(row[k] for k in ("severity", "cve", "package", "installed_version"))
+        if key not in allowed or row["matches"] != 1 or row["fixed_versions"]:
+            return False
+    assert isinstance(value, dict)
+    return all(
+        item["artifact"].get("type") == "deb"
+        and item["vulnerability"]["fix"].get("state") in ("wont-fix", "not-fixed")
+        for item in value["matches"]
+        if item["vulnerability"]["severity"] in ("Critical", "High")
+    )
 
 
 def scan(
@@ -336,6 +366,7 @@ def scan(
     root: Path = ROOT,
     stage: str = "security",
     image_report: Path | None = None,
+    review_synthetic: bool = False,
 ) -> None:
     # Scanner diagnostics may contain detected values. Never echo raw output or
     # publish reports as workflow artifacts. Only image scans opt into the closed
@@ -347,7 +378,18 @@ def scan(
             stream.write(result.stdout)
     if result.returncode != expected:
         if image_report is not None:
-            emit_security_image_summary(image_report, stage)
+            if emit_security_image_summary(
+                image_report,
+                stage,
+                review_synthetic=review_synthetic and expected == 0 and result.returncode == 2,
+            ):
+                print(
+                    "::warning::Review/synthetic API image has known Debian High/Critical "
+                    "findings without fixes. Exception expires 2027-01-22 UTC. "
+                    "Strict release scan remains required.",
+                    flush=True,
+                )
+                return
         raise RuntimeError(
             f"Security check {stage} failed (exit {result.returncode}); inspect restricted local reports, never paste detected values"
         )
@@ -501,7 +543,7 @@ def verify_inventory(report: Path, kind: str, *, root: Path = ROOT) -> None:
         ) from None
 
 
-def security_checks() -> None:
+def security_checks(*, review_synthetic: bool = False) -> None:
     os.umask(0o077)
     destination = ROOT / "artifacts/ci-security"
     destination.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -603,18 +645,32 @@ def security_checks() -> None:
                     "cyclonedx-json=" + str(destination / f"{kind}-inventory.json"),
                 ],
                 stage=f"{kind}-image",
+                review_synthetic=review_synthetic and kind == "api",
                 image_report=destination / f"{kind}.json",
             )
             verify_inventory(destination / f"{kind}-inventory.json", kind)
         finally:
             archive.unlink(missing_ok=True)
-    print("PASS API/web runtime container audits (high/critical threshold)")
+    if review_synthetic:
+        print("Review/synthetic API and web checks complete. No release clearance.")
+    else:
+        print("PASS API/web runtime container audits (high/critical threshold)")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "stage", choices=("python", "web", "format", "integration", "browser", "build", "scans")
+        "stage",
+        choices=(
+            "python",
+            "web",
+            "format",
+            "integration",
+            "browser",
+            "build",
+            "scans",
+            "review-scans",
+        ),
     )
     arguments = parser.parse_args()
     stages = {
@@ -625,6 +681,7 @@ def main() -> int:
         "browser": lambda: isolated_checks(browser=True),
         "build": build_images,
         "scans": security_checks,
+        "review-scans": lambda: security_checks(review_synthetic=True),
     }
     try:
         stages[arguments.stage]()

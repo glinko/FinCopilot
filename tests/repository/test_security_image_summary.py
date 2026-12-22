@@ -284,5 +284,134 @@ class PrivateReport(unittest.TestCase):
             CI.read_security_image_report(self.path)
 
 
+class SyntheticReviewGate(unittest.TestCase):
+    def setUp(self):
+        self.today = CI.dt.date(2026, 12, 21)
+        self.match = finding("Critical", "CVE-2026-151128")
+        self.match["artifact"] = {"type": "deb", "name": "perl-base", "version": "5.40.1-6+deb13u1"}
+        self.match["vulnerability"]["fix"] = {"versions": [], "state": "wont-fix"}
+
+    def test_review_checks_exact_scope_and_expiry(self):
+        doc = {"matches": [self.match]}
+        self.assertTrue(CI.review_debian_exception(doc, self.today))
+        self.assertFalse(CI.review_debian_exception(doc, CI.dt.date(2027, 1, 22)))
+        self.assertFalse(CI.review_debian_exception({"matches": []}, self.today))
+        self.assertFalse(CI.review_debian_exception({"matches": [self.match] * 2}, self.today))
+        for field, changes in [
+            ("artifact", {"type": "npm"}),
+            ("artifact", {"name": "other"}),
+            ("artifact", {"version": "5.40.2"}),
+            ("vulnerability", {"severity": "High"}),
+            ("vulnerability", {"id": "CVE-2026-99999"}),
+            ("vulnerability", {"fix": {"versions": ["5.41"], "state": "wont-fix"}}),
+            ("vulnerability", {"fix": {"versions": [], "state": "unknown"}}),
+            ("vulnerability", {"fix": {"versions": [], "state": "fixed"}}),
+            ("vulnerability", {"fix": {"versions": []}}),
+        ]:
+            item = copy.deepcopy(self.match)
+            item[field].update(changes)
+            with self.subTest(field=field, changes=changes):
+                self.assertFalse(CI.review_debian_exception({"matches": [item]}, self.today))
+        self.assertFalse(
+            CI.review_debian_exception({"matches": [self.match, finding()]}, self.today)
+        )
+
+    def test_only_explicit_api_review_warns_and_raw_output_stays_private(self):
+        for stage, status, review, allowed in [
+            ("api-image", 2, True, True),
+            ("api-image", 2, False, False),
+            ("web-image", 2, True, False),
+            ("api-image", 1, True, False),
+            ("python-dependencies", 2, True, False),
+        ]:
+            with (
+                self.subTest(stage=stage, status=status, review=review),
+                patch.object(CI.dt, "datetime") as clock,
+                patch.object(CI.subprocess, "run", return_value=SimpleNamespace(returncode=status)),
+                patch.object(
+                    CI,
+                    "read_security_image_report",
+                    return_value={"matches": [self.match], "other": "private-marker"},
+                ) as read,
+                redirect_stdout(StringIO()) as output,
+            ):
+                clock.now.return_value.date.return_value = self.today
+
+                def invoke():
+                    CI.scan(
+                        ["grype"],
+                        stage=stage,
+                        image_report=Path("private.json"),
+                        review_synthetic=review,
+                    )
+
+                if allowed:
+                    invoke()
+                    read.assert_called_once()
+                else:
+                    with self.assertRaises(RuntimeError):
+                        invoke()
+                self.assertEqual("::warning::" in output.getvalue(), allowed)
+                self.assertNotIn("private-marker", output.getvalue())
+
+    def test_all_review_image_inventories_remain_required(self):
+        self.addCleanup(os.umask, os.umask(0o077))
+        with (
+            tempfile.TemporaryDirectory() as temp,
+            patch.object(CI, "ROOT", Path(temp)),
+            patch.object(CI, "verify_secret_scanner"),
+            patch.object(CI, "scan") as scan,
+            patch.object(CI, "verify_inventory") as verify,
+            patch.object(CI.subprocess, "check_output", return_value=b"100"),
+            patch.object(CI.shutil, "disk_usage", return_value=SimpleNamespace(free=2**31)),
+            patch.object(CI.subprocess, "run"),
+            redirect_stdout(StringIO()),
+        ):
+            CI.security_checks(review_synthetic=True)
+            self.assertEqual([c.args[1] for c in verify.call_args_list], ["python", "api", "web"])
+            self.assertEqual(
+                [
+                    c.kwargs["stage"]
+                    for c in scan.call_args_list
+                    if c.kwargs.get("review_synthetic")
+                ],
+                ["api-image"],
+            )
+            for call in scan.call_args_list[-2:]:
+                command = call.args[0]
+                self.assertEqual(command[command.index("--fail-on") + 1], "high")
+
+    def test_review_rejects_a_missing_or_malformed_report(self):
+        for doc in (None, {}, {"matches": [None]}, {"matches": []}):
+            with (
+                self.subTest(doc=doc),
+                patch.object(CI.subprocess, "run", return_value=SimpleNamespace(returncode=2)),
+                patch.object(CI, "read_security_image_report", return_value=doc),
+                redirect_stdout(StringIO()) as output,
+                self.assertRaises(RuntimeError),
+            ):
+                CI.scan(
+                    ["grype"],
+                    stage="api-image",
+                    image_report=Path("private.json"),
+                    review_synthetic=True,
+                )
+            self.assertNotIn("::warning::", output.getvalue())
+
+    def test_baseline_matches_all_recorded_rows_and_never_accepts_a_new_one(self):
+        rows = (ROOT / ".github/review-debian-findings.txt").read_text().splitlines()
+        matches = []
+        for line in rows:
+            severity, cve, package, version = line.split()
+            item = finding(severity, cve)
+            item["artifact"] = {"name": package, "version": version, "type": "deb"}
+            item["vulnerability"]["fix"] = {"state": "not-fixed", "versions": []}
+            matches.append(item)
+        self.assertEqual(len(matches), 81)
+        self.assertTrue(CI.review_debian_exception({"matches": matches}, self.today))
+        matches[-1]["vulnerability"]["id"] = "CVE-2026-9999999"
+        self.assertFalse(CI.review_debian_exception({"matches": matches}, self.today))
+
+
 if __name__ == "__main__":
     unittest.main()

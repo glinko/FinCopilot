@@ -1,6 +1,34 @@
 # Phase 0 continuous integration
 
-Status: the separately authorized Debian/C security change is locally verified
+## Synthetic review policy · 2026-12-21
+
+The maintainer requested a lower blocking threshold during synthetic review.
+Automatic pushes to main and pull requests targeting main run review-scans.
+Manual workflows default to strict scans. Select review_synthetic only for
+branch verification with synthetic data. Tags and release verification use
+strict scans. A green synthetic job cannot authorize a release.
+
+The temporary exception expires at 00:00 UTC on 2027-01-22. It covers
+only the [81 Debian API findings](../../.github/review-debian-findings.txt)
+from [the baseline job](https://github.com/glinko/FinCopilot/actions/runs/50818558453/job/156834820510).
+Each line pins severity, CVE, package and installed version. Grype still
+runs with --fail-on high. Only a threshold exit of 2 with a valid private
+report containing a nonempty subset of these exact matches can warn.
+Each must occur once, have type deb, no available fix versions and state
+wont-fix or not-fixed. New or changed matches, unknown fix states, truncated
+projections, scanner errors and missing inventories still fail. Do not
+refresh the list automatically. Reassess the list and update the image
+before expiry. Findings include two Critical matches in perl-base.
+No exception applies to web, dependency, secret or runtime access checks.
+
+The integration job has 150 minutes for its existing sequential 60, 40
+and 40 minute command budgets plus setup. The previous 45 minute limit
+cancelled the worker stage after database verification. SQL timeouts,
+assertions, service lifetimes and required job aggregation are unchanged.
+
+## Historical P0-14 baseline
+
+At the prior checkpoint the separately authorized Debian/C security change is locally verified
 and submitted for review. Fresh API scan retains0 Critical/61 High (17 CVEs,
 including two newly catalogued transitive advisories); web has0 Critical/High,
 3 Medium. Full P0-14 remains blocked under unchanged thresholds and the existing
@@ -26,7 +54,7 @@ put `$HOME/.local/bin` first on PATH, then `uv sync --frozen --all-packages` and
 | Python and web quality | `python scripts/ci-check.py web` | Node phase-progress/historical-task contracts, frozen JavaScript lock, ESLint, API client and web types, Vitest, OpenAPI/generated client drift, production Next build |
 | PostgreSQL and worker invariants | `python scripts/ci-check.py integration` | Sequential disposable current/fresh/recovery PostgreSQL, runtime-role/RLS/tenant/finance/consent cases, protected restore/DB-loss behavior, real RabbitMQ/prefork delivery/retry/crash cases |
 | Isolated hosted identity and browser | `python scripts/ci-check.py browser` | Real isolated Keycloak OIDC/PKCE/registration/logout/expiry, tenant negatives and financial UI; separate synthetic responsive/accessible tenant preview |
-| Secrets dependencies and container scans | `python scripts/ci-tools.py`, `python scripts/ci-check.py build`, `python scripts/ci-check.py scans` | Checksum-pinned Gitleaks canary and full fetched history; all-group pnpm audit; frozen installed Python dependencies; Grype API/web runtime image scans |
+| Secrets dependencies and container scans | `python scripts/ci-tools.py`, `python scripts/ci-check.py build`, `python scripts/ci-check.py scans` or scoped `review-scans` | Checksum-pinned Gitleaks canary and full fetched history; all-group pnpm audit; frozen installed Python dependencies; Grype API/web runtime image scans |
 | Phase 0 required checks | Workflow aggregate only | Requires all four jobs to succeed; fails for skipped, cancelled or failed jobs |
 
 Run the Python, integration and browser stages through the frozen workspace:
@@ -95,7 +123,7 @@ issued by an external service. Its redacted JSON report is outside the scanned
 fixture directory, under a temporary 0700 parent with a 0600 file, and is deleted
 after validation without printing its body.
 
-pnpm and Grype block high/critical dependency or container findings, including
+In strict scans pnpm and Grype block high/critical dependency or container findings, including
 findings without a fix. Scanner execution/database/network failures also block
 the job. No `continue-on-error`, ignored vulnerabilities or accepted findings are
 configured. Two historical Gitleaks false positives retain exact finding
@@ -200,7 +228,7 @@ Unused global npm/npx is removed only from web runtime; standalone Next and
 direct Node health/entrypoint commands remain. Builder package managers remain.
 
 Neither new package versions nor a successful build establishes a clean scan.
-Require unchanged high/critical thresholds, actual image inventories, native
+For strict release verification require unchanged high/critical thresholds, actual image inventories, native
 runtime probes, isolated PostgreSQL/worker checks and hosted-identity/responsive
 browser regressions. Keep historical failed reports before rerunning scanners.
 Reverting the Dockerfile commits rebuilds the earlier candidate but restores

@@ -5,6 +5,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      review_synthetic:
+        description: Apply the temporary Debian API exception for synthetic review only
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -46,7 +51,8 @@ jobs:
   integration:
     name: PostgreSQL and worker invariants
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    # Sequential ci-check.py limits are 60 + 40 + 40 minutes, plus 10 for setup.
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -109,7 +115,14 @@ jobs:
       - name: Build runtime images
         run: python scripts/ci-check.py build
       - name: Secret detection self-test, history scan and dependency/image audits
-        run: python scripts/ci-check.py scans
+        env:
+          REVIEW_SYNTHETIC: ${{ (github.event_name == 'pull_request' && github.base_ref == 'main') || (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.ref_type == 'branch' && inputs.review_synthetic) }}
+        run: |
+          if [[ "$REVIEW_SYNTHETIC" == "true" ]]; then
+            python scripts/ci-check.py review-scans
+          else
+            python scripts/ci-check.py scans
+          fi
 
   required:
     name: Phase 0 required checks
