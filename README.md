@@ -1,8 +1,8 @@
 # Financial Copilot
 
-Phase 2 progress on 2026-12-21 — 50 of 52 listed steps completed.
+Phase 2 progress on 2026-12-21 — 51 of 52 listed steps completed.
 The maintainer accepted [P2-24](docs/implementation/phase-02/reports/P2-24_REPORT.md)
-for synthetic integration. Unconfirmed provider capabilities remain in P2-30.
+for synthetic integration. [P2-30](docs/implementation/phase-02/reports/P2-30_REPORT.md) is accepted for observed MX and Finicity reads. Unconfirmed capabilities move to Phase 3.
 [PLD-DIRECT-01](docs/implementation/phase-02/PLD-DIRECT-01.md) and performance
 measurements move to Phase 3. [P2-52](docs/implementation/phase-02/reports/P2-52_REPORT.md) awaits phase review.
 

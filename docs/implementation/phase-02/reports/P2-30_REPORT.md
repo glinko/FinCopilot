@@ -1,5 +1,29 @@
 # P2-30 · MX and Finicity hosted verification
 
+## Maintainer acceptance · 2026-12-21
+
+Status **completed**, maintainer-accepted for the observed read-only synthetic routes.
+Decision recorded against d91bb9ea on codex/p2-52-completion-review. This
+supersedes earlier in_progress dispositions without changing their results.
+
+* MX at 87376725 verified eight balances and 900 transactions. Both reads
+  resumed at page 21 of 36. Finicity at c7daf637 verified four balances
+  and 107 transactions over five uninterrupted pages. Each repeat created
+  zero new transactions. Owned cleanup was reconciled for ten MX Profiles
+  and one Finicity Profile. Managed cleanup excludes the direct Plaid Item.
+* Acceptance covers owned configuration and origin verification, scoped
+  selection, canonical acquisition, observed replay and cleanup. Keep the
+  restricted test UI and direct worker execution boundaries. The inclusive
+  spans of 90 and 180 days describe these observations only.
+* All remaining external evidence transfers to [Phase 3](../QUILTT_MX_FINICITY_SANDBOX_PLAN.md#phase-3-handoff).
+  Preserve [individual dispositions](P2-52_PROVIDERS.md) and any Quiltt
+  response with the follow-up. No unsupported capability was inferred.
+  Historical USR-05–07 and USR-18 evidence remains limited to tested paths.
+  This record adds no new external run, migration, permission, activation,
+  expense, phase acceptance or authorization to start Phase 3.
+
+## Original execution record
+
 2026-12-18 · **in_progress** · codex/p230-hosted-evidence in p225-plaid.
 Clean start 4d0e373f. [P2-29](P2-29_REPORT.md) accepted in 0c2ef6a6.
 [P2-15](P2-15_REPORT.md) covers the authorized local API.

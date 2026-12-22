@@ -365,7 +365,7 @@ tasks:
   report: reports/P2-29_REPORT.md
 - id: P2-30
   name: MX and Finicity hosted Sandbox evidence and handoff
-  status: in_progress
+  status: completed
   criticality: high
   review_required: false
   dependencies:

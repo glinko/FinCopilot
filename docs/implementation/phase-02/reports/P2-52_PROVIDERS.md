@@ -15,14 +15,14 @@ The latter two runs used maintainer-confirmed free Sandbox rights with extended 
 
 ## Plaid decisions
 
-* PLD-01 deferred under [PLD-DIRECT-01](../PLD-DIRECT-01.md). Preserve the hold until separately authorized, the exact earlier Item is reconciled and disclosed credentials are replaced under [ADR-030](../../../decisions/ADR-030-sandbox-plaid-item-custody.md).
+* PLD-01 transferred to Phase 3 under [PLD-DIRECT-01](../PLD-DIRECT-01.md). Preserve the hold until separately authorized, the exact earlier Item is reconciled and disclosed credentials are replaced under [ADR-030](../../../decisions/ADR-030-sandbox-plaid-item-custody.md).
 * PLD-02 accepted only for the managed R17 acquisition and replay. The maintainer accepted that scope on 2026-12-20. Preserve the six failed original checklist entries in [P2-25](P2-25_REPORT.md).
 * PLD-03 and PLD-09 **unverified**. Managed success proves neither use of the supplied key through Quiltt nor verified unsupported status. Require actual matching configuration and use or evidence of unsupported configuration. Neither outcome would replace direct acquisition and cleanup proof.
 * PLD-04 hosted managed pagination and stable replay only. PLD-05 classification and continuity, PLD-06 access and custody, PLD-07 repair, delivery and privacy, and PLD-08 migration, regression and cleanup have partial or local evidence in the [coverage index](P2-24_COVERAGE.md). No complete direct and managed parity claim.
 
 ## MX and Finicity criteria
 
-Use [P2-29](P2-29_REPORT.md) for local contracts and [P2-30](P2-30_REPORT.md) for hosted outcomes. Retain unverified external capabilities in P2-30 per maintainer instruction.
+Use [P2-29](P2-29_REPORT.md) for local contracts and [P2-30](P2-30_REPORT.md) for hosted outcomes. On 2026-12-21 the maintainer accepted P2-30 for observed synthetic acquisition, replay and cleanup. The [Phase 3 handoff](../QUILTT_MX_FINICITY_SANDBOX_PLAN.md#phase-3-handoff) carries all unconfirmed external capabilities. This scope decision preserves the technical dispositions below.
 
 | Criteria | Disposition |
 |---|---|

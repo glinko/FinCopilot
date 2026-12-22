@@ -18,12 +18,12 @@ original case IDs and outcomes. Neither transfer is a passing result.
 |---|---|
 | [PLD-DIRECT-01](../implementation/phase-02/PLD-DIRECT-01.md) | Phase 3 provider integration. Before new direct activity reconcile the one unconfirmed diagnostic Item and replace exposed credentials. Verify direct custody, authorized import, replay, repair, privacy, cleanup and comparison with the managed route. Carry PLD-03/09 supplied-key proof as unverified. The accepted mediated P2-25 scope is unchanged. |
 | [PERF-01](../implementation/phase-02/reports/P2-23_REPORT.md#deferred-perf-01-protocol) | Phase 3 performance engineering. Use approved representative hardware, pinned synthetic fixtures and the documented cold/warm, burst, rebuild, p95 and exact parity protocol. Include outstanding Phase 1 capacity work. No load target was verified on the review VM. |
+| [Quiltt follow-up](../implementation/phase-02/QUILTT_MX_FINICITY_SANDBOX_PLAN.md#phase-3-handoff) | Phase 3 provider integration. P2-30 separately accepted at d91bb9ea for the observed managed routes. Carry the unconfirmed history, interruption, login, fallback, event, privacy, lifecycle and customer UI checks. |
 
-Include both in the Phase 3 reconciliation before pack approval. No new
+Include all three in the Phase 3 reconciliation before pack approval. No new
 phase, external access, paid capacity or load run is authorized here.
 The [exit review](../implementation/phase-02/reports/P2-52_REPORT.md)
-keeps P2-30 and CI findings separate. No Quiltt obligation was transferred
-by the direct Plaid decision.
+keeps the separate P2-30 decision and CI findings distinct.
 
 ## Predecessor state at original planning baseline
 

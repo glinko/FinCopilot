@@ -1,6 +1,6 @@
 # P2-52 · Phase 2 evidence index
 
-Review baseline 27e586a4 with P2-52 opened locally. Case counts are assignments in the [matrix](../TEST_ACCEPTANCE_MATRIX.md). Shared IDs recur across steps. The last column is the recorded acceptance reference from [public progress](../../../product/progress-public.json), which can differ from the implementation or test commit. See each report for scope, historical evidence and exceptions. The [phase report](P2-52_REPORT.md) controls the disposition.
+Review baseline 27e586a4 with the subsequent P2-30 maintainer acceptance at d91bb9ea. Case counts are assignments in the [matrix](../TEST_ACCEPTANCE_MATRIX.md). Shared IDs recur across steps. The last column is the recorded acceptance reference from [public progress](../../../product/progress-public.json), which can differ from the implementation or test commit. See each report for scope, historical evidence and exceptions. The [phase report](P2-52_REPORT.md) controls the disposition.
 
 | Specification | Cases | Report and status | Reference |
 |---|---:|---|---|
@@ -33,7 +33,7 @@ Review baseline 27e586a4 with P2-52 opened locally. Case counts are assignments 
 | [P2-27](../P2-27_MODERN_PRESENT_AND_PAST_DESKTOP_AND_MOBILE.md) | 8 | [completed](P2-27_REPORT.md) | [3f221532](https://github.com/glinko/FinCopilot/commit/3f221532fd8390401dc99a24462857b3b88bd123) |
 | [P2-28](../P2-28_QUILTT_MX_AND_FINICITY_SANDBOX_CAPABILITY_CONTRACTS.md) | 6 | [completed](P2-28_REPORT.md) | [a6fe38fc](https://github.com/glinko/FinCopilot/commit/a6fe38fc15a4c4eb6e8329dd56cc3c80c5c3e4f0) |
 | [P2-29](../P2-29_QUILTT_MX_AND_FINICITY_CONNECT_AND_CANONICAL_INGESTION.md) | 17 | [completed](P2-29_REPORT.md) | [ad918950](https://github.com/glinko/FinCopilot/commit/ad9189502e2615748f51163635380e12d3047eb3) |
-| [P2-30](../P2-30_MX_AND_FINICITY_HOSTED_SANDBOX_EVIDENCE_AND_HANDOFF.md) | 19 | [in_progress](P2-30_REPORT.md) | Open |
+| [P2-30](../P2-30_MX_AND_FINICITY_HOSTED_SANDBOX_EVIDENCE_AND_HANDOFF.md) | 19 | [completed](P2-30_REPORT.md) | [d91bb9ea](https://github.com/glinko/FinCopilot/commit/d91bb9ead0c913a98a9e8e99d443a559605ebfd8) |
 | [P2-31](../P2-31_TENANT_PARTICIPANTS_AND_TENANT_ROLE_MANAGEMENT.md) | 7 | [completed](P2-31_REPORT.md) | [9769670e](https://github.com/glinko/FinCopilot/commit/9769670e3a0e326191f48b8534a7353978e38c40) |
 | [P2-32](../P2-32_TENANT_INVITATION_LIFECYCLE.md) | 5 | [completed](P2-32_REPORT.md) | [0a2412f8](https://github.com/glinko/FinCopilot/commit/0a2412f875a1e5c793d9b013aa51f97dc7d7f9bd) |
 | [P2-33](../P2-33_ORGANIZATION_SETTINGS_AND_ADMINISTRATIVE_HISTORY.md) | 4 | [completed](P2-33_REPORT.md) | [0a2412f8](https://github.com/glinko/FinCopilot/commit/0a2412f875a1e5c793d9b013aa51f97dc7d7f9bd) |

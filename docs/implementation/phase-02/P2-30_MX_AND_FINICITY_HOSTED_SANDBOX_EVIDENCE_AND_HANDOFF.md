@@ -1,6 +1,6 @@
 # P2-30 — MX and Finicity hosted Sandbox evidence and handoff
 
-Status: [in progress, both replays verified, extended coverage unconfirmed](reports/P2-30_REPORT.md). Phase: 2. Criticality: high.
+Status: [completed by maintainer acceptance of observed MX and Finicity flows](reports/P2-30_REPORT.md). Unconfirmed external capabilities move to the [Phase 3 handoff](QUILTT_MX_FINICITY_SANDBOX_PLAN.md#phase-3-handoff). Phase: 2. Criticality: high.
 Source of status: [manifest](implementation.yaml); this static specification is not completion evidence.
 
 ## Objective and functional requirements

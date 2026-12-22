@@ -1410,8 +1410,7 @@ Do not estimate calendar duration until P2-01 verifies existing code, tests and 
 
 [Maintainer amendment, 2026-12-21](PHASE_02_RECONCILIATION.md#phase-2-exit-scope--2026-12-21).
 Direct Plaid including PLD-03/09 and load measurement move to Phase 3.
-Read the original checklist below with these two timing changes.
-Managed provider evidence, functional tests and observability stay in Phase 2.
+The maintainer subsequently accepted P2-30 for observed MX and Finicity imports, replay and cleanup. The remaining Quiltt proofs move to Phase 3. Read the original checklist with these scope decisions. Functional tests and observability stay in Phase 2.
 
 The phase is complete only when every mandatory item has a corresponding test, demonstration, reviewed document or other verifiable evidence. The approved reconciliation may change scope, but must explicitly record deferred items and their downstream owner. Do not mark tasks complete based on generated code alone.
 

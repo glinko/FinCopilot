@@ -1,8 +1,36 @@
 # Quiltt MX / Finicity Sandbox integration — Phase 02
 
 Reference: FOLLOWUP-QUILTT-MULTI-01 / P2-28–30. Date: 2026-12-08.
-Status: proposed implementation scope in the draft Phase 02 pack; not verified
-connectivity or activation. Maintainer moved this follow-up into Phase 02 planning.
+The maintainer accepted [P2-30](reports/P2-30_REPORT.md) on 2026-12-21 for
+the observed MX and Finicity Sandbox journeys. Keep the original criteria
+below for traceability. No public activation follows from this acceptance.
+
+## Phase 3 handoff
+
+Phase 3 planning must reconcile the following remaining evidence against
+the [per-origin review](reports/P2-52_PROVIDERS.md). These are outstanding
+cases, not successful tests. Revalidate ownership, Sandbox origin, terms,
+approved products, cost and inventory before any separately authorized run.
+Use a fresh protected journal for each attempt and verify cleanup (QMF-01,
+QMF-02, QMF-18). Preserve source scope and consent on every read and commit.
+
+| Cases | Required follow-up for each applicable route |
+|---|---|
+| QMF-03, QMF-04, QMF-13 | Verify the general customer journey from selection to visible balances, history and status after another login, including Finicity. Exercise missing credit, available and null examples with known expected values. |
+| QMF-05 | Obtain known per-account history and completed provider job evidence. Compare expected rows and dates with canonical records. Exercise interruption and resume on Finicity. A terminal cursor alone is insufficient. |
+| QMF-06, QMF-07, QMF-08 | Verify outstanding hosted retry, uncertain mutation, source correction, pending transition, removal, subset and consent-loss cases. Preserve stable identities, exact Money, manual decisions and local isolation checks. |
+| QMF-09, QMF-10 | Verify supported cancellation, expiry, repair, disconnect, revocation, outage and retained-history behavior. Distinguish revoked access from source deletion. |
+| QMF-11, QMF-12 | Verify authorized FinGoal behavior and continuity before any cross-origin deduplication. Keep MX Enrichment off and protect confirmations. |
+| QMF-14, QMF-15, QMF-16 | Obtain actual notification, signature, replay and worker receipts, including revocation before commit. Check private data minimization and restored privacy state. Retain prior local migration and recovery evidence separately. |
+| QMF-17 | Await Quiltt guidance on a dual-route fixture, controlled pre-login failure and both attempted origins within one new connection. Verify the returned origin and inventory. Never switch an existing binding to manufacture evidence. |
+
+This handoff grants no permission for provider calls, changes to shared
+settings or paid usage. Record unavailable vendor scenarios explicitly.
+Keep [direct Plaid](PLD-DIRECT-01.md) and load measurement separate.
+
+## Original Phase 2 planning context
+
+The maintainer moved this follow-up into Phase 02 planning.
 The previous local Phase 01 draft is retained in its original checkout, not used
 to reopen accepted P1 steps or change the current P1-23/25 execution scope.
 
