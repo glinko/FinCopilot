@@ -9,8 +9,11 @@ branch verification with synthetic data. Tags and release verification use
 strict scans. A green synthetic job cannot authorize a release.
 
 The temporary exception expires at 00:00 UTC on 2027-01-22. It covers
-only the [81 Debian API findings](../../.github/review-debian-findings.txt)
-from [the baseline job](https://github.com/glinko/FinCopilot/actions/runs/50818558453/job/156834820510).
+only the [84 Debian API findings](../../.github/review-debian-findings.txt)
+from [the initial 81 matches](https://github.com/glinko/FinCopilot/actions/runs/50818558453/job/156834820510)
+and [three OpenSSL matches](https://github.com/glinko/FinCopilot/actions/runs/51856150790/job/160320164644)
+approved on 2026-12-25. CVE-2026-120664 applies only to libssl3t64, openssl
+and openssl-provider-legacy at 3.5.10-1~deb13u1 under this exception.
 Each line pins severity, CVE, package and installed version. Grype still
 runs with --fail-on high. Only a threshold exit of 2 with a valid private
 report containing a nonempty subset of these exact matches can warn.

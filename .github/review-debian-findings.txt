@@ -17,6 +17,9 @@ High CVE-2026-119373 libsqlite3-0 3.46.1-7+deb13u2
 High CVE-2026-119374 libsqlite3-0 3.46.1-7+deb13u2
 High CVE-2026-119379 libsqlite3-0 3.46.1-7+deb13u2
 High CVE-2026-119586 libsqlite3-0 3.46.1-7+deb13u2
+High CVE-2026-120664 libssl3t64 3.5.10-1~deb13u1
+High CVE-2026-120664 openssl 3.5.10-1~deb13u1
+High CVE-2026-120664 openssl-provider-legacy 3.5.10-1~deb13u1
 High CVE-2026-137717 libgssapi-krb5-2 1.21.3-5+deb13u2
 High CVE-2026-137717 libk5crypto3 1.21.3-5+deb13u2
 High CVE-2026-137717 libkrb5-3 1.21.3-5+deb13u2

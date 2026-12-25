@@ -99,8 +99,13 @@ def test_phase02_task_visibility_cannot_fabricate_a_completion_percentage():
     with pytest.raises(ValueError):
         snapshot.validate_consistency()
     phase.progress = None
-    next(task for task in phase.tasks if task.status == "pending").status = "completed"
-    with pytest.raises(ValueError):
+    # Fabricate a completion without relying on any live task being pending.
+    task = phase.tasks[-1]
+    if task.status == "completed":
+        phase.accepted -= 1
+    task.status = "completed"
+    task.acceptance = None
+    with pytest.raises(ValueError, match="Missing verified completion evidence"):
         snapshot.validate_consistency()
 
 

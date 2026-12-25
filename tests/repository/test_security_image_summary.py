@@ -407,7 +407,14 @@ class SyntheticReviewGate(unittest.TestCase):
             item["artifact"] = {"name": package, "version": version, "type": "deb"}
             item["vulnerability"]["fix"] = {"state": "not-fixed", "versions": []}
             matches.append(item)
-        self.assertEqual(len(matches), 81)
+        self.assertEqual(len(matches), 84)
+        self.assertEqual(
+            {line for line in rows if "CVE-2026-120664" in line},
+            {
+                f"High CVE-2026-120664 {package} 3.5.10-1~deb13u1"
+                for package in ("libssl3t64", "openssl", "openssl-provider-legacy")
+            },
+        )
         self.assertTrue(CI.review_debian_exception({"matches": matches}, self.today))
         matches[-1]["vulnerability"]["id"] = "CVE-2026-9999999"
         self.assertFalse(CI.review_debian_exception({"matches": matches}, self.today))
