@@ -245,7 +245,7 @@ make verify
 make status
 ```
 
-Pinned tools: Python3.12, Node24.22.3, pnpm10.34.9 and uv0.13.12. See
+Pinned tools: Python3.12, Node24.24.0, pnpm10.34.9 and uv0.13.12. See
 [toolchain.json](toolchain.json) and [workspace conventions](docs/development/WORKSPACE.md).
 On an authorized Linux x86_64 development VM, `make bootstrap-tools` installs
 verified tools under the operator's home. It needs no sudo and changes no

@@ -46,7 +46,7 @@ performed for the current local remediation; failures are preserved.
 
 Use an unprivileged Linux x86_64 operator with Python 3.12, `sudo -n docker`
 and Docker Compose. CI uses `ubuntu-24.04`, Python 3.12.16 and the checksum-locked
-Node 24.22.3, pnpm 10.34.9 and uv 0.13.12 in `toolchain.json`.
+Node 24.24.0, pnpm 10.34.9 and uv 0.13.12 in `toolchain.json`.
 Install with `python scripts/bootstrap-tools.py --expected-hostname "$(hostname)"`,
 put `$HOME/.local/bin` first on PATH, then `uv sync --frozen --all-packages` and
 `pnpm install --frozen-lockfile --ignore-scripts`. No provider credentials are used.
@@ -191,7 +191,7 @@ environment, PR-target trigger, write permission, remote shell or image push is
 configured. There is no cross-PR build cache; dependencies remain lock-checked.
 Runtime image base tags already carry immutable digests in their Dockerfiles.
 
-The authorized P0-14 base remediation keeps Python3.12.16 and Node24.22.3 plus
+The original P0-14 base remediation used Python3.12.16 and Node24.22.3 plus
 application lockfiles. API builder/runtime share the reviewed slim-trixie digest.
 Its common base updates libssl3t64/openssl/openssl-provider-legacy to exact
 3.5.10-1~deb13u1, libzstd1 to1.5.7+dfsg-1+deb13u1 and login.defs/passwd to
@@ -222,8 +222,9 @@ OpenSSL3.5.9 limitation: no host compiler/libpq is installed implicitly. Its
 zero-match package-metadata audit does not establish fixed native libraries.
 This concern remains in the report/FOLLOWUP-P014-01. Wolfi stays declined;
 the maintainer separately authorized the C installation strategy on Debian.
-No refreshed exact-Node Alpine image contained the selected fixes, so web uses
-the original immutable Node index with six exact, SHA-256-pinned Alpine3.24 APK
+On 2026-12-25 the web image and tenant fixture moved to the same pinned
+Node 24.24.0 Alpine 3.24 index. The branch-specific Alpine tag preserves
+the six exact, SHA-256-pinned Alpine 3.24 APK
 replacements in a common builder/runtime stage. Normal APK signature validation
 and the original amd64/arm64/s390x mappings remain; only amd64 is exercised by
 the current local harness. See [package identities and scope decision](../security/P0-14_WEB_BASE_REMEDIATION.md).

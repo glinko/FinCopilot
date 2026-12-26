@@ -12,7 +12,7 @@ future fetch/deploy authentication is a separately scoped credential decision.
 - Python3.12 with uv0.13.12, one root `uv.lock`, a virtual root project and
   `tool.uv.workspace`. P0-03 adds the real apps/api package; P0-07 adds the Python financial-domain
   package; P0-12 adds workers. No empty Python implementation/package is installed.
-- Node24.22.3 with pnpm10.34.9, root `pnpm-lock.yaml`, private root manifest,
+- Node24.24.0 with pnpm10.34.9, root `pnpm-lock.yaml`, private root manifest,
   exact dependency saves and workspace paths for web/ui/generated client.
   A workspace directory without package.json is a documented future boundary,
   not an implemented application. P0-04 adds the actual web/UI manifests.
